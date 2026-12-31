@@ -118,7 +118,7 @@ interface AboutSection {
 #### About (메인)
 
 - `memo()` 래핑
-- Props: `{ content: string }` (DB `about_content` - 현재 미사용, `aboutSections` 정적 데이터 사용)
+- Props: `{ content: string }` (`portfolio-data.ts`의 `aboutContent`)
 - 상태: `activeId` (기본값 `"01"`)
 - 레이아웃: `flex-col md:flex-row`
 - 데스크톱: 왼쪽 네비게이션 (240~260px) | 오른쪽 디테일 (flex-1, 좌측 border)
@@ -166,14 +166,14 @@ interface AboutSection {
 
 ### 개요
 
-경력 사항을 타임라인 형태로 표시하며, 인라인 편집 모드를 지원한다.
+경력 사항을 타임라인 형태로 표시한다.
 
 ### 파일 구조
 
 | 파일 | 역할 |
 |------|------|
-| `src/components/sections/experience.tsx` | 메인 컴포넌트 (`ViewCard`, `EditCard`, `PasswordModal`) |
-| `prisma/seed.ts` | 초기 시드 데이터 |
+| `src/components/sections/experience.tsx` | 메인 컴포넌트 (`ViewCard`) |
+| `src/data/portfolio-data.ts` | 콘텐츠 데이터 |
 
 ### 데이터 구조
 
@@ -191,7 +191,7 @@ interface ExperienceItem {
 }
 ```
 
-#### 현재 데이터 (`seed.ts` 기준)
+#### 현재 데이터 (`portfolio-data.ts` 기준)
 
 | 회사 | 직무 | 기간 | 상태 |
 |------|------|------|------|
@@ -214,8 +214,6 @@ Redmine, Notion, Unity, C#, Slack, Jira
 
 - `memo()` 래핑
 - Props: `{ items: ExperienceItem[] }`
-- 상태: `isEditMode`, `showPasswordModal`, `editItems`, `saving`, `displayItems`
-- `displayItems`로 클라이언트 즉시 반영 (저장 성공 시)
 - 헤딩: `SlideHeading label="Experience" title="Work Experience"`
 
 #### ViewCard (보기 모드)
@@ -225,33 +223,11 @@ Redmine, Notion, Unity, C#, Slack, Jira
 - 상세: summary + achievements (최대 4개)
 - techStack: 파스텔 tint 배경 뱃지 (`NOTION_TINTS` 순환)
 
-#### EditCard (편집 모드)
-
-- 회사명, 기간, 직무, 상태 입력
-- summary 입력
-- achievements: 동적 추가/삭제
-- techStack: 콤마 구분 입력
-
-#### PasswordModal
-
-- Admin 인증 모달 (`/api/admin/login` POST)
-- 인증 성공 -> `enterEditMode()` 호출
-
-### 편집 흐름
-
-1. "수정" 버튼 클릭 -> `PasswordModal` 표시
-2. 비밀번호 입력 -> `POST /api/admin/login` -> 인증 성공
-3. `enterEditMode()` -> `editItems = deepCopy(displayItems)` -> `EditCard` 렌더링
-4. 항목 수정/추가/삭제
-5. "저장" -> `PUT /api/admin/settings` (`experience_data` 키) -> DB 업데이트
-6. 성공 시 `displayItems` 갱신, 편집 모드 종료
-
 ### 스타일 특성
 
 - `NOTION_TINTS`: 7가지 파스텔 색상 순환 (lavender, mint, sky, peach, rose, yellow, cream)
 - techStack 뱃지: 11px, `rounded-md`, `text-foreground/70`
 - achievements 목록: 12~13px, 좌측 불릿 (1.5w, `rounded-full`, `bg-foreground/35`)
-- 편집 모드 카드: `border border-border rounded-lg bg-background`
 
 ---
 
@@ -270,7 +246,7 @@ Redmine, Notion, Unity, C#, Slack, Jira
 | `src/components/three/project-scenes/` | 프로젝트별 3D 미니 씬 |
 | `src/components/shared/pdf-viewer.tsx` | PDF 뷰어 (dynamic import) |
 | `src/lib/project-groups.ts` | `isArticleProject()` 필터 함수 |
-| `prisma/seed.ts` | 초기 시드 데이터 |
+| `src/data/portfolio-data.ts` | 콘텐츠 데이터 |
 | `prisma/notion-project-assets.ts` | Notion에서 가져온 프로젝트 미디어 자산 |
 
 ### 데이터 구조
@@ -329,7 +305,7 @@ interface CaseStudyBlock {
 }
 ```
 
-### 현재 프로젝트 목록 (`seed.ts` 기준)
+### 현재 프로젝트 목록 (`portfolio-data.ts` 기준)
 
 | 제목 | 유형 | 기간 |
 |------|------|------|
@@ -694,7 +670,7 @@ interface SkillItem {
 #### Skills (메인)
 
 - `memo()` 래핑
-- Props: `{ data: Record<string, string[]> }` (DB 데이터 - 현재 UI에서 미사용)
+- Props: `{ data: Record<string, string[]> }` (`portfolio-data.ts`의 `skillsData`)
 - 상태: `activeCategory` (null이면 전체 표시)
 - `visibleSkills`: activeCategory로 필터링 (`useMemo`)
 - 헤딩: `SlideHeading label="Skills" title="Skills"`
@@ -720,9 +696,9 @@ interface SkillItem {
 - 타일: `.skills-icon-card` (CSS로 정의, group hover 효과)
 - 섹션 구분: 탭 하단 `border-b border-[var(--notion-hairline)]`
 
-### 참고: DB 데이터와의 관계
+### 참고: 데이터 원천
 
-`skills_data` (DB)는 `Record<string, string[]>` 형태로 카테고리별 스킬 이름만 저장한다. 현재 UI는 하드코딩된 `SKILLS[]` 배열을 직접 사용하며 DB 데이터는 `_data`로 무시한다. 향후 DB 연동 시 아이콘/컬러 매핑 로직 추가가 필요하다.
+항목과 카테고리는 `portfolio-data.ts`의 `skillsData`가 결정하고, 컴포넌트의 목록은 아이콘·컬러 매핑에 사용한다.
 
 ---
 
@@ -770,7 +746,7 @@ interface ContactLink {
 | Blog | `https://joodev-sandy.vercel.app/` | globe |
 | LinkedIn | `https://www.linkedin.com/in/minjooooo` | linkedin |
 
-#### Education (DB - `education_data`)
+#### Education (`educationData`)
 
 ```typescript
 interface EducationItem {
@@ -780,7 +756,7 @@ interface EducationItem {
 }
 ```
 
-#### Certifications (DB - `certifications_data`)
+#### Certifications (`certificationsData`)
 
 ```typescript
 interface CertificationItem {

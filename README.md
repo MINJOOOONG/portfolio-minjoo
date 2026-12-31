@@ -1,9 +1,9 @@
-# MJ.dev — 인터랙티브 포트폴리오 & CMS 플랫폼
+# MJ.dev — 인터랙티브 포트폴리오
 
 > **QA 엔지니어 경험과 백엔드 개발 역량을 갖춘 풀스택 개발자 서민주(Minjoo Suh)의 포트폴리오 웹사이트.**
-> 단순 정적 페이지가 아니라, **자체 CMS · 경량 RAG AI 어시스턴트 · 3D 인터랙션 · 보안 인증**을 직접 설계·구현한 풀스택 프로덕트입니다.
+> 단순 정적 페이지가 아니라, **경량 RAG AI 어시스턴트 · 3D 인터랙션 · 회귀 테스트**을 직접 설계·구현한 풀스택 프로덕트입니다.
 
-> 현재 CMS 데이터 흐름, Claude Agent 오류 전환, 요청 제한과 회귀 검증은 [운영 문서](docs/maintenance.md)에 정리되어 있습니다.
+> 콘텐츠 수정 방법, Claude Agent 오류 전환, 요청 제한과 회귀 검증은 [운영 문서](docs/maintenance.md)에 정리되어 있습니다.
 
 🔗 **Live**: [portfolio-minjoo.vercel.app](https://portfolio-minjoo.vercel.app)
 
@@ -22,13 +22,13 @@
 | 무엇을 만들었나 | 어떻게 |
 | --- | --- |
 | **풀스택 포트폴리오 웹앱** | Next.js 16 App Router + React 19 + TypeScript, Vercel 서버리스 배포 |
-| **자체 콘텐츠 관리 시스템(CMS)** | 프로젝트·블로그·사이트 설정을 **재배포 없이** 실시간 편집 (DB 기반 CRUD) |
+| **코드 기반 콘텐츠 관리** | 경력·프로젝트·스킬을 타입이 있는 데이터 파일 하나로 관리, 변경은 PR과 CI를 거쳐 배포 |
 | **문서 근거 기반 RAG 어시스턴트** | **벡터 DB 없이** 순수 Python TF-IDF 검색 + 근거 없으면 LLM 호출 자체를 생략, 45개 평가 케이스로 회귀 검증 |
-| **보안 중심 관리자 인증** | DB 세션 토큰 · httpOnly 쿠키 · **timing-safe 비교** · IP Rate Limiting |
+| **AI 요청 제한** | PostgreSQL 카운터를 공유하는 IP 기준 Rate Limiting |
 | **3D 인터랙티브 경험** | Three.js + React Three Fiber, 프로젝트별 6개 커스텀 3D 씬 |
 | **동적 PDF 이력서** | `@react-pdf/renderer`로 클라이언트에서 이력서 생성·다운로드 |
 
-> 단순 토이 프로젝트가 아니라 **프론트엔드·백엔드·DB·LLM 인프라·보안**을 한 사람이 end-to-end로 책임진 프로덕트입니다.
+> 단순 토이 프로젝트가 아니라 **프론트엔드·백엔드·DB·LLM 인프라**을 한 사람이 end-to-end로 책임진 프로덕트입니다.
 
 ---
 
@@ -41,20 +41,20 @@
 │   Next.js 16 App (Vercel)           │        │  RAG API (FastAPI / Python)  │
 │                                     │        │  Render · Railway · Fly.io   │
 │  • 포트폴리오 7개 섹션 (SSR/CSR)     │  POST  │                              │
-│  • 관리자 CMS (/admin)              │ /ask   │  • TF-IDF 키워드 인덱스       │
-│  • API Routes (admin/contact/rag)   │ ─────▶ │  • 점수 threshold 미만 → 즉시  │
+│  • 콘텐츠 데이터 (src/data)          │ /ask   │  • TF-IDF 키워드 인덱스       │
+│  • API Routes (portfolio-assistant)│ ─────▶ │  • 점수 threshold 미만 → 즉시  │
 │  • Three.js 3D · GSAP 애니메이션     │        │    no-evidence 응답 (LLM 생략)│
 │                                     │ ◀───── │  • 근거 있으면 Groq 비동기 호출│
 │         │                           │ answer │    (llama-3.1-8b-instant)     │
 │         ▼                           │sources │  data/*.md (포트폴리오 지식)  │
 │  Neon Postgres (Prisma 7 ORM)       │        └──────────────────────────────┘
-│  Project · BlogPost · Message · …   │
+│  BlogPost · 요청 제한 카운터         │
 └─────────────────────────────────────┘
 ```
 
 **설계 의도**
 - LLM 추론·검색 인덱스는 콜드스타트가 무겁고 메모리를 많이 쓰므로, Vercel 서버리스가 아닌 **상시 구동 Python 서버**로 분리.
-- Next.js 앱은 정적·동적 렌더링과 CMS API에 집중 → 빠른 빌드·배포 사이클 유지.
+- Next.js 앱은 정적·동적 렌더링에 집중 → 빠른 빌드·배포 사이클 유지.
 - 두 서버는 `POST /ask` HTTP 인터페이스로만 통신해 결합도를 낮춤.
 
 ---
@@ -74,18 +74,16 @@
 | **Markdown** | react-markdown + remark-gfm + rehype-highlight | 블로그·문서 렌더링, 코드 하이라이트 |
 | **AI Backend** | FastAPI + httpx(AsyncClient) + Groq API | 경량 RAG 서버, 비동기 LLM 호출 |
 | **AI 품질 검증** | pytest + 자체 평가 데이터셋 + GitHub Actions | 검색 품질·no-evidence 동작 회귀 감지 |
-| **Auth/Security** | Node `crypto` (timingSafeEqual), httpOnly cookie | 세션 토큰 기반 인증 |
 | **Deployment** | Vercel (앱) + Render/Railway (RAG API) | 각 워크로드에 최적화된 분리 배포 |
 
 ---
 
 ## ✨ 주요 기능 (구현 디테일 포함)
 
-### 1. 자체 콘텐츠 관리 시스템(CMS) — 재배포 없는 콘텐츠 운영
-- `/admin` 대시보드에서 **프로젝트 · 블로그 · 연락 메시지 · 사이트 설정**을 CRUD.
-- 프로젝트 편집과 공개 화면은 `SiteSetting.project_data`를 공통으로 사용합니다. 이미지·첨부파일·상세 블록을 보존하며 공개 여부와 정렬도 반영합니다.
-- About 소개, Skills 목록, 경력은 DB 수정이 반영됩니다. About 상세 섹션 등 일부 콘텐츠는 정적 데이터로 유지합니다.
-- API Route(`/api/admin/*`)는 모두 서버에서 세션을 검증한 뒤에만 동작.
+### 1. 코드 기반 콘텐츠 관리
+- 소개·경력·프로젝트·스킬·학력·자격증은 `src/data/portfolio-data.ts` 한 파일에서 관리합니다.
+- 변경 이력이 Git에 남고, 타입 검사와 테스트를 통과해야 배포됩니다.
+- 초기에는 DB 기반 관리자 CMS로 운영했으나, 1인 운영에는 코드 관리가 더 단순해 제거했습니다.
 
 ### 2. 문서 근거 기반 RAG 어시스턴트 (`rag-assistant/`)
 
@@ -263,7 +261,7 @@ threshold 는 임의로 정한 값이 아니라 아래 평가 세트 위에서 �
 
 카테고리별: `answerable` 14/14, `english` 5/5, `unanswerable` 8/8, `false_premise` 4/4, `korean_paraphrase` 7/7, `partial_evidence` 0/3.
 
-테스트: Python **185개**, 웹·DB **22개** 통과. 외부 LLM API 호출 없이 검사합니다. 웹 테스트는 격리된 PostgreSQL(PGlite)로 CMS 저장·공개 반영과 요청 제한의 동시성·만료를 확인합니다.
+테스트: Python **185개**, 웹·DB **18개** 통과. 외부 LLM API 호출 없이 검사합니다. 웹 테스트는 격리된 PostgreSQL(PGlite)로 요청 제한의 동시성·만료를 확인합니다.
 
 #### 2.10 테스트 및 평가 실행 방법
 
@@ -302,43 +300,34 @@ python -m evaluation.run_llm_eval
 - Agent는 문서 근거가 없으면 답변을 교체합니다. 근거가 있어도 다른 프로젝트의 사실을 혼합할 가능성은 남으므로 실제 모델 평가가 필요합니다.
 - LLM 검증 점수는 모델의 평가이며 사실 정확도 보증이 아닙니다. `/metrics`는 프로세스 메모리 집계입니다.
 
-### 3. 보안 중심 관리자 인증
-- **DB 세션 토큰**: 로그인 시 `crypto.randomBytes(32)`로 토큰 발급, `AdminSession` 테이블에 저장, **24시간 만료** + 만료 세션 자동 정리.
-- **httpOnly 쿠키**로 토큰 관리 → JS 접근 차단으로 XSS 토큰 탈취 방지.
-- **Timing-safe 비밀번호 비교**(`crypto.timingSafeEqual`)로 타이밍 공격 차단.
-- **미들웨어 레벨 보호**: `src/proxy.ts`에서 `/admin/*` 경로를 가로채 미인증 시 로그인 페이지로 리다이렉트.
-- 비밀번호는 환경변수로 관리하며 로그인은 IP 기준 5회/분으로 제한합니다. AI 요청은 10회/분·100회/일이며 PostgreSQL 카운터를 공유합니다.
+### 3. AI 요청 제한
+- AI 요청은 IP 기준 10회/분·100회/일이며, PostgreSQL 카운터를 여러 서버리스 인스턴스가 공유합니다.
 
-### 4. 연락 폼 — In-memory IP Rate Limiting
-- `POST /api/contact`에 **IP 기준 분당 3회** 제한을 직접 구현해 스팸/어뷰징 방어.
-- 만료 엔트리는 주기적으로 정리해 메모리 누수 방지.
-
-### 5. 3D 인터랙티브 경험
+### 4. 3D 인터랙티브 경험
 - Three.js + R3F로 와이어프레임 오브젝트·파티클·마우스 인터랙션·스크롤 패럴랙스 배경 구현.
 - 프로젝트마다 성격에 맞는 **6개 커스텀 3D 씬**(geometric / console / state-machine / document / flow / track)을 분리 설계.
 
-### 6. 동적 PDF 이력서 & 논문 뷰어
+### 5. 동적 PDF 이력서 & 논문 뷰어
 - `@react-pdf/renderer`로 이력서를 **런타임에 생성·다운로드**.
 - `react-pdf`로 졸업 논문(FSM vs Behavior Tree) 등 연구 PDF를 사이트 내에서 뷰잉.
 
-### 7. KR/EN 다국어
+### 6. KR/EN 다국어
 - React Context 기반 언어 전환, 120+ 번역 문자열 관리.
 
 ---
 
 ## 🗄 데이터 모델 (Prisma · Postgres)
 
-5개 도메인 모델로 구성:
+현재 사용하는 모델:
 
 | 모델 | 역할 |
 | --- | --- |
-| `Project` | `project_data`가 없는 기존 설치의 호환용 데이터 |
 | `BlogPost` | 마크다운 블로그 글(태그 배열·게시 여부) |
-| `ContactMessage` | 연락 폼 수신 메시지(읽음 처리) |
-| `SiteSetting` | 프로젝트 원본(`project_data`)·사이트 설정·내부 요청 제한 카운터 |
-| `AdminSession` | 관리자 세션 토큰 · 만료 시각 |
+| `SiteSetting` | 내부 요청 제한 카운터 |
 
-> `tech_stack`, `tags`는 Postgres 배열 타입을 활용, 모든 모델은 `@@map`으로 snake_case 테이블명에 매핑.
+> `Project`·`ContactMessage`·`AdminSession`은 관리자 페이지 제거 이후 사용하지 않지만, 기존 데이터를 보존하기 위해 스키마에 남겨 두었습니다.
+
+> `tags`는 Postgres 배열 타입을 활용, 모든 모델은 `@@map`으로 snake_case 테이블명에 매핑.
 
 ---
 
@@ -348,22 +337,19 @@ python -m evaluation.run_llm_eval
 src/
 ├── app/
 │   ├── (public)/              # 공개 페이지 (포트폴리오 · 블로그 · 어시스턴트)
-│   ├── admin/                 # 관리자 대시보드 (프로젝트 · 포스트 · 메시지 · 설정)
-│   └── api/                   # API Routes (admin · contact · portfolio-assistant)
+│   └── api/                   # API Routes (portfolio-assistant)
 ├── components/
 │   ├── sections/              # 포트폴리오 섹션 (about · experience · projects · ai-lab · …)
 │   ├── shared/                # 레이아웃 · 네비 · 3D 배경 · PDF 뷰어 · ID 뱃지
 │   ├── three/                 # Three.js 씬 (tech-globe · project-scenes ×6)
-│   ├── admin/                 # 관리자 UI (CRUD 매니저)
 │   └── ui/                    # shadcn/ui 기본 컴포넌트
 ├── hooks/                     # scroll-reveal · stagger-reveal · parallax · active-section
-├── lib/                       # prisma · auth · i18n · pdf · settings
-├── data/                      # 정적 데이터 (about · profile · ai-lab)
-├── middleware.ts              # /admin 경로 인증 가드
+├── lib/                       # prisma · i18n · pdf · rate-limit
+├── data/                      # 콘텐츠 데이터 (portfolio-data · about · profile)
 └── generated/prisma/          # Prisma 생성 클라이언트
 prisma/
 ├── schema.prisma              # DB 스키마 (5 모델)
-└── seed.ts                    # 초기 데이터 시드
+└── seed.ts                    # 블로그 글 시드
 rag-assistant/                 # FastAPI RAG 서버 (Python)
 ├── api.py                     # POST /ask · GET /health · GET /metrics
 ├── rag/                       # config · loader · chunker · embedder(TF-IDF)
@@ -389,14 +375,13 @@ cp .env.example .env
 ```
 ```env
 DATABASE_URL=postgresql://user:password@host.neon.tech/dbname?sslmode=require
-ADMIN_PASSWORD=<관리자-비밀번호>
 RAG_API_URL=https://your-deployed-rag-api.com
 ```
 
 ### 3. DB 마이그레이션 & 시드
 ```bash
 npm run db:push     # 스키마를 Neon Postgres에 반영
-npm run db:seed     # 초기 데이터 시드
+npm run db:seed     # 블로그 글 시드
 ```
 
 ### 4. 개발 서버 실행
@@ -427,7 +412,7 @@ python -m evaluation.run_retrieval_eval
 
 ### Next.js 앱 (Vercel)
 1. GitHub에 push → Vercel에서 프로젝트 import
-2. 환경변수(`DATABASE_URL` · `ADMIN_PASSWORD` · `RAG_API_URL` · `RAG_API_TOKEN`) 설정 후 배포
+2. 환경변수(`DATABASE_URL` · `RAG_API_URL` · `RAG_API_TOKEN`) 설정 후 배포
 
 ### RAG API (Render / Railway / Fly.io)
 1. `rag-assistant/`를 별도 배포 (Dockerfile · render.yaml 포함)
@@ -452,6 +437,5 @@ python -m evaluation.run_retrieval_eval
 1. **RAG에서 벡터 DB를 쓰지 않았다.** 작은 지식 베이스에는 TF-IDF 키워드 검색으로 충분했고, 무료 티어 운영·낮은 콜드스타트가 더 중요했다. → *문제 규모에 맞는 도구 선택.* 다만 이 선택의 대가(음차·교차 언어 매칭 실패)는 평가로 측정해 README에 기록했다.
 2. **LangChain을 걷어냈다.** 추상화가 주는 편의보다 메모리·복잡도 비용이 컸다. 직접 `httpx`로 LLM을 호출해 흐름을 투명하게 만들었다. → *불필요한 의존성 제거.*
 3. **LLM 서버를 Vercel에서 분리했다.** 서버리스에 안 맞는 워크로드를 상시 구동 서버로 빼서 배포·스케일을 독립시켰다. → *워크로드 특성에 따른 인프라 분리.*
-4. **CMS를 직접 만들었다.** 콘텐츠를 코드에서 빼내 DB로 옮겨, 글 한 줄 고치는 데 재배포가 필요 없게 했다. → *운영 효율을 코드 구조로 해결.*
+4. **CMS를 직접 만들고, 걷어냈다.** DB 기반 관리자 페이지를 구현해 운영했지만, 혼자 쓰는 사이트에서는 코드로 관리하는 편이 단순하고 변경 이력도 남아 제거했다. → *운영 규모에 맞는 구조 선택.*
 5. **RAG 신뢰성을 '느낌'이 아니라 숫자로 관리했다.** 근거 없는 질문에 코퍼스 앞부분을 반환하던 fallback 을 제거하고, 45개 평가 케이스로 검색 품질과 no-evidence 라우팅을 측정해 CI에서 회귀를 잡도록 했다. threshold 도 임의로 정하지 않고 스윕해서 골랐고, 통과하지 못한 7건은 원인과 함께 그대로 공개한다. → *QA 관점을 AI 서비스에 적용.*
-6. **인증을 처음부터 보안 관점으로 설계했다.** timing-safe 비교·httpOnly 쿠키·DB 세션·미들웨어 가드까지, QA 경험에서 체화한 "공격 표면" 관점을 코드에 반영했다.

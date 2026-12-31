@@ -1,6 +1,6 @@
 # Claude Code 가이드
 
-이 프로젝트에서 Claude Code를 사용할 때 참고할 규칙과 컨텍스트. 최신 CMS·AI 운영 흐름과 검증 방법은 [maintenance.md](maintenance.md)를 참조한다.
+이 프로젝트에서 Claude Code를 사용할 때 참고할 규칙과 컨텍스트. 최신 콘텐츠·AI 운영 흐름과 검증 방법은 [maintenance.md](maintenance.md)를 참조한다.
 
 ---
 
@@ -8,7 +8,7 @@
 
 1. **라이트 모드 only** — 다크 모드 절대 불가. 모든 배경은 흰색(`#FFFFFF`) 또는 연한 회색(`#F7F6F3`) 계열
 2. **Notion 디자인 토큰** 사용 — `--notion-canvas`, `--notion-ink` 등 `docs/design.md`에 정의된 CSS 변수를 따를 것
-3. **기존 데이터 흐름 유지** — Admin → Prisma → Neon DB → getSettings() → 섹션 컴포넌트. 이 흐름을 깨뜨리지 말 것
+3. **콘텐츠는 코드에서 관리** — 소개·경력·프로젝트·스킬·학력·자격증은 `src/data/portfolio-data.ts`가 단일 원천이다. 관리자 페이지는 제거했으므로 DB에서 읽도록 되돌리지 말 것
 4. **Three.js는 항상 dynamic import** — `next/dynamic`으로 `{ ssr: false }` 적용. SSR에서 Three.js/WebGL 실행 불가
 
 ---
@@ -63,9 +63,8 @@
 | `src/components/three/` | Three.js 3D 씬 (project-scenes) |
 | `src/data/` | 정적 데이터 (about-sections, profile-data, ai-lab-data) |
 | `src/hooks/` | 커스텀 훅 (scroll-reveal, stagger-reveal, parallax) |
-| `src/lib/` | 유틸리티, DB, 인증, PDF, settings |
+| `src/lib/` | 유틸리티, DB, PDF, 요청 제한 |
 | `src/app/(public)/` | 공개 라우트 (진입 `/`, 포트폴리오 `/portfolio`, 블로그 `/blog`) |
-| `src/app/admin/` | Admin 대시보드 (login, settings, projects, posts, messages) |
 | `prisma/` | Prisma 스키마, seed.ts, notion-project-assets |
 | `docs/` | 프로젝트 문서 (`claude.md`, `design.md`, `skills.md`, `sections.md`) |
 
@@ -73,24 +72,12 @@
 
 ## 데이터 흐름
 
-### DB 기반 데이터 (서버 → 컴포넌트)
-```
-Admin Dashboard → PUT /api/admin/settings → Prisma → Neon PostgreSQL
-                                                        ↓
-Portfolio Page ← getSettings() ← prisma.siteSetting.findMany()
-                                                        ↓
-                    parseJsonSetting<T>(settings, "key", fallback)
-                                                        ↓
-                    섹션 컴포넌트에 props로 전달
-```
+### 포트폴리오 콘텐츠
+`src/data/portfolio-data.ts` → `PortfolioPage` → 섹션 컴포넌트에 props로 전달
 
-DB에서 가져오는 데이터:
-- `experience_data` → `ExperienceItem[]`
-- `project_data` → `ProjectItem[]`
-- `skills_data` → `Record<string, string[]>`
-- `education_data` → `EducationItem[]`
-- `certifications_data` → `CertificationItem[]`
-- `about_content` → `string`
+- `experienceData`, `projectData`, `skillsData`, `educationData`, `certificationsData`, `aboutContent`
+- 프로젝트 번역과 상세 블록은 `project-translations.ts`, `prisma/notion-project-assets.ts`에서 합친다
+- DB는 블로그 글(`BlogPost`)과 요청 제한 카운터(`SiteSetting`)에만 사용한다
 
 ### 정적 데이터 (클라이언트)
 - `src/data/about-sections.ts` — About 섹션 5개 항목 + 키워드 주석
@@ -119,9 +106,8 @@ DB에서 가져오는 데이터:
 
 ### 데이터
 ```typescript
-// 설정 불러오기 (RSC에서만)
-const settings = await getSettings();
-const data = parseJsonSetting<Type>(settings, "key", fallback);
+import { experienceData } from "@/data/portfolio-data";
+import { getProjects } from "@/lib/project-catalog";
 ```
 
 ### 3D 배경 추가 시
@@ -133,13 +119,6 @@ const MyThreeComponent = dynamic(
 );
 ```
 
-### 인라인 편집 패턴
-Experience 섹션은 인라인 편집 모드를 지원한다:
-1. 수정 버튼 클릭 → 비밀번호 모달 (`/api/admin/login`)
-2. 인증 성공 → 편집 모드 진입 (EditCard 렌더링)
-3. 저장 → `PUT /api/admin/settings` → DB 업데이트
-4. 클라이언트 상태 갱신 (`displayItems`)
-
 ---
 
 ## 주요 주의사항
@@ -147,9 +126,9 @@ Experience 섹션은 인라인 편집 모드를 지원한다:
 1. **CSS 변수 변경 시** — `:root`에 정의된 Notion 토큰과 shadcn 변수가 모든 컴포넌트에 영향. 신중하게 변경
 2. **Three.js 컴포넌트** — `Canvas` 내부에서만 Three.js 훅 (`useFrame`, `useThree` 등) 사용 가능
 3. **PDF 내보내기** — `@react-pdf/renderer`는 Tailwind 클래스 불가. `src/lib/pdf/` 내 별도 스타일 사용
-4. **Admin 기능** — 편집 모드, 인증 등 Admin 관련 로직은 변경 시 반드시 동작 확인
+4. **이력서 변경 시** — `portfolio-data.ts`와 `rag-assistant/data/*.md`를 함께 수정하고 검색 평가 결과를 갱신
 5. **Lenis 스크롤** — `SmoothScrollProvider`가 스크롤을 제어. `window.scrollTo` 대신 Lenis API 고려
-6. **Skills 데이터 이중 관리** — DB(`skills_data`)와 하드코딩(`skills.tsx SKILLS[]`) 모두 존재. 현재 UI의 항목·카테고리는 DB 값을 사용하고 하드코딩 목록은 아이콘 꾸밈에만 사용
+6. **Skills 데이터** — 항목·카테고리는 `portfolio-data.ts`의 `skillsData`가 결정하고, `skills.tsx`의 목록은 아이콘 꾸밈에만 사용
 7. **Articles 필터링** — `projectData`에서 `isArticleProject()` 필터로 논문/연구 항목을 분리하여 Articles 섹션에 표시
 
 ---

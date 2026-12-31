@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getPublishedProjects } from "@/lib/project-catalog";
+import { getProjects } from "@/lib/project-catalog";
 import { projectSlug } from "@/lib/portfolio-project-content";
 import { isArticleProject } from "@/lib/project-groups";
 import { ProjectDetailPageContent } from "@/components/sections/projects";
@@ -7,8 +7,12 @@ import { ProjectDetailPageContent } from "@/components/sections/projects";
 export const dynamic = "force-dynamic";
 
 async function getProjectBySlug(slug: string) {
-  const projects = (await getPublishedProjects()).filter((item) => !isArticleProject(item));
-  const index = projects.findIndex((project) => decodeURIComponent(projectSlug(project)) === slug);
+  const projects = getProjects().filter((item) => !isArticleProject(item));
+  // 한글 주소는 인코딩된 상태로 전달될 수 있어 두 형태를 모두 비교한다.
+  const index = projects.findIndex((project) => {
+    const encoded = projectSlug(project);
+    return encoded === slug || decodeURIComponent(encoded) === slug;
+  });
 
   if (index < 0) return null;
 
