@@ -15,7 +15,7 @@
 | `claude_model` | `claude-sonnet-4-20250514` |
 | `max_agent_turns` | `6` |
 | `documents` | `9` |
-| `chunks` | `90` |
+| `chunks` | `92` |
 
 ## Metrics
 

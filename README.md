@@ -148,7 +148,7 @@ POST /ask  { question }
 
 #### 2.3 Retrieval 방식과 선택 이유
 
-벡터 DB 대신 **순수 Python TF-IDF 인덱스**를 직접 구현했습니다. 문서 9개 · 청크 90개 규모에서는 임베딩 모델의 메모리(Render 무료 티어 512MB)가 정확도 이득보다 큰 비용이었고, 외부 임베딩 API 의존성도 없애고 싶었기 때문입니다.
+벡터 DB 대신 **순수 Python TF-IDF 인덱스**를 직접 구현했습니다. 문서 9개 · 청크 92개 규모에서는 임베딩 모델의 메모리(Render 무료 티어 512MB)가 정확도 이득보다 큰 비용이었고, 외부 임베딩 API 의존성도 없애고 싶었기 때문입니다.
 
 점수는 **IDF² 가중 질의 커버리지**입니다.
 
@@ -252,7 +252,7 @@ threshold 는 임의로 정한 값이 아니라 아래 평가 세트 위에서 �
 
 #### 2.9 실제 실행 결과
 
-아래는 `python -m evaluation.run_retrieval_eval` 을 실제로 실행한 결과입니다 (`prompt_version=grounded-v1`, `score_threshold=0.40`, 문서 9개 → 청크 90개). 전체 리포트는 [`evaluation/results/latest.md`](rag-assistant/evaluation/results/latest.md) 에 커밋되어 있습니다.
+아래는 `python -m evaluation.run_retrieval_eval` 을 실제로 실행한 결과입니다 (`prompt_version=grounded-v1`, `score_threshold=0.40`, 문서 9개 → 청크 92개). 전체 리포트는 [`evaluation/results/latest.md`](rag-assistant/evaluation/results/latest.md) 에 커밋되어 있습니다.
 
 | 지표 | 값 | 기준 |
 | --- | --- | --- |

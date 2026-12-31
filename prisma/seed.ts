@@ -15,32 +15,66 @@ async function main() {
 
   const experienceData = [
     {
+      company: "Thoth AI",
+      role: "AI Data QA Analyst",
+      period: "2026.10 - 2026.12",
+      companyIconFallback: "T",
+      summary: "16개 시장에서 진행되는 AI 프로젝트에서 한국어 영상·음성·텍스트 데이터의 라벨링 품질을 검토하고, 정확도와 처리 시간을 분석했습니다.",
+      summaryEn: "Reviewed Korean video, audio, and text labels for an AI project spanning 16 markets, tracking accuracy, throughput, and handling time.",
+      achievements: [
+        "편집 영상의 판정이 엇갈린 사례를 모아 원본 자료와 대조하고, 판단이 달라진 이유를 정리해 해외 정책팀과 영어로 협의했습니다.",
+        "합의한 기준을 국문 가이드로 작성하고, 이를 활용해 라벨러 3명과 신입 QA 담당자 1명을 교육했습니다.",
+      ],
+      achievementsEn: [
+        "Collected cases where reviewers disagreed on edited videos, checked them against the source footage, and discussed the evidence in English with international policy specialists.",
+        "Turned the agreed criteria into a Korean guide and used it to coach three data labelers and train a new QA reviewer.",
+      ],
+      techStack: ["AI Data QA", "Excel"],
+    },
+    {
+      company: "CURI AI",
+      role: "AI Developer & Forward Deployed Engineer (FDE)",
+      period: "2026.08 - 2026.09",
+      companyIconFallback: "C",
+      summary: "고객 인터뷰와 설문에서 반복되는 문제를 분석하고, 개발팀과 구현 범위와 우선순위를 정했습니다.",
+      summaryEn: "Analyzed customer interviews and surveys to identify recurring problems and worked with engineers to define scope and implementation priorities.",
+      achievements: [
+        "Next.js, TypeScript, Supabase로 사내 지식 관리 및 이슈 추적 도구를 개발하고, 사용자 인증과 담당자별 이슈 관리 기능을 구현했습니다.",
+        "LLM 활용 방안을 조사하고 고객 요구사항을 바탕으로 개념 검증(PoC)에 참여했습니다.",
+      ],
+      achievementsEn: [
+        "Built an internal knowledge base and issue tracker with Next.js, TypeScript, and Supabase, including user authentication and issue ownership tracking.",
+        "Researched applications of large language models and contributed to proof-of-concept work based on customer requirements.",
+      ],
+      techStack: ["Next.js", "TypeScript", "Supabase", "LLM"],
+    },
+    {
       company: "Viva Republica (Toss)",
-      role: "Toss Core Commerce QA Assistant",
-      period: "2025.11 - 2026.06",
+      role: "Commerce QA Assistant",
+      period: "2025.11 - 2026.07",
       status: "",
       companyIconUrl: "https://favicon.im/toss.im?larger=true",
       companyIconFallback: "T",
-      summary: "Toss Core의 Commerce 팀에서 QA Assistant로 근무하며, 주 단위 버전 업데이트와 잦은 배포가 이루어지는 애자일한 모바일 커머스 서비스의 품질 검증을 담당했습니다.",
-      summaryEn: "Worked as a QA Assistant on Toss Core's Commerce team, responsible for quality verification of an agile mobile commerce service with weekly version updates and frequent releases.",
+      summary: "Toss Core의 Commerce 팀에서 QA Assistant로 근무하며, iOS, Android, 웹의 일일 배포에 맞춰 주문·결제·쿠폰 기능의 품질 검증을 담당했습니다.",
+      summaryEn: "Worked as a QA Assistant on Toss Core's Commerce team, verifying checkout, payment, and coupon features for daily releases across iOS, Android, and web.",
       achievements: [
-        "주요 업무로는 Web, iOS, Android 환경에서 회귀 테스트와 탐색 테스트를 수행했습니다. Toss 내부 Figma 기반 디자인 시스템인 Deus와 Notion에 정리된 기획서 및 디자인 사양을 확인하며, 신규 기능과 UI/UX 변경 사항이 제품 요구사항, 정책 및 컴플라이언스 기준, 기능 품질 기준에 맞게 동작하는지 검증했습니다.",
+        "주요 업무로는 Web, iOS, Android 환경에서 회귀 테스트를 설계하고 탐색 테스트를 수행했으며, 외부 QA 협력사와 테스트 범위를 조율했습니다. Toss 내부 Figma 기반 디자인 시스템인 Deus와 Notion에 정리된 기획서 및 디자인 사양을 확인하며, 신규 기능과 UI/UX 변경 사항이 제품 요구사항, 정책 및 컴플라이언스 기준, 기능 품질 기준에 맞게 동작하는지 검증했습니다.",
         "또한 웹에서 등록되거나 변경된 상품 정보가 iOS와 Android 앱에서 정상적으로 노출되고 동작하는지 확인하는 등 커머스 서비스의 end-to-end 흐름을 검증했습니다. 새로운 프로젝트가 진행될 때마다 테스트 케이스를 작성하고 수정하며, 예외 케이스를 식별하고 사용자 및 품질 관점에서 의견을 제시했습니다.",
-        "이슈 발생 시 재현 절차, 기대 결과, 실제 결과, 영향 범위, 발생 조건을 명확히 정리하고, Jira와 Slack을 통해 PM, 디자이너, 엔지니어와 협업하며 이슈를 추적했습니다.",
+        "이슈 발생 시 재현 절차, 기대 결과, 실제 결과, 영향 범위, 발생 조건을 명확히 정리하고, Jira, TestRail, Slack을 통해 PM, 디자이너, 엔지니어와 협업하며 이슈를 추적하고 배포 전 수정 결과를 재검증했습니다.",
         "또한 업무 과정에서 Claude와 Codex 등 AI Agent를 적극적으로 활용하여 생산성과 문제 해결 효율을 높였습니다. 반복적인 QA 업무의 수작업 부담을 줄이기 위해 간단한 자동화 스크립트나 구조화된 업무 흐름을 만들며, 테스트 효율성과 일관성, 프로세스 품질을 개선했습니다.",
       ],
       achievementsEn: [
-        "My main work included regression and exploratory testing across Web, iOS, and Android. I reviewed Deus, Toss's internal Figma-based design system, along with specs and design requirements documented in Notion, verifying that new features and UI/UX changes met product requirements, policy and compliance standards, and functional quality criteria.",
+        "I designed regression tests and performed exploratory testing across Web, iOS, and Android, and coordinated test scope with an external QA vendor. I reviewed Deus, Toss's internal Figma-based design system, along with specs and design requirements documented in Notion, verifying that new features and UI/UX changes met product requirements, policy and compliance standards, and functional quality criteria.",
         "I verified the end-to-end commerce flow, including whether product information registered or changed on the web was displayed and worked correctly in the iOS and Android apps. For each new project, I wrote and updated test cases, identified edge cases, and provided feedback from user and quality perspectives.",
-        "When issues occurred, I clearly documented reproduction steps, expected results, actual results, impact scope, and occurrence conditions, then tracked issues by collaborating with PMs, designers, and engineers through Jira and Slack.",
+        "When issues occurred, I clearly documented reproduction steps, expected results, actual results, impact scope, and occurrence conditions, then tracked issues with PMs, designers, and engineers through Jira, TestRail, and Slack and verified fixes before release.",
         "I also actively used AI Agents such as Claude and Codex to improve productivity and problem-solving efficiency. To reduce manual burden in repetitive QA work, I created simple automation scripts and structured workflows, improving test efficiency, consistency, and process quality.",
       ],
-      techStack: ["Web", "iOS", "Android", "Deus", "Notion", "Jira", "Slack", "Claude", "Codex"],
+      techStack: ["Web", "iOS", "Android", "Deus", "Notion", "Jira", "TestRail", "Slack", "Claude", "Codex"],
     },
     {
       company: "Riwonsoft",
-      role: "QA Tester",
-      period: "2025.06 - 2025.09",
+      role: "Game QA Tester",
+      period: "2025.07 - 2025.08",
       companyIconFallback: "R",
       summary: "모바일 게임 출시 전 기능 안정성, 사용자 흐름, UI·서버·아이템 연동을 검증했습니다.",
       achievements: [
@@ -230,7 +264,7 @@ async function main() {
       title: "AWS DeepRacer 경진 대회 1등",
       category: "activity" as const,
       teamSize: "팀 프로젝트",
-      period: "2024.09",
+      period: "2024.08",
       summary: "AWS DeepRacer 강화학습 모델을 개선해 대회 1위를 달성한 프로젝트입니다.",
       description: [
         "AWS DeepRacer 기반 머신러닝 교육을 통해 강화학습, 보상 함수 설계, 모델 학습 구조를 학습",
@@ -303,11 +337,11 @@ async function main() {
   const skillsData = {
     Frontend: ["React", "Next.js App Router", "TypeScript", "Three.js", "Tailwind CSS"],
     "State / Styling": ["React Query", "Zustand", "Emotion", "Framer Motion"],
-    Backend: ["Spring Boot", "Java", "Python", "FastAPI", "REST API", "Prisma", "PostgreSQL", "Redis", "Kafka"],
+    Backend: ["Spring Boot", "Java", "Python", "FastAPI", "REST API", "Prisma", "PostgreSQL", "Supabase", "Redis", "Kafka"],
     "AI / Data": ["LangChain", "FAISS", "Groq API", "sentence-transformers", "RAG Pipeline"],
     "Build & CI/CD": ["Webpack", "Babel", "Vercel", "GitHub Actions", "SVN"],
-    QA: ["TestRail", "Jira", "Redmine", "Regression Test", "TC 설계 및 관리"],
-    Collaboration: ["Slack", "Notion", "Git", "Agile / Scrum"],
+    QA: ["TestRail", "Jira", "Redmine", "Regression Test", "TC 설계 및 관리", "AI Data QA"],
+    Collaboration: ["Slack", "Notion", "Excel", "Git", "Agile / Scrum"],
   };
 
   const educationData = [
@@ -319,6 +353,10 @@ async function main() {
   ];
 
   const certificationsData = [
+    {
+      name: "Google AI Professional Certificate",
+      date: "2026.05.17",
+    },
     {
       name: "MA TRIZ Certified Specialist Lv.1",
       date: "2024.05.23",
@@ -372,10 +410,12 @@ async function main() {
     },
     {
       key: "about_timeline",
-      value: `- **2025.11~2026.06** - Viva Republica (Toss) Test/Commerce QA Assistant
-- **2025.06~09** - Riwonsoft QA Intern
+      value: `- **2026.10~12** - Thoth AI AI Data QA Analyst
+- **2026.08~09** - CURI AI AI Developer & FDE
+- **2025.11~2026.07** - Viva Republica (Toss) Commerce QA Assistant
+- **2025.07~08** - Riwonsoft Game QA Tester
 - **2024** - UNIST 해상물류 창업 오디션 최종 선발, K-HTML 해커톤, AWS DeepRacer 1등
-- **2021.03~2026.02** - 한국외국어대학교 재학`,
+- **2021.03~2026.02** - 한국외국어대학교 정보통신공학과 졸업`,
     },
     {
       key: "github_url",

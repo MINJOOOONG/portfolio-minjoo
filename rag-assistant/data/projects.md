@@ -62,6 +62,7 @@
 
 ## 10. AWS DeepRacer 경진 대회 1등
 
+- 기간: 2024.08
 - 기술: AWS DeepRacer, Reinforcement Learning, Python, AWS
 - 설명: 강화학습 기반 자율주행 모델을 실험하고 로그 기반으로 개선해 대회 1위를 달성
 - 주요 성과: 보상 함수 설계 → 하이퍼파라미터 튜닝 → 로그 분석 사이클로 최종 1위 달성
