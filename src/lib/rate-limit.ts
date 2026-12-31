@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "./prisma";
 
 // Internal rows use the existing table, requiring no production migration.
-// CMS reads/writes exclude this namespace.
 export const RATE_LIMIT_PREFIX = "_rate_limit:";
 export interface RatePolicy { scope: string; limit: number; windowMs: number }
 interface Bucket { count: number; resetAt: number }

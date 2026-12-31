@@ -96,7 +96,6 @@ npm run db:studio     # Prisma Studio 실행
 |-----------|---------|
 | bcryptjs | 비밀번호 해싱 |
 | cookie | 세션 쿠키 관리 |
-| Custom auth | `src/lib/auth.ts` — Admin 인증 |
 
 ---
 
@@ -151,12 +150,6 @@ src/
 │   │   ├── page.tsx       # 진입 페이지 (/)
 │   │   ├── portfolio/     # 포트폴리오 (/portfolio)
 │   │   └── blog/          # 블로그 (/blog)
-│   ├── admin/             # Admin 대시보드
-│   │   ├── login/         # 로그인
-│   │   ├── settings/      # 설정 관리
-│   │   ├── projects/      # 프로젝트 관리
-│   │   ├── posts/         # 포스트 관리
-│   │   └── messages/      # 메시지 관리
 │   ├── api/               # API 라우트
 │   ├── globals.css        # CSS 변수, 글로벌 스타일
 │   └── layout.tsx         # 루트 레이아웃
@@ -166,7 +159,7 @@ src/
 │   │   ├── about-section-row.tsx  # About 네비게이션 항목
 │   │   ├── about-detail-panel.tsx # About 상세 패널
 │   │   ├── about-keyword-annotation.tsx # 키워드 주석
-│   │   ├── experience.tsx         # Experience (보기/편집)
+│   │   ├── experience.tsx         # Experience
 │   │   ├── projects.tsx           # Projects (카드/모달)
 │   │   ├── articles.tsx           # Articles (논문/연구)
 │   │   ├── skills.tsx             # Skills (아이콘 그리드)
@@ -197,7 +190,6 @@ src/
 │   └── use-parallax.ts
 ├── lib/                   # 유틸리티, 설정
 │   ├── prisma.ts
-│   ├── settings.ts
 │   ├── auth.ts
 │   ├── project-groups.ts
 │   └── pdf/               # PDF 생성
@@ -211,13 +203,9 @@ src/
 ## Data Flow
 
 ```
-Admin Dashboard → Prisma → Neon PostgreSQL
-                                ↓
-Portfolio Page ← getSettings() ← prisma.siteSetting.findMany()
-                                ↓
-              parseJsonSetting() → sections에 props 전달
+src/data/portfolio-data.ts → PortfolioPage → sections에 props 전달
 ```
 
-- 모든 포트폴리오 데이터(경력, 프로젝트, 스킬 등)는 DB `SiteSetting` 테이블에 JSON 문자열로 저장
-- Admin에서 수정 → DB 반영 → 포트폴리오 페이지 서버 렌더링 시 반영
-- 일부 데이터(About, Contact, AI Lab, Skills UI)는 `src/data/` 또는 컴포넌트 내 정적 데이터 사용
+- 소개·경력·프로젝트·스킬·학력·자격증은 `src/data/portfolio-data.ts`에서 관리
+- DB는 블로그 글과 요청 제한 카운터에만 사용
+- 일부 데이터(About 상세, Contact)는 `src/data/`의 별도 파일 사용

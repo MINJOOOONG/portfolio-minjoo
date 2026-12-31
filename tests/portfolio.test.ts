@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseAssistantRequest, requestAssistant } from "../src/lib/assistant-proxy";
 import { readJson } from "../src/lib/request-validation";
-import { normalizeProjectCatalog, projectForEditor, updateProjectFromEditor } from "../src/lib/project-catalog";
+import { getProjects } from "../src/lib/project-catalog";
+import { experienceData } from "../src/data/portfolio-data";
 import { projectSlug } from "../src/lib/portfolio-project-content";
-import { applyCurrentExperienceContent } from "../src/lib/experience-content";
-import { validateSettings } from "../src/lib/settings-validation";
 import { rateLimit } from "../src/lib/rate-limit";
 
 for (const scenario of ["http-error", "legacy-error", "timeout", "bad-json"]) {
@@ -56,61 +55,23 @@ test("request byte limit cannot be bypassed by missing Content-Length", async ()
   await assert.rejects(readJson(request, 20), { status: 413 });
 });
 
-const richProject = {
-  title: "한글 프로젝트", summary: "Summary", description: ["First", "Second"], techStack: ["TypeScript"],
-  teamSize: "개인", period: "2026", media: { type: "pdf", url: "/paper.pdf" },
-  attachments: [{ type: "pdf", title: "paper", url: "/paper.pdf" }],
-  contentBlocks: [{ type: "text", body: ["Rich content"] }], summaryEn: "English summary",
-};
-
-test("editing legacy projects preserves rich media, translations and identity", () => {
-  const original = normalizeProjectCatalog([richProject])[0];
-  const editor = projectForEditor(original);
-  const updated = updateProjectFromEditor({ ...editor, title: "New title", summary: "Saved", published: false }, original);
-  assert.equal(updated.id, original.id);
-  assert.equal(updated.slug, original.slug);
-  assert.equal(updated.summary, "Saved");
-  assert.equal(updated.published, false);
-  assert.deepEqual(updated.contentBlocks, original.contentBlocks);
-  assert.deepEqual(updated.attachments, original.attachments);
-  assert.deepEqual(updated.media, original.media);
-  assert.equal(updated.summaryEn, "English summary");
-  assert.deepEqual(updated.description, richProject.description);
-});
-
-test("cover replacement and removal are explicit", () => {
-  const original = normalizeProjectCatalog([{ ...richProject, media: { type: "image", url: "/old.png" } }])[0];
-  const editor = projectForEditor(original);
-  assert.equal(updateProjectFromEditor({ ...editor, imageUrl: "/new.png" }, original).media?.url, "/new.png");
-  assert.equal(updateProjectFromEditor({ ...editor, imageUrl: "" }, original).media, undefined);
-});
-
-test("custom and Korean project addresses round-trip", () => {
-  const original = normalizeProjectCatalog([richProject])[0];
-  assert.equal(decodeURIComponent(projectSlug(original)), original.slug);
-  assert.equal(projectSlug({ title: "Different title", slug: "stable-project" }), "stable-project");
-});
-
-test("catalog rejects duplicate IDs, duplicate URLs and invalid structures", () => {
-  assert.throws(() => normalizeProjectCatalog([richProject, richProject]));
-  assert.throws(() => normalizeProjectCatalog({}));
-  assert.throws(() => normalizeProjectCatalog([{ ...richProject, techStack: "wrong" }]));
-});
-
-test("CMS settings reject private namespaces and malformed structured content", () => {
-  for (const value of [{ "_rate_limit:login": "{}" }, { experience_data: "{}" }, { skills_data: '{"Backend":1}' }, { project_data: "invalid" }]) {
-    assert.throws(() => validateSettings(value));
+test("portfolio content is complete and every project address is unique", () => {
+  const projects = getProjects();
+  assert.equal(projects.length, 13);
+  assert.equal(new Set(projects.map(project => projectSlug(project))).size, projects.length);
+  for (const project of projects) {
+    assert.ok(project.summary && project.description.length && project.period, project.title);
+    assert.ok(project.contentBlocks?.length, project.title);
+    assert.ok(project.summaryEn, `${project.title}: English copy`);
   }
-  assert.deepEqual(validateSettings({ skills_data: '{"New category":["New skill"]}', about_content: "Updated intro" }),
-    { skills_data: '{"New category":["New skill"]}', about_content: "Updated intro" });
+  for (const item of experienceData) {
+    assert.ok(item.summaryEn && item.achievementsEn?.length, `${item.company}: English copy`);
+  }
 });
 
-test("stored experience copy takes precedence over defaults", () => {
-  const item = { company: "Riwonsoft", role: "Updated role", summary: "Updated", period: "2026", achievements: ["New fact"] };
-  const result = applyCurrentExperienceContent([item])[0];
-  assert.equal(result.role, item.role);
-  assert.equal(result.summary, item.summary);
-  assert.deepEqual(result.achievements, item.achievements);
+test("Korean and custom project addresses round-trip", () => {
+  assert.equal(decodeURIComponent(projectSlug("한글 프로젝트")), "한글-프로젝트");
+  assert.equal(projectSlug({ title: "Different title", slug: "stable-project" }), "stable-project");
 });
 
 test("rate limits return Retry-After and fail closed if the shared store is unavailable", async () => {
