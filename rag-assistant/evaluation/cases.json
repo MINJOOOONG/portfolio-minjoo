@@ -160,14 +160,14 @@
     {
       "id": "ko-answerable-010",
       "category": "answerable",
-      "question": "서민주가 카페 창업을 한 뒤 어떤 진로를 선택했나요?",
+      "question": "서민주는 CURI AI에서 어떤 도구를 개발했나요?",
       "retrieval_expectation": "evidence",
       "expected_sources": [
         "experience.md"
       ],
       "expected_keywords": [
-        "편입",
-        "소프트웨어"
+        "지식 관리",
+        "이슈 추적"
       ],
       "expected_tools": [
         "search_portfolio"
