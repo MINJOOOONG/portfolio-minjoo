@@ -75,7 +75,7 @@ _QUERY_STOPWORDS = {
 _QUERY_ALIASES = {
     "message": "메시지", "messages": "메시지",
     "retrieval": "검색", "retrieve": "검색",
-    "리원소프트": "riwonsoft",
+    "리원소프트": "raiwon", "riwonsoft": "raiwon", "raiwonsoft": "raiwon",
 }
 
 
