@@ -53,7 +53,7 @@
 
   <!-- Data / CMS Layer -->
   <rect x="40" y="260" width="360" height="110" class="layer-box"/>
-  <text x="60" y="278" class="layer-label">DATA / CMS LAYER</text>
+  <text x="60" y="278" class="layer-label">DATA LAYER</text>
 
   <rect x="70" y="290" width="140" height="32" class="box-filled"/>
   <text x="140" y="311" text-anchor="middle" class="label">Prisma ORM</text>
@@ -62,10 +62,10 @@
   <text x="305" y="311" text-anchor="middle" class="label">Neon PostgreSQL</text>
 
   <rect x="70" y="332" width="120" height="28" class="box-filled"/>
-  <text x="130" y="350" text-anchor="middle" class="sublabel">Admin CRUD</text>
+  <text x="130" y="350" text-anchor="middle" class="sublabel">Blog Posts</text>
 
   <rect x="210" y="332" width="120" height="28" class="box-filled"/>
-  <text x="270" y="350" text-anchor="middle" class="sublabel">Site Settings</text>
+  <text x="270" y="350" text-anchor="middle" class="sublabel">Rate Limits</text>
 
   <!-- AI / RAG Layer -->
   <rect x="420" y="260" width="220" height="180" class="layer-box"/>

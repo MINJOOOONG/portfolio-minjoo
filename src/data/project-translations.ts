@@ -19,7 +19,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
     descriptionEn: [
       "Separated SSR and client interaction using Next.js App Router and React Server Components to achieve both fast initial loading and rich user experience",
       "Implemented per-project 3D background scenes with Three.js + @react-three/fiber, applying immersive interactions like mouse response and scroll parallax",
-      "Structured all content (projects, experience, skills) into a DB with Prisma + Neon PostgreSQL, designing a CMS with real-time CRUD via Admin page",
+      "Initially built and ran a custom admin CMS on Prisma + Neon PostgreSQL, then simplified it for solo maintenance by moving content into typed code data, so every change goes through tests and CI",
       "Designed and implemented a Python-based RAG pipeline (document loading → chunking → sentence-transformers local embedding → FAISS vector search → Groq LLM answer generation) with FastAPI server",
       "Added an AI search bar (PortfolioAskBar) to the portfolio, connected to the RAG system via Next.js API Route → Python FastAPI proxy architecture",
       "Added AI Navigation feature that links RAG answers to relevant portfolio sections, improving the exploration experience",
@@ -36,7 +36,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       ] },
       { type: "text", body: [
         "▸ AI Agent Collaboration — Actively utilized AI Agents in planning, design, implementation, and debugging, with a workflow of directly verifying results.",
-        "▸ Full-stack Structure — Connected Next.js frontend, DB-based CMS, and Python FastAPI-based RAG search in a single project.",
+        "▸ Full-stack Structure — Connected Next.js frontend, a PostgreSQL data layer, and Python FastAPI-based RAG search in a single project.",
         "▸ User-centered Verification — Did not accept design results as-is; repeatedly reviewed actual screens and navigation flows from a QA perspective.",
       ] },
       { type: "section-heading", title: "02 — Design Rules" },
@@ -57,20 +57,20 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "text", heading: "Design Goals", body: [
         "The goal was to make the portfolio not a simple introduction page, but an explorable interactive technical document. Sections move as PPT-style screen units, and content-heavy sections like Projects are separated with internal scrolling to provide sufficient information without breaking the flow.",
       ] },
-      { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-Layer Architecture: Frontend → Data/CMS → AI/RAG" },
+      { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-Layer Architecture: Frontend → Data → AI/RAG" },
       { type: "text", heading: "Frontend — Next.js App Router", body: [
-        "Server Components (RSC) fetch project lists and settings data, while Three.js backgrounds, cursors, and animations are separated into Client Components. This structure secures both initial loading performance and interactivity.",
+        "Server Components (RSC) prepare project and experience data, while Three.js backgrounds, cursors, and animations are separated into Client Components. This structure secures both initial loading performance and interactivity.",
       ] },
-      { type: "code", title: "RSC and Client Component Separation", language: "tsx", code: "// Server Component — DB data fetch\nconst settings = await getSettings();\nconst projects = parseJsonSetting<ProjectItem[]>(settings, 'project_data', []);\n\n// Client Component — Three.js via dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
+      { type: "code", title: "RSC and Client Component Separation", language: "tsx", code: "// Server Component — prepare content data\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// Client Component — Three.js via dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
       { type: "text", heading: "Interaction — Library Role Separation", body: [
         "Three.js (R3F): 3D background rendering. Shape density and rotation speed sync with React state as sections transition.",
         "Framer Motion: Handles state-based transition animations like modal open/close and section entrance.",
         "GSAP: Used for frame-level precise control animations like cursor tracking.",
       ] },
-      { type: "text", heading: "Data — Prisma + Neon PostgreSQL", body: [
-        "Portfolio content is separated into a DB instead of being hardcoded, enabling a CMS structure where content can be modified from the Admin page without redeployment. Prisma's automatic TypeScript type generation shares types with the frontend, and Neon's serverless PostgreSQL minimizes cold start in Vercel deployment.",
+      { type: "text", heading: "Data — From Admin CMS to Code-Managed Content", body: [
+        "I initially kept content in a DB and ran a custom CMS that allowed edits from an Admin page without redeployment. For a site maintained by one person, however, keeping up the admin authentication and editing screens cost more than it saved, so I moved the content into typed code data and removed the admin pages. Changes are now tracked in Git and must pass tests and CI before deployment. Prisma and Neon PostgreSQL are used for blog posts and AI request limits.",
       ] },
-      { type: "code", title: "DB → Component Data Flow", language: "typescript", code: "// Data modified in Admin automatically reflected during server rendering\nconst settings = await prisma.siteSetting.findMany();\nconst experienceData = parseJsonSetting<ExperienceItem[]>(\n  settings, 'experience_data', []\n);\n// → Passed as props to Experience component" },
+      { type: "code", title: "Content → Component Data Flow", language: "typescript", code: "// Single source of content: src/data/portfolio-data.ts\nimport { experienceData } from '@/data/portfolio-data';\n\n<Experience items={experienceData} />" },
       { type: "text", heading: "AI — Python FastAPI + FAISS + Groq", body: [
         "The RAG pipeline depends on the Python ecosystem (LangChain, sentence-transformers, FAISS), so it's separated into a dedicated FastAPI server. Next.js API Route acts as a proxy, and the frontend doesn't need to know about the RAG server.",
         "FAISS for local vector search (zero external infrastructure cost), combined with Groq API for Llama 3.1-based answer generation (free tier, fast response speed).",
@@ -135,7 +135,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       ] },
       { type: "section-heading", title: "07 — Key Achievements" },
       { type: "text", heading: "Solo Full-stack with AI Agent Collaboration", body: [
-        "Using Claude Code, I iterated through planning → design → implementation → debugging cycles, independently implementing the frontend (Next.js 7 sections), backend (Prisma CMS + Admin), and AI (Python RAG pipeline). Applied a workflow of verifying and modifying AI-generated code from a QA perspective in practice.",
+        "Using Claude Code, I iterated through planning → design → implementation → debugging cycles, independently implementing the frontend (Next.js 7 sections), backend (Next.js API + PostgreSQL), and AI (Python RAG pipeline). Applied a workflow of verifying and modifying AI-generated code from a QA perspective in practice.",
       ] },
       { type: "text", heading: "3-Layer Independent Architecture Design", body: [
         "Separated Frontend (Vercel) / Data (Neon PostgreSQL) / AI (FastAPI + Render) into independently deployable layers. Each layer can be modified and scaled individually, minimizing maintenance costs.",

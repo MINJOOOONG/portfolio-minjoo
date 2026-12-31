@@ -72,12 +72,12 @@ export const aboutSections: AboutSection[] = [
     sentence: "저는 아이디어를 생각하는 데서 멈추지 않고, 실제로 동작하는 결과물까지 만들어보는 사람입니다.",
     sentenceEn: "I don't stop at ideas — I build them into working results.",
     paragraphs: [
-      "궁금한 기술이 있으면 직접 프로젝트로 만들어봅니다. 포트폴리오 웹사이트는 Next.js App Router, Three.js 3D 배경, Prisma CMS, Python FastAPI 기반 RAG 검색까지 기획부터 배포까지 혼자 구현했습니다. 개인 블로그 joodev도 TipTap 에디터, 태그/카테고리 시스템, Admin CMS를 직접 만들어 운영하고 있습니다.",
+      "궁금한 기술이 있으면 직접 프로젝트로 만들어봅니다. 포트폴리오 웹사이트는 Next.js App Router, Three.js 3D 배경, Prisma와 PostgreSQL, Python FastAPI 기반 RAG 검색까지 기획부터 배포까지 혼자 구현했습니다. 개인 블로그 joodev도 TipTap 에디터, 태그/카테고리 시스템, Admin CMS를 직접 만들어 운영하고 있습니다.",
       "이커머스 백엔드 프로젝트에서는 Clean Architecture 기반 4-Layer 구조를 설계하고, Redis 재고 관리, Kafka 이벤트 아키텍처, PG 결제 연동, Spring Batch 집계 파이프라인까지 직접 구현했습니다. 졸업논문에서는 Unity로 게임을 직접 제작하고, FSM과 BT를 동일 조건에서 구현·비교·검증해 논문으로 완성했습니다.",
       "완벽하게 준비된 다음에 시작하는 것보다, 일단 만들어보면서 부족한 부분을 반복해서 고치는 방식이 저한테 더 잘 맞습니다. 실제로 동작시켜봐야 어디가 부족한지 보이고, 그때 배우는 게 가장 빨랐습니다.",
     ],
     paragraphsEn: [
-      "When I'm curious about a technology, I build a project with it. For my portfolio website, I implemented everything solo from planning to deployment — Next.js App Router, Three.js 3D backgrounds, Prisma CMS, and a Python FastAPI-based RAG search. I also built and operate my personal blog joodev with a custom TipTap editor, tag/category system, and Admin CMS.",
+      "When I'm curious about a technology, I build a project with it. For my portfolio website, I implemented everything solo from planning to deployment — Next.js App Router, Three.js 3D backgrounds, Prisma with PostgreSQL, and a Python FastAPI-based RAG search. I also built and operate my personal blog joodev with a custom TipTap editor, tag/category system, and Admin CMS.",
       "In the e-commerce backend project, I designed a Clean Architecture 4-layer structure and implemented Redis inventory management, Kafka event architecture, PG payment integration, and Spring Batch aggregation pipelines. For my thesis, I built a game in Unity, implemented both FSM and Behavior Tree under identical conditions, ran comparative experiments, and completed the research paper.",
       "Rather than waiting until everything is perfectly prepared, I find it works better for me to start building and iteratively fix what's lacking. You can only see what's missing once it's actually running, and that's when I learn the fastest.",
     ],

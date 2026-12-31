@@ -19,7 +19,7 @@ export const notionProjectAssets = {
       ] },
       { type: "text", body: [
         "▸ AI Agent 협업 개발 — 기획, 설계, 구현, 디버깅 과정에서 AI Agent를 적극 활용하고, 결과를 직접 검증하는 워크플로우를 경험했습니다.",
-        "▸ 풀스택 구조 경험 — Next.js 프론트엔드, DB 기반 CMS, Python FastAPI 기반 RAG 검색 흐름을 하나의 프로젝트로 연결했습니다.",
+        "▸ 풀스택 구조 경험 — Next.js 프론트엔드, PostgreSQL 데이터 계층, Python FastAPI 기반 RAG 검색 흐름을 하나의 프로젝트로 연결했습니다.",
         "▸ 사용자 중심 검증 — 디자인 결과를 그대로 수용하지 않고, 실제 화면과 탐색 흐름을 QA 관점에서 반복 검토했습니다.",
       ] },
 
@@ -44,20 +44,20 @@ export const notionProjectAssets = {
       { type: "text", heading: "설계 목표", body: [
         "포트폴리오를 단순 소개 페이지가 아닌, 탐색 가능한 인터랙티브 기술 문서로 만드는 것이 목표였습니다. 전체 섹션은 PPT처럼 화면 단위로 이동하고, Projects·AI Lab처럼 깊이 있는 콘텐츠는 내부 스크롤로 분리해 흐름을 끊지 않으면서 충분한 정보를 제공합니다.",
       ] },
-      { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-레이어 아키텍처: Frontend → Data/CMS → AI/RAG" },
+      { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-레이어 아키텍처: Frontend → Data → AI/RAG" },
       { type: "text", heading: "Frontend — Next.js App Router", body: [
-        "서버 컴포넌트(RSC)로 프로젝트 목록·설정 데이터를 fetch하고, Three.js 배경·커서·애니메이션은 Client Component로 분리했습니다. 초기 로딩 성능과 인터랙션을 동시에 확보하는 구조입니다.",
+        "서버 컴포넌트(RSC)에서 프로젝트·경력 데이터를 준비하고, Three.js 배경·커서·애니메이션은 Client Component로 분리했습니다. 초기 로딩 성능과 인터랙션을 동시에 확보하는 구조입니다.",
       ] },
-      { type: "code", title: "RSC와 Client Component 분리 예시", language: "tsx", code: "// 서버 컴포넌트 — DB 데이터 fetch\nconst settings = await getSettings();\nconst projects = parseJsonSetting<ProjectItem[]>(settings, 'project_data', []);\n\n// 클라이언트 컴포넌트 — Three.js는 dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
+      { type: "code", title: "RSC와 Client Component 분리 예시", language: "tsx", code: "// 서버 컴포넌트 — 콘텐츠 데이터 준비\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// 클라이언트 컴포넌트 — Three.js는 dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
       { type: "text", heading: "인터랙션 — 라이브러리 역할 분리", body: [
         "Three.js(R3F): 3D 배경 렌더링. 섹션 전환에 따라 도형 밀도·회전 속도가 React 상태와 연동됩니다.",
         "Framer Motion: 모달 열기/닫기, 섹션 등장 같은 상태 기반 전환 애니메이션을 처리합니다.",
         "GSAP: 커서 추적처럼 프레임 단위 정밀 제어가 필요한 애니메이션에 사용합니다.",
       ] },
-      { type: "text", heading: "Data — Prisma + Neon PostgreSQL", body: [
-        "포트폴리오 콘텐츠를 코드에 하드코딩하지 않고 DB로 분리해, Admin 페이지에서 재배포 없이 수정 가능한 CMS 구조를 구현했습니다. Prisma의 TypeScript 타입 자동 생성으로 프론트엔드와 타입을 공유하고, Neon의 서버리스 PostgreSQL로 Vercel 배포 환경에서 cold start를 최소화했습니다.",
+      { type: "text", heading: "Data — 관리자 CMS에서 코드 관리로", body: [
+        "초기에는 콘텐츠를 DB로 분리하고, Admin 페이지에서 재배포 없이 수정하는 CMS를 직접 구현해 운영했습니다. 하지만 혼자 관리하는 사이트에서는 관리자 인증과 편집 화면을 유지하는 부담이 더 커서, 콘텐츠를 타입이 있는 코드 데이터로 옮기고 관리자 페이지를 제거했습니다. 지금은 변경 이력이 Git에 남고, 테스트와 CI를 통과해야 배포됩니다. Prisma와 Neon PostgreSQL은 블로그 글과 AI 요청 제한에 사용합니다.",
       ] },
-      { type: "code", title: "DB → 컴포넌트 데이터 흐름", language: "typescript", code: "// Admin에서 수정한 데이터가 서버 렌더링 시 자동 반영\nconst settings = await prisma.siteSetting.findMany();\nconst experienceData = parseJsonSetting<ExperienceItem[]>(\n  settings, 'experience_data', []\n);\n// → Experience 컴포넌트에 props로 전달" },
+      { type: "code", title: "콘텐츠 → 컴포넌트 데이터 흐름", language: "typescript", code: "// 콘텐츠의 단일 원천: src/data/portfolio-data.ts\nimport { experienceData } from '@/data/portfolio-data';\n\n<Experience items={experienceData} />" },
       { type: "text", heading: "AI — Python FastAPI + FAISS + Groq", body: [
         "RAG 파이프라인은 Python 생태계(LangChain, sentence-transformers, FAISS)에 의존하기 때문에 별도 FastAPI 서버로 분리했습니다. Next.js API Route가 프록시 역할을 담당하고, 프론트엔드는 RAG 서버의 존재를 알 필요가 없습니다.",
         "FAISS로 로컬 벡터 검색(외부 인프라 비용 0원), Groq API로 Llama 3.1 기반 응답 생성(무료 티어, 빠른 응답 속도)을 조합했습니다.",
@@ -139,7 +139,7 @@ export const notionProjectAssets = {
       // ── 섹션 7: 주요 성과 ──
       { type: "section-heading", title: "07 — 주요 성과" },
       { type: "text", heading: "AI Agent 협업으로 1인 풀스택 구현", body: [
-        "Claude Code를 활용해 기획 → 설계 → 구현 → 디버깅 사이클을 반복하며, 프론트엔드(Next.js 7개 섹션), 백엔드(Prisma CMS + Admin), AI(Python RAG 파이프라인)를 단독으로 구현했습니다. AI가 생성한 코드를 그대로 사용하지 않고 QA 관점에서 검증·수정하는 워크플로우를 실전에서 적용했습니다.",
+        "Claude Code를 활용해 기획 → 설계 → 구현 → 디버깅 사이클을 반복하며, 프론트엔드(Next.js 7개 섹션), 백엔드(Next.js API + PostgreSQL), AI(Python RAG 파이프라인)를 단독으로 구현했습니다. AI가 생성한 코드를 그대로 사용하지 않고 QA 관점에서 검증·수정하는 워크플로우를 실전에서 적용했습니다.",
       ] },
       { type: "text", heading: "3-레이어 독립 아키텍처 설계", body: [
         "Frontend(Vercel) / Data(Neon PostgreSQL) / AI(FastAPI + Render) 세 레이어를 독립 배포 가능한 구조로 분리했습니다. 각 레이어를 개별적으로 수정·확장할 수 있어 유지보수 비용을 최소화했습니다.",
