@@ -58,11 +58,11 @@ export const notionProjectAssets = {
         "초기에는 콘텐츠를 DB로 분리하고, Admin 페이지에서 재배포 없이 수정하는 CMS를 직접 구현해 운영했습니다. 하지만 혼자 관리하는 사이트에서는 관리자 인증과 편집 화면을 유지하는 부담이 더 커서, 콘텐츠를 타입이 있는 코드 데이터로 옮기고 관리자 페이지를 제거했습니다. 지금은 변경 이력이 Git에 남고, 테스트와 CI를 통과해야 배포됩니다. Prisma와 Neon PostgreSQL은 블로그 글과 AI 요청 제한에 사용합니다.",
       ] },
       { type: "code", title: "콘텐츠 → 컴포넌트 데이터 흐름", language: "typescript", code: "// 콘텐츠의 단일 원천: src/data/portfolio-data.ts\nimport { experienceData } from '@/data/portfolio-data';\n\n<Experience items={experienceData} />" },
-      { type: "text", heading: "AI — Python FastAPI + FAISS + Groq", body: [
-        "RAG 파이프라인은 Python 생태계(LangChain, sentence-transformers, FAISS)에 의존하기 때문에 별도 FastAPI 서버로 분리했습니다. Next.js API Route가 프록시 역할을 담당하고, 프론트엔드는 RAG 서버의 존재를 알 필요가 없습니다.",
-        "FAISS로 로컬 벡터 검색(외부 인프라 비용 0원), Groq API로 Llama 3.1 기반 응답 생성(무료 티어, 빠른 응답 속도)을 조합했습니다.",
+      { type: "text", heading: "AI — Python FastAPI + TF-IDF + Groq", body: [
+        "RAG 파이프라인은 문서 로드와 검색 인덱스를 상시 메모리에 유지해야 해서 별도 FastAPI 서버로 분리했습니다. Next.js API Route가 프록시 역할을 담당하고, 프론트엔드는 RAG 서버의 존재를 알 필요가 없습니다.",
+        "초기에는 LangChain, sentence-transformers, FAISS로 벡터 검색을 구현했지만, Render 무료 티어의 메모리 제한(512MB) 때문에 순수 Python TF-IDF 검색으로 바꿨습니다. 여기에 Groq API로 Llama 3.1 기반 응답 생성(무료 티어, 빠른 응답 속도)을 조합했습니다.",
       ] },
-      { type: "code", title: "RAG 파이프라인 구조", language: "python", code: "# 1. 문서 로드 → 청크 분할 → 임베딩 → FAISS 저장\ndocs = load_documents('data')          # 마크다운 7개\nchunks = split_documents(docs)          # 500자 단위, 100자 overlap\nvectorstore = build_vectorstore(chunks)  # multilingual 임베딩\n\n# 2. 질문 → 검색 → LLM 답변\nresults = vectorstore.similarity_search(query, k=6)\ncontext = format_context(results)\nanswer = generate_answer(context, question)  # Groq LLM" },
+      { type: "code", title: "RAG 파이프라인 구조", language: "python", code: "# 1. 문서 로드 → 청크 분할 → TF-IDF 인덱스 생성\ndocs = load_documents('data')    # 마크다운 문서\nchunks = split_documents(docs)   # 800자 단위, 150자 overlap\nindex = build_index(chunks)      # 순수 Python TF-IDF\n\n# 2. 질문 → 검색 → 근거가 있을 때만 LLM 호출\nresults = retrieve_documents(index, question)  # 상위 6개\nif not results:\n    answer = no_evidence_answer(question)\nelse:\n    context = format_context(results)\n    answer = await generate_answer(context, question)" },
 
       // ── 섹션 4: 주요 기능 구현 ──
       { type: "section-heading", title: "04 — 주요 기능 구현" },
@@ -103,18 +103,18 @@ export const notionProjectAssets = {
         diagram: {
           steps: [
             "사용자 질문 입력",
-            "sentence-transformers 임베딩",
-            "FAISS 벡터 검색 (Top-4)",
+            "TF-IDF 키워드 검색 (Top-6)",
+            "근거 점수 확인 (기준 미만이면 답변 생략)",
             "Groq LLM 답변 생성",
             "추천 섹션 연결 (AI Navigation)",
           ],
         },
         description: [
           "포트폴리오 안에 AI Assistant를 넣은 이유는 단순히 챗봇 기능을 보여주기 위해서가 아니라, 사용자가 프로젝트와 경험을 질문 기반으로 탐색할 수 있게 만들기 위해서입니다. 일반 AI 챗봇은 실제 포트폴리오에 없는 내용을 그럴듯하게 생성할 위험이 있어, 포트폴리오 문서를 기반으로 검색한 뒤 관련 문맥으로 답변하는 RAG 구조를 적용했습니다.",
-          "Python FastAPI 서버에서 마크다운 문서를 로드하고, 500자 단위로 청크 분할한 뒤, sentence-transformers로 임베딩합니다. FAISS 벡터스토어에서 질문과 유사한 상위 4개를 검색하고, Groq LLM이 문맥 기반 답변을 생성합니다.",
+          "Python FastAPI 서버에서 마크다운 문서를 로드하고, 800자 단위로 청크 분할한 뒤, 순수 Python으로 구현한 TF-IDF 인덱스를 만듭니다. 질문과 관련된 상위 6개 청크를 검색하고, 점수가 기준에 못 미치면 LLM을 호출하지 않고 근거가 없다고 답합니다. 근거가 있으면 Groq LLM이 문맥 기반 답변을 생성합니다.",
           "AI Assistant의 답변이 단순 텍스트에서 끝나지 않고, 관련 섹션으로 이동할 수 있도록 AI Navigation을 연결했습니다. get_recommended_section() 함수에서 질문 키워드와 검색된 문서의 소스 파일명을 분석해 관련 섹션을 추천하고, 프론트엔드에서 CustomEvent('slide-nav-goto')를 dispatch해 해당 섹션으로 이동합니다.",
         ],
-        troubleshooting: "RAG 파이프라인을 Next.js 서버 안에 직접 구현하면 Python 의존성(sentence-transformers, FAISS)을 Node.js 환경에서 처리할 수 없었습니다. Python FastAPI 서버를 별도로 분리하고, Next.js API Route가 프록시 역할을 담당하는 구조로 설계해 각 레이어의 책임을 명확히 분리했습니다.",
+        troubleshooting: "처음에는 sentence-transformers 임베딩과 FAISS로 벡터 검색을 구현했지만, Render 무료 티어의 메모리 제한(512MB) 안에서 운영하기 어려웠습니다. 문서 규모가 작다는 점을 고려해 순수 Python TF-IDF 검색으로 교체하고, 평가 데이터셋으로 검색 품질을 측정해 회귀를 확인했습니다.",
       },
 
       // ── 섹션 6: 기술 선택 이유 ──
@@ -125,14 +125,13 @@ export const notionProjectAssets = {
         { name: "Prisma + Neon", reason: "타입 안전 ORM + 서버리스 PostgreSQL. cold start 빠름" },
         { name: "Framer Motion", reason: "선언적 애니메이션 API. spring physics 기반 자연스러운 모션" },
         { name: "Groq API", reason: "Llama 3.1-8b-instant. 응답 속도 빠르고 무료 티어 제공" },
-        { name: "sentence-transformers", reason: "로컬 임베딩. 외부 API 비용 없이 문서 벡터화" },
-        { name: "FAISS", reason: "로컬 파일 기반 벡터 검색. 별도 인프라 불필요" },
+        { name: "TF-IDF (순수 Python)", reason: "가벼운 키워드 검색. 임베딩 모델과 벡터 DB 불필요" },
         { name: "FastAPI", reason: "Python 비동기 서버. Pydantic 스키마 검증 내장" },
         { name: "Tailwind CSS", reason: "유틸리티 기반 스타일링. 디자인 토큰 커스텀 용이" },
         { name: "Vercel", reason: "Next.js 최적화 배포. Edge Function + ISR 지원" },
       ] },
       { type: "text", body: [
-        "Groq + 로컬 임베딩 + FAISS 조합을 선택한 이유: 포트폴리오 규모(마크다운 10개 미만)에서는 OpenAI Embedding API나 Pinecone 같은 유료 인프라가 과잉이라고 판단했습니다. sentence-transformers로 로컬 임베딩하고 FAISS로 검색하면 비용 0원에 충분한 검색 품질을 확보할 수 있습니다.",
+        "TF-IDF를 선택한 이유: 포트폴리오 규모(마크다운 10개 미만)에서는 임베딩 모델과 벡터 DB가 과잉이라고 판단했습니다. TF-IDF는 메모리를 적게 쓰고 외부 API 없이 동작합니다. 대신 의미가 비슷해도 단어가 다르면 놓칠 수 있어, 평가 데이터셋으로 한계를 측정하고 있습니다.",
         "LLM은 Groq의 무료 티어를 활용합니다. llama-3.1-8b-instant 모델이 포트폴리오 Q&A에 충분한 품질을 제공하며, 응답 속도가 빨라 사용자 경험에 유리합니다.",
       ] },
 
@@ -151,7 +150,7 @@ export const notionProjectAssets = {
         "design.md에 색상·여백·모션 규칙을 먼저 정의하고, 섹션별 md로 레이아웃을 분리해 AI Agent와 협업 시에도 디자인이 흩어지지 않는 기준을 확보했습니다.",
       ] },
       { type: "text", heading: "비용 0원 AI 인프라", body: [
-        "sentence-transformers 로컬 임베딩 + FAISS 파일 기반 벡터 검색 + Groq 무료 티어를 조합해, 외부 유료 서비스 없이 RAG 시스템을 운영하고 있습니다.",
+        "순수 Python TF-IDF 검색 + Groq 무료 티어를 조합해, 임베딩 API나 벡터 DB 비용 없이 RAG 시스템을 운영하고 있습니다.",
       ] },
     ],
   },

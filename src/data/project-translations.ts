@@ -20,7 +20,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       "Separated SSR and client interaction using Next.js App Router and React Server Components to achieve both fast initial loading and rich user experience",
       "Implemented per-project 3D background scenes with Three.js + @react-three/fiber, applying immersive interactions like mouse response and scroll parallax",
       "Initially built and ran a custom admin CMS on Prisma + Neon PostgreSQL, then simplified it for solo maintenance by moving content into typed code data, so every change goes through tests and CI",
-      "Designed and implemented a Python-based RAG pipeline (document loading → chunking → sentence-transformers local embedding → FAISS vector search → Groq LLM answer generation) with FastAPI server",
+      "Designed and implemented a Python-based RAG pipeline (document loading → chunking → TF-IDF keyword search → Groq LLM answers only when evidence is found) with FastAPI server",
       "Added an AI search bar (PortfolioAskBar) to the portfolio, connected to the RAG system via Next.js API Route → Python FastAPI proxy architecture",
       "Added AI Navigation feature that links RAG answers to relevant portfolio sections, improving the exploration experience",
     ],
@@ -71,11 +71,11 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         "I initially kept content in a DB and ran a custom CMS that allowed edits from an Admin page without redeployment. For a site maintained by one person, however, keeping up the admin authentication and editing screens cost more than it saved, so I moved the content into typed code data and removed the admin pages. Changes are now tracked in Git and must pass tests and CI before deployment. Prisma and Neon PostgreSQL are used for blog posts and AI request limits.",
       ] },
       { type: "code", title: "Content → Component Data Flow", language: "typescript", code: "// Single source of content: src/data/portfolio-data.ts\nimport { experienceData } from '@/data/portfolio-data';\n\n<Experience items={experienceData} />" },
-      { type: "text", heading: "AI — Python FastAPI + FAISS + Groq", body: [
-        "The RAG pipeline depends on the Python ecosystem (LangChain, sentence-transformers, FAISS), so it's separated into a dedicated FastAPI server. Next.js API Route acts as a proxy, and the frontend doesn't need to know about the RAG server.",
-        "FAISS for local vector search (zero external infrastructure cost), combined with Groq API for Llama 3.1-based answer generation (free tier, fast response speed).",
+      { type: "text", heading: "AI — Python FastAPI + TF-IDF + Groq", body: [
+        "The RAG pipeline keeps its documents and search index in memory, so it's separated into a dedicated FastAPI server. Next.js API Route acts as a proxy, and the frontend doesn't need to know about the RAG server.",
+        "I first built vector search with LangChain, sentence-transformers, and FAISS, then replaced it with pure Python TF-IDF search because of the 512MB memory limit on Render's free tier. It is combined with Groq API for Llama 3.1-based answer generation (free tier, fast response speed).",
       ] },
-      { type: "code", title: "RAG Pipeline Structure", language: "python", code: "# 1. Load docs → chunk → embed → FAISS store\ndocs = load_documents('data')          # 7 markdown files\nchunks = split_documents(docs)          # 500 char units, 100 overlap\nvectorstore = build_vectorstore(chunks)  # multilingual embedding\n\n# 2. Question → search → LLM answer\nresults = vectorstore.similarity_search(query, k=6)\ncontext = format_context(results)\nanswer = generate_answer(context, question)  # Groq LLM" },
+      { type: "code", title: "RAG Pipeline Structure", language: "python", code: "# 1. Load docs → chunk → build TF-IDF index\ndocs = load_documents('data')    # markdown files\nchunks = split_documents(docs)   # 800 char units, 150 overlap\nindex = build_index(chunks)      # pure Python TF-IDF\n\n# 2. Question → search → call the LLM only with evidence\nresults = retrieve_documents(index, question)  # top 6\nif not results:\n    answer = no_evidence_answer(question)\nelse:\n    context = format_context(results)\n    answer = await generate_answer(context, question)" },
       { type: "section-heading", title: "04 — Key Feature Implementation" },
       { type: "text", heading: "Section-based Navigation", body: [
         "6 sections (About, Experience, Projects, Articles, Skills, Contact) are organized as independent screen units. Top menu, left/right buttons, and slide indicators clearly show and allow navigation to the current position.",
@@ -103,18 +103,18 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         diagram: {
           steps: [
             "User Question Input",
-            "sentence-transformers Embedding",
-            "FAISS Vector Search (Top-4)",
+            "TF-IDF Keyword Search (Top-6)",
+            "Evidence Score Check (no answer below threshold)",
             "Groq LLM Answer Generation",
             "Recommended Section Link (AI Navigation)",
           ],
         },
         description: [
           "The reason for embedding an AI Assistant in the portfolio is not simply to showcase a chatbot feature, but to enable users to explore projects and experiences through question-based navigation. Since general AI chatbots risk generating plausible content not actually in the portfolio, I applied a RAG structure that searches portfolio documents first and answers based on relevant context.",
-          "The Python FastAPI server loads markdown documents, splits them into 500-character chunks, and embeds them with sentence-transformers. FAISS vector store searches for the top 4 most similar results to the question, and Groq LLM generates context-based answers.",
+          "The Python FastAPI server loads markdown documents, splits them into 800-character chunks, and builds a TF-IDF index written in pure Python. It retrieves the top 6 chunks for a question; if the score is below the threshold, it says no evidence was found without calling the LLM. Otherwise, Groq LLM generates a context-based answer.",
           "To ensure AI Assistant answers don't end as mere text, AI Navigation is connected to allow navigation to related sections. The get_recommended_section() function analyzes question keywords and searched document source filenames to recommend related sections, and the frontend dispatches CustomEvent('slide-nav-goto') to navigate to that section.",
         ],
-        troubleshooting: "Implementing the RAG pipeline directly inside the Next.js server couldn't handle Python dependencies (sentence-transformers, FAISS) in a Node.js environment. By separating a Python FastAPI server and having the Next.js API Route act as a proxy, each layer's responsibilities are clearly separated.",
+        troubleshooting: "I first implemented vector search with sentence-transformers embeddings and FAISS, but it was hard to run within the 512MB memory limit of Render's free tier. Given the small document set, I replaced it with pure Python TF-IDF search and used an evaluation dataset to measure search quality and catch regressions.",
       },
       { type: "section-heading", title: "06 — Technology Choice Rationale" },
       { type: "tech-grid", items: [
@@ -123,14 +123,13 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         { name: "Prisma + Neon", reason: "Type-safe ORM + serverless PostgreSQL. Fast cold start" },
         { name: "Framer Motion", reason: "Declarative animation API. Natural motion with spring physics" },
         { name: "Groq API", reason: "Llama 3.1-8b-instant. Fast response, free tier available" },
-        { name: "sentence-transformers", reason: "Local embedding. Document vectorization without external API costs" },
-        { name: "FAISS", reason: "Local file-based vector search. No separate infrastructure needed" },
+        { name: "TF-IDF (pure Python)", reason: "Lightweight keyword search. No embedding model or vector DB needed" },
         { name: "FastAPI", reason: "Python async server. Built-in Pydantic schema validation" },
         { name: "Tailwind CSS", reason: "Utility-based styling. Easy design token customization" },
         { name: "Vercel", reason: "Next.js optimized deployment. Edge Function + ISR support" },
       ] },
       { type: "text", body: [
-        "Reason for choosing Groq + local embedding + FAISS: For the portfolio scale (fewer than 10 markdown files), paid infrastructure like OpenAI Embedding API or Pinecone was deemed excessive. Local embedding with sentence-transformers and FAISS search achieves sufficient search quality at zero cost.",
+        "Reason for choosing TF-IDF: For the portfolio scale (fewer than 10 markdown files), an embedding model and vector DB were deemed excessive. TF-IDF uses little memory and works without external APIs. It can miss matches when the wording differs, so I measure its limits with an evaluation dataset.",
         "LLM uses Groq's free tier. The llama-3.1-8b-instant model provides sufficient quality for portfolio Q&A, and its fast response speed benefits user experience.",
       ] },
       { type: "section-heading", title: "07 — Key Achievements" },
@@ -147,7 +146,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         "Defined color, spacing, and motion rules in design.md first, separating layouts per section with individual md files to ensure design consistency even when collaborating with AI Agents.",
       ] },
       { type: "text", heading: "Zero-cost AI Infrastructure", body: [
-        "Operating the RAG system without any paid external services by combining sentence-transformers local embedding + FAISS file-based vector search + Groq free tier.",
+        "Operating the RAG system with no embedding API or vector DB costs by combining pure Python TF-IDF search with Groq's free tier.",
       ] },
     ],
   },

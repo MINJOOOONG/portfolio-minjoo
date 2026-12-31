@@ -75,7 +75,7 @@
   <text x="530" y="310" text-anchor="middle" class="sublabel">Portfolio Documents</text>
 
   <rect x="440" y="328" width="180" height="28" class="box-filled"/>
-  <text x="530" y="346" text-anchor="middle" class="sublabel">Embedding + FAISS Index</text>
+  <text x="530" y="346" text-anchor="middle" class="sublabel">TF-IDF Keyword Index</text>
 
   <rect x="440" y="364" width="180" height="28" class="box-filled"/>
   <text x="530" y="382" text-anchor="middle" class="sublabel">FastAPI Server</text>
