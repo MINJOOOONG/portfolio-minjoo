@@ -15,9 +15,7 @@ const locale = {
   },
 
   // ── about.tsx ──
-  "about.readMore": { ko: "자세히 보기", en: "Read more", zh: "查看更多", ja: "詳しく見る" },
 
-  "about.selectItem": { ko: "항목을 선택하세요", en: "Select an item", zh: "请选择一个项目", ja: "項目を選択してください" },
 
   // ── projects.tsx ──
   "projects.imageFallback": { ko: "이미지를 불러올 수 없습니다", en: "Unable to load image", zh: "无法加载图片", ja: "画像を読み込めません" },

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aboutSections, keywordAnnotations } from "../src/data/about-sections";
 import { aboutContentEn, educationData, experienceData, skillNamesEn } from "../src/data/portfolio-data";
 import { projectTranslations } from "../src/data/project-translations";
 import { DEFAULT_LANG, LANGUAGES } from "../src/lib/i18n/languages";
@@ -23,17 +22,12 @@ function collectText(value: unknown, found = new Set<string>()): Set<string> {
   return found;
 }
 
-const usedKeywords = Object.entries(keywordAnnotations).filter(([keyword]) =>
-  aboutSections.some(({ paragraphsEn }) => paragraphsEn.some((text) => text.includes(keyword))));
-
 const english = collectText([
   aboutContentEn,
   Object.values(projectTranslations),
   experienceData.map(({ summaryEn, achievementsEn, role, statusEn, period }) => [
     summaryEn, achievementsEn, role, statusEn, /[A-Za-z]/.test(period) ? period : [],
   ]),
-  aboutSections.map(({ englishTitle, sentenceEn, paragraphsEn }) => [englishTitle, sentenceEn, paragraphsEn]),
-  usedKeywords.map(([, { en }]) => en),
   educationData.map(({ schoolEn, majorEn }) => [schoolEn, majorEn]),
   Object.values(skillNamesEn),
 ]);
