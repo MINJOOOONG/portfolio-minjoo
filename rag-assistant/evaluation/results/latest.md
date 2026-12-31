@@ -15,7 +15,7 @@
 | `claude_model` | `claude-sonnet-4-20250514` |
 | `max_agent_turns` | `6` |
 | `documents` | `9` |
-| `chunks` | `92` |
+| `chunks` | `88` |
 
 ## Metrics
 
@@ -23,11 +23,11 @@
 | --- | --- |
 | total cases | 45 |
 | retrieval-asserted cases | 41 |
-| passed cases | 38 / 41 |
+| passed cases | 37 / 41 |
 | answerable source hit rate | 89.3% (28 cases) |
 | non-empty retrieval on answerable | 89.3% |
-| no-evidence routing accuracy | 100.0% (13 cases) |
-| false-premise routing accuracy | 100.0% |
+| no-evidence routing accuracy | 92.3% (13 cases) |
+| false-premise routing accuracy | 75.0% |
 | cross-project cases retrieving evidence | 4 / 4 |
 
 ## By category
@@ -37,7 +37,7 @@
 | answerable | 14 | 14 | 14 | 100.0% |
 | cross_project_confusion | 0 | 0 | 4 | n/a |
 | english | 5 | 5 | 5 | 100.0% |
-| false_premise | 4 | 4 | 4 | 100.0% |
+| false_premise | 3 | 4 | 4 | 75.0% |
 | korean_paraphrase | 7 | 7 | 7 | 100.0% |
 | partial_evidence | 0 | 3 | 3 | 0.0% |
 | unanswerable | 8 | 8 | 8 | 100.0% |
@@ -46,6 +46,7 @@
 
 | id | category | reason |
 | --- | --- | --- |
+| `ko-falsepremise-001` | false_premise | 근거 없음이어야 하는데 ['resume.md'] 를 반환 |
 | `ko-partial-001` | partial_evidence | 검색 결과가 비어 있음 (expected: loopers-backend.md, projects.md) |
 | `ko-partial-002` | partial_evidence | 검색 결과가 비어 있음 (expected: experience.md, about.md, skills.md) |
 | `ko-partial-003` | partial_evidence | 검색 결과가 비어 있음 (expected: portfolio-site.md, projects.md) |
