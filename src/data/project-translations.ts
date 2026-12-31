@@ -778,7 +778,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
     teamSizeEn: "Team Project",
     achievementEn: "1st place through RL model tuning",
     roleEn: "Model Design, Log Analysis, Parameter Tuning",
-    periodEn: "2024.09",
+    periodEn: "2024.08",
     contentBlocksEn: [
       { type: "section-heading", title: "01 — Why I Started This Project" },
       { type: "text", heading: "Reinforcement Learning Autonomous Driving Competition", body: [
