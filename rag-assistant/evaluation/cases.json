@@ -128,7 +128,7 @@
     {
       "id": "ko-answerable-008",
       "category": "answerable",
-      "question": "Riwonsoft 인턴 기간에 작성한 이슈 리포트는 몇 건인가요?",
+      "question": "Raiwon Soft 인턴 기간에 작성한 이슈 리포트는 몇 건인가요?",
       "retrieval_expectation": "evidence",
       "expected_sources": [
         "experience.md"

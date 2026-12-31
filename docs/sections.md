@@ -137,13 +137,13 @@ interface ExperienceItem {
 | Thoth AI | AI Data QA Analyst | 2026.10 - Present | 재직 중 |
 | CURI AI | AI Developer & Forward Deployed Engineer (FDE) | 2026.08 - 2026.09 | - |
 | Viva Republica (Toss) | Commerce QA Assistant | 2025.11 - 2026.07 | - |
-| Riwonsoft | Game QA Tester | 2025.07 - 2025.08 | - |
+| Raiwon Soft | Game QA Tester | 2025.07 - 2025.08 | - |
 
 #### Toss techStack
 
 Web, iOS, Android, Deus, Notion, Jira, TestRail, Slack, Claude, Codex
 
-#### Riwonsoft techStack
+#### Raiwon Soft techStack
 
 Redmine, Notion, Unity, C#, Slack, Jira
 

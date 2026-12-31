@@ -84,10 +84,10 @@ export const experienceData: ExperienceItem[] = [
     techStack: ["Web", "iOS", "Android", "Deus", "Notion", "Jira", "TestRail", "Slack", "Claude", "Codex"],
   },
   {
-    company: "Riwonsoft",
+    company: "Raiwon Soft",
     role: "Game QA Tester",
     period: "2025.07 - 2025.08",
-    companyIconUrl: "/images/companies/riwonsoft.png",
+    companyIconUrl: "/images/companies/raiwonsoft.png",
     companyIconFallback: "R",
     summary: "모바일 게임 출시 전 기능 안정성, 사용자 흐름, UI·서버·아이템 연동을 검증했습니다.",
     summaryEn: "Verified functional stability, user flows, and UI/server/item integration before mobile game launches.",

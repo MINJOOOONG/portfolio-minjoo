@@ -88,7 +88,7 @@
         "experience.md"
       ],
       "status": "pass",
-      "top_score": 0.4652
+      "top_score": 0.5403
     },
     {
       "category": "answerable",
@@ -471,7 +471,7 @@
       "partial_evidence": 3,
       "unanswerable": 8
     },
-    "checksum": "b100a2a82e8c",
+    "checksum": "33b512601b41",
     "path": "rag-assistant/evaluation/cases.json"
   },
   "failures": [
