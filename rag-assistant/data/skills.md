@@ -26,6 +26,7 @@
 |------|------|
 | Prisma | ORM, 스키마 관리, 마이그레이션 |
 | Neon PostgreSQL | 서버리스 PostgreSQL |
+| Supabase | 사용자 인증, 사내 도구 데이터 관리 |
 | Spring Boot | 이커머스 백엔드 부트캠프에서 학습 |
 
 ## QA & Testing
@@ -35,6 +36,7 @@
 | Regression Test | 회귀 테스트 수행 |
 | TestRail / Tossion | TC 관리 도구 |
 | Jira / Linear | 이슈 트래킹 |
+| AI Data QA | 라벨링 결과 검토, 정확도·처리 시간 분석 |
 
 ## AI/LLM API
 
