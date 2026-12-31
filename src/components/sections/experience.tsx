@@ -34,21 +34,26 @@ const NOTION_TINTS = [
   "var(--notion-tint-cream)",
 ];
 
-/* ── Timeline dot ── */
-function TimelineIcon({ item, active }: { item: ExperienceItem; active: boolean }) {
-  const isToss = item.company.includes("Toss");
+/* ── Company logo on the timeline ── */
+function CompanyLogo({ item }: { item: ExperienceItem }) {
+  const [failed, setFailed] = useState(false);
 
   return (
-    <span
-      className={
-        isToss
-          ? "relative z-10 inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-visible"
-          : `relative z-10 inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-white shadow-sm ${
-              active ? "border-foreground/15 ring-[3px] ring-foreground/5" : "border-foreground/12"
-            }`
-      }
-    >
-      <CompanyIcon item={item} framed={false} />
+    <span className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-foreground/10 bg-white p-0.5 shadow-sm md:h-11 md:w-11">
+      {item.companyIconUrl && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.companyIconUrl}
+          alt=""
+          loading="lazy"
+          className="h-full w-full rounded-md object-contain"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span aria-hidden="true" className="text-xs font-bold text-foreground/55">
+          {item.companyIconFallback ?? item.company.slice(0, 1).toUpperCase()}
+        </span>
+      )}
     </span>
   );
 }
@@ -130,69 +135,6 @@ function DetailList({ item, items }: { item: ExperienceItem; items: string[] }) 
   );
 }
 
-function CompanyIcon({
-  item,
-  compact = false,
-  framed = true,
-}: {
-  item: ExperienceItem;
-  compact?: boolean;
-  framed?: boolean;
-}) {
-  const [failed, setFailed] = useState(false);
-  const iconFallback = item.companyIconFallback ?? item.company.slice(0, 1).toUpperCase();
-  const isRiwonsoft = item.company === "Riwonsoft";
-
-  if (!item.companyIconUrl || failed || isRiwonsoft) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`inline-grid shrink-0 place-items-center ${
-          framed
-            ? compact
-              ? "h-[18px] w-[18px] rounded-md border border-foreground/10 bg-white shadow-sm"
-              : "h-5 w-5 rounded-md border border-foreground/10 bg-white shadow-sm sm:h-6 sm:w-6"
-            : "h-full w-full"
-        }`}
-      >
-        {isRiwonsoft ? (
-          <span className="grid h-[72%] w-[72%] grid-cols-2 gap-[2px] rounded-sm">
-            <span className="rounded-[2px] bg-[var(--notion-tint-sky)]" />
-            <span className="rounded-[2px] bg-[var(--notion-tint-mint)]" />
-            <span className="rounded-[2px] bg-[var(--notion-tint-peach)]" />
-            <span className="rounded-[2px] bg-[var(--notion-primary)]/75" />
-          </span>
-        ) : (
-          <span className="text-[9px] font-bold text-foreground/55 sm:text-[10px]">
-            {iconFallback}
-          </span>
-        )}
-      </span>
-    );
-  }
-
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${
-        framed
-          ? compact
-            ? "h-[18px] w-[18px] rounded-md border border-foreground/10 bg-white shadow-sm"
-            : "h-5 w-5 rounded-md border border-foreground/10 bg-white shadow-sm sm:h-6 sm:w-6"
-          : "h-full w-full"
-      }`}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={item.companyIconUrl}
-        alt=""
-        loading="lazy"
-        className="h-full w-full object-cover"
-        onError={() => setFailed(true)}
-      />
-    </span>
-  );
-}
-
 /* ── Card header (shared between desktop & mobile) ── */
 function CardHeader({ item }: { item: ExperienceItem }) {
   const { t } = useLanguage();
@@ -229,14 +171,12 @@ function ViewCard({ item }: { item: ExperienceItem }) {
   const mobileDetailItems = shouldShowFullCopy ? baseDetailItems : baseDetailItems.slice(0, 3);
   const [leadItem, ...mobileBulletItems] = mobileDetailItems;
 
-  const isActive = !!item.status;
-
   return (
     <>
       {/* ── Desktop: 기존 레이아웃 그대로 (항상 펼침) ── */}
       <div className="hidden md:flex relative gap-6 overflow-hidden rounded-2xl border border-transparent px-2 py-4">
         <div className="flex flex-col items-center pt-1">
-          <TimelineIcon item={item} active={isActive} />
+          <CompanyLogo item={item} />
           <div className="flex-1 w-px bg-[var(--notion-hairline)]" />
         </div>
         <div className="flex flex-1 flex-col justify-center overflow-hidden">
@@ -248,7 +188,7 @@ function ViewCard({ item }: { item: ExperienceItem }) {
       {/* ── Mobile: 항상 펼침, 핵심 내용만 압축 표시 ── */}
       <div className="md:hidden relative flex gap-2.5 overflow-hidden rounded-xl border border-transparent px-1.5 py-2">
         <div className="flex flex-col items-center pt-0.5">
-          <TimelineIcon item={item} active={isActive} />
+          <CompanyLogo item={item} />
           <div className="flex-1 w-px bg-[var(--notion-hairline)]" />
         </div>
         <div className="flex flex-1 flex-col justify-center overflow-hidden">

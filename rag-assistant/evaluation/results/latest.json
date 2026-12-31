@@ -98,19 +98,22 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.8434
+      "top_score": 0.8453
     },
     {
       "category": "answerable",
       "expectation": "evidence",
       "id": "ko-answerable-010",
       "retrieved_sources": [
+        "resume.md",
         "experience.md",
-        "projects.md",
-        "about.md"
+        "qa-minjoo-helper.md",
+        "ai-lab.md",
+        "skills.md",
+        "portfolio-site.md"
       ],
       "status": "pass",
-      "top_score": 0.7915
+      "top_score": 0.9392
     },
     {
       "category": "answerable",
@@ -468,7 +471,7 @@
       "partial_evidence": 3,
       "unanswerable": 8
     },
-    "checksum": "5c74e0484794",
+    "checksum": "b100a2a82e8c",
     "path": "rag-assistant/evaluation/cases.json"
   },
   "failures": [
