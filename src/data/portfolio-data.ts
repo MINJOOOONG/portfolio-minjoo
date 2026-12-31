@@ -106,7 +106,7 @@ export const projectData = [
     description: [
       "Next.js App Router와 React Server Component 기반으로 SSR과 클라이언트 인터랙션을 분리해 초기 로딩 성능과 사용자 경험을 동시에 확보",
       "Three.js + @react-three/fiber로 프로젝트별 3D 배경 씬을 구현하고 마우스 반응, 스크롤 패럴랙스 등 몰입형 인터랙션 적용",
-      "Prisma + Neon PostgreSQL로 프로젝트, 경력, 스킬 등 전체 콘텐츠를 DB화하고 Admin 페이지에서 실시간 CRUD 가능한 CMS 구조 설계",
+      "초기에는 Prisma + Neon PostgreSQL 기반 관리자 CMS를 직접 구현해 운영했고, 이후 1인 운영에 맞게 콘텐츠를 타입이 있는 코드 데이터로 옮겨 변경마다 테스트와 CI를 거치도록 단순화",
       "Python 기반 RAG 파이프라인(문서 로딩 → chunking → sentence-transformers 로컬 임베딩 → FAISS vector search → Groq LLM 답변 생성)을 설계하고 FastAPI 서버로 구현",
       "Next.js 포트폴리오 상단에 AI 검색창(PortfolioAskBar)을 추가하고, Next.js API Route → Python FastAPI 프록시 구조로 RAG 시스템과 연동",
       "RAG 답변과 함께 관련 포트폴리오 섹션으로 이동하는 AI Navigation 기능을 추가하여 탐색 경험을 개선",

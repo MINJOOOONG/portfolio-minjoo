@@ -19,7 +19,7 @@
 3-레이어 독립 아키텍처로 설계되어 있습니다:
 
 1. **Frontend (Vercel)**: Next.js App Router, RSC 기반 서버 렌더링, Three.js 3D 배경
-2. **Data/CMS (Neon PostgreSQL)**: Prisma ORM, Admin 페이지에서 재배포 없이 콘텐츠 수정 가능
+2. **Data (Neon PostgreSQL)**: Prisma ORM으로 블로그 글과 AI 요청 제한을 관리. 초기에는 관리자 페이지에서 콘텐츠를 수정하는 CMS를 직접 구현해 운영했으나, 현재는 제거하고 콘텐츠를 코드로 관리
 3. **AI/RAG (Render)**: Python FastAPI 서버, 순수 Python TF-IDF 기반 검색 + Groq LLM 답변 생성
 
 ## RAG AI Assistant
@@ -89,7 +89,7 @@ RAG 서버는 순수 Python 기반으로 경량화되어 있으며, 외부 유�
 ## 이 프로젝트에서 보여주는 역량
 
 - AI Agent(Claude Code) 협업 개발 — 기획, 설계, 구현, 디버깅에 AI를 활용하고 QA 관점에서 검증
-- Next.js 풀스택 개발 — RSC, App Router, Prisma CMS, Admin 페이지
+- Next.js 풀스택 개발 — RSC, App Router, Prisma, PostgreSQL
 - Three.js 3D 웹 구현 — React Three Fiber, 섹션 연동 애니메이션
 - Python RAG 파이프라인 — TF-IDF 검색, no-evidence 라우팅, 비동기 Groq LLM 호출, FastAPI
 - Claude API Tool-use Agent — 도구 선택·실행 Agent 루프, Hallucination 검증, 멀티턴 대화

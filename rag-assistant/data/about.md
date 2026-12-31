@@ -32,7 +32,7 @@
 
 저는 아이디어를 생각하는 데서 멈추지 않고, 실제로 동작하는 결과물까지 만들어보는 사람입니다.
 
-궁금한 기술이 있으면 직접 프로젝트로 만들어봅니다. 포트폴리오 웹사이트는 Next.js App Router, Three.js 3D 배경, Prisma CMS, Python FastAPI 기반 RAG 검색까지 기획부터 배포까지 혼자 구현했습니다. 개인 블로그 joodev도 TipTap 에디터, 태그/카테고리 시스템, Admin CMS를 직접 만들어 운영하고 있습니다.
+궁금한 기술이 있으면 직접 프로젝트로 만들어봅니다. 포트폴리오 웹사이트는 Next.js App Router, Three.js 3D 배경, Prisma와 PostgreSQL, Python FastAPI 기반 RAG 검색까지 기획부터 배포까지 혼자 구현했습니다. 개인 블로그 joodev도 TipTap 에디터, 태그/카테고리 시스템, Admin CMS를 직접 만들어 운영하고 있습니다.
 
 이커머스 백엔드 프로젝트에서는 Clean Architecture 기반 4-Layer 구조를 설계하고, Redis 재고 관리, Kafka 이벤트 아키텍처, PG 결제 연동, Spring Batch 집계 파이프라인까지 직접 구현했습니다.
 
