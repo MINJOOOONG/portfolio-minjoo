@@ -1055,7 +1055,7 @@
     width: 100% !important;
     max-width: 320px !important;
     min-width: 0 !important;
-    height: 280px !important;
+    height: auto !important;
     min-height: 280px !important;
     border-radius: 12px;
   }
@@ -1168,6 +1168,7 @@
 }
 
 .pj-card__summary {
+  flex-shrink: 0;
   display: -webkit-box;
   overflow: hidden;
   -webkit-line-clamp: 2;
@@ -1175,6 +1176,7 @@
 }
 
 .pj-card__achievement {
+  flex-shrink: 0;
   margin-top: 6px;
   margin-bottom: 2px;
   font-size: 12px;
