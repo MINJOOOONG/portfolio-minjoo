@@ -1,13 +1,13 @@
 "use client";
 
-import { type CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import { Github, ExternalLink, BookOpen, LinkIcon } from "lucide-react";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { projectSlug } from "@/lib/portfolio-project-content";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
 import { SafeImage } from "./safe-image";
-import { t, NOTION_TINTS, SYMBOLS } from "./utils";
+import { NOTION_TINTS, SYMBOLS } from "./utils";
 import type { ProjectItem } from "./types";
 
 export function ProjectCard({
@@ -19,15 +19,16 @@ export function ProjectCard({
   index: number;
   onSelect: () => void;
 }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const num = String(index + 1).padStart(2, "0");
   const symbol = SYMBOLS[index % SYMBOLS.length];
   const hasImageMedia = item.media?.type === "image" && Boolean(item.media.url);
-  const title = t(lang, item.title, item.titleEn);
-  const summary = t(lang, item.summary, item.summaryEn);
-  const achievement = t(lang, item.achievement, item.achievementEn);
-  const period = t(lang, item.period, item.periodEn);
-  const teamSize = t(lang, item.teamSize, item.teamSizeEn);
+  const title = t(item.title, item.titleEn);
+  const [copied, setCopied] = useState(false);
+  const summary = t(item.summary, item.summaryEn);
+  const achievement = t(item.achievement, item.achievementEn);
+  const period = t(item.period, item.periodEn);
+  const teamSize = t(item.teamSize, item.teamSizeEn);
   const cardRef = useScrollReveal<HTMLDivElement>({
     y: 40,
     duration: 0.8,
@@ -125,16 +126,14 @@ export function ProjectCard({
               e.stopPropagation();
               const url = `${window.location.origin}/projects/${projectSlug(item)}`;
               navigator.clipboard.writeText(url).then(() => {
-                const btn = e.currentTarget;
-                const orig = btn.textContent;
-                btn.textContent = locale["projects.copied"][lang];
-                setTimeout(() => { btn.textContent = orig; }, 1500);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
               });
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-[var(--notion-stone)] bg-[var(--notion-surface)] border border-[var(--notion-hairline)] rounded-md hover:bg-[var(--notion-bg-elevated)] hover:text-[var(--notion-ink)] transition-colors"
           >
             <LinkIcon className="w-3 h-3" strokeWidth={1.5} />
-            {locale["projects.copyLink"][lang]}
+            {locale[copied ? "projects.copied" : "projects.copyLink"][lang]}
           </button>
         </div>
       </div>

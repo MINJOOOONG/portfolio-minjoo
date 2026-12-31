@@ -156,9 +156,6 @@ src/
 ├── components/
 │   ├── sections/          # 포트폴리오 섹션 컴포넌트
 │   │   ├── about.tsx              # About + SlideHeading
-│   │   ├── about-section-row.tsx  # About 네비게이션 항목
-│   │   ├── about-detail-panel.tsx # About 상세 패널
-│   │   ├── about-keyword-annotation.tsx # 키워드 주석
 │   │   ├── experience.tsx         # Experience
 │   │   ├── projects.tsx           # Projects (카드/모달)
 │   │   ├── articles.tsx           # Articles (논문/연구)
@@ -181,7 +178,6 @@ src/
 │   │   └── project-scenes/        # 프로젝트별 미니 3D 씬
 │   └── ui/                # shadcn 기본 UI
 ├── data/                  # 정적 데이터
-│   ├── about-sections.ts          # About 5개 항목 + 키워드 주석
 │   ├── profile-data.ts            # Contact 프로필 + 링크
 │   └── ai-lab-data.ts             # AI Lab 전체 데이터
 ├── hooks/                 # 커스텀 훅
@@ -208,4 +204,4 @@ src/data/portfolio-data.ts → PortfolioPage → sections에 props 전달
 
 - 소개·경력·프로젝트·스킬·학력·자격증은 `src/data/portfolio-data.ts`에서 관리
 - DB는 블로그 글과 요청 제한 카운터에만 사용
-- 일부 데이터(About 상세, Contact)는 `src/data/`의 별도 파일 사용
+- 일부 데이터(Contact)는 `src/data/`의 별도 파일 사용

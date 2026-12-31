@@ -9,10 +9,10 @@ export const metadata: Metadata = {
     template: "%s | MJ.dev",
   },
   description:
-    "QA 경험을 가진 개발자의 포트폴리오. 백엔드, 테스트, 품질에 관심이 많습니다.",
+    "Portfolio of a developer with QA experience, focused on backend, testing, and quality.",
   openGraph: {
     type: "website",
-    locale: "ko_KR",
+    locale: "en_US",
     siteName: "MJ.dev",
   },
 };
@@ -23,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" style={{ backgroundColor: "#FFFFFF" }}>
+    <html lang="en" style={{ backgroundColor: "#FFFFFF" }}>
       <head>
         <link
           rel="stylesheet"

@@ -67,77 +67,24 @@
 
 ### 개요
 
-About 섹션은 마스터-디테일 레이아웃으로 5개의 핵심 역량을 소개한다. 왼쪽에 번호 네비게이션, 오른쪽에 상세 내용을 표시하며, 키워드에 마우스를 올리면 주석이 나타난다.
+About 섹션은 제목과 소개글만 보여준다.
 
 ### 파일 구조
 
 | 파일 | 역할 |
 |------|------|
 | `src/components/sections/about.tsx` | 메인 컴포넌트 (`About`) + `SlideHeading` 공용 컴포넌트 |
-| `src/components/sections/about-section-row.tsx` | 왼쪽 번호 네비게이션 항목 (`AboutSectionRow`) |
-| `src/components/sections/about-detail-panel.tsx` | 오른쪽 상세 패널 (`AboutDetailPanel`) |
-| `src/components/sections/about-keyword-annotation.tsx` | 키워드 주석 컴포넌트 |
-| `src/data/about-sections.ts` | 데이터: 섹션 목록 + 키워드 주석 |
+| `src/data/portfolio-data.ts` | 소개글 (`aboutContent`, `aboutContentEn`) |
 
-### 데이터 구조
-
-#### AboutSection
-
-```typescript
-interface AboutSection {
-  number: string;        // "01" ~ "05"
-  koreanTitle: string;   // 한국어 제목
-  englishTitle: string;  // 영어 제목 (네비게이션 표시용)
-  sentence: string;      // 리드 문장
-  paragraphs: string[];  // 본문 단락들
-  detailLink?: {         // 다른 섹션으로 이동하는 링크
-    label: string;
-    targetId: string;
-  };
-}
-```
-
-#### 현재 5개 항목
-
-| 번호 | 한국어 | 영어 | 요약 |
-|------|--------|------|------|
-| 01 | 빠른 적응력 | Fast Adaptability | 낯선 환경에 먼저 뛰어들어 구조를 파악, 토스 QA에서 빠른 변화 대응, AI 기술 선제 도입 |
-| 02 | 본질 이해 | Essence First | '왜 필요한 일인지' 먼저 파고드는 태도, 백엔드 부트캠프 자비 수강으로 입체적 문제 이해 |
-| 03 | 개선 지향 | Improvement Driven | 반복 업무의 불편함을 개선의 형태로 전환, Tossion 유사 자체 페이지 제작 |
-| 04 | 협업과 기록 | Collaborative Growth | 기록과 공유 중심의 업무 방식, 매일 상세 업무보고, 동료와 피드백 교환 |
-| 05 | AI 활용력 | AI-Loving Builder | AI를 협업 파트너로 활용, 검증 습관화, 더 나은 일하는 방식 실험 -> AI Lab 섹션 링크 |
-
-#### 키워드 주석 (`keywordAnnotations`)
-
-본문 텍스트에서 특정 키워드를 자동으로 감지하여 호버 시 설명을 표시한다.
-
-주요 키워드: `카페 창업`, `소프트웨어 관련 전공`, `AI 관련 논문`, `토스`, `애자일 환경`, `QA Engineer`, `이슈 트래킹`, `이커머스 백엔드 부트캠프`, `Regression Test`, `Tossion`, `TC API`, `Claude와 Codex`, `AI`, `업무보고`, `피드백`
+중국어·일본어 소개글은 `src/lib/i18n/messages`에 있다.
 
 ### 컴포넌트 구조
 
 #### About (메인)
 
 - `memo()` 래핑
-- Props: `{ content: string }` (`portfolio-data.ts`의 `aboutContent`)
-- 상태: `activeId` (기본값 `"01"`)
-- 레이아웃: `flex-col md:flex-row`
-- 데스크톱: 왼쪽 네비게이션 (240~260px) | 오른쪽 디테일 (flex-1, 좌측 border)
-- 모바일: 네비게이션 -> 디테일 (세로 배치)
-
-#### AboutSectionRow (네비게이션 항목)
-
-- Framer Motion `motion.div`로 순차 등장 (delay: `0.1 + index * 0.06`)
-- 번호 (13px mono, active 시 opacity 변화) + 영문 타이틀 (16~17px)
-- active 시 하단 라인 표시 (1.5px, `bg-foreground/40`)
-- `onClick` / `onFocus` / `onKeyDown`으로 활성화
-
-#### AboutDetailPanel (상세 패널)
-
-- `AnimatePresence mode="wait"`로 섹션 전환 애니메이션
-- 메타 라벨: 번호 + 영문 타이틀
-- 리드 문장: 20~22px, semibold
-- 본문: `renderAnnotatedText()`로 키워드 자동 감지 및 주석 연결
-- detailLink: 다른 섹션으로 이동 버튼 (`slide-nav-goto` CustomEvent)
+- Props: `{ content: string; contentEn: string }`
+- 소개글은 `MarkdownRenderer`로 표시
 
 #### SlideHeading (공용)
 
@@ -147,17 +94,9 @@ interface AboutSection {
 - title: `clamp(2rem, 4.5vw, 3.2rem)` font-black 메인 타이틀
 - 영문 only 판별: `/^[A-Za-z0-9 /&|+-]+$/` -> title 표시, 아니면 label 표시
 
-### 인터랙션
-
-1. 왼쪽 항목 클릭/포커스 -> `activeId` 변경 -> 오른쪽 패널 전환 (Framer Motion fade + slide)
-2. 키워드 호버 -> 주석 팝업 표시
-3. "AI Lab에서 활용 방식 보기" 버튼 클릭 -> AI Lab 섹션으로 스크롤 이동
-
 ### 스타일 특성
 
 - max-width: `980px`
-- 섹션 간 구분: 디테일 패널 좌측 `border-l border-foreground/[0.06]`
-- 본문 텍스트: `text-foreground/65`, `leading-[1.82]`
 - `word-break-keep-all` (한국어 줄바꿈 최적화)
 
 ---

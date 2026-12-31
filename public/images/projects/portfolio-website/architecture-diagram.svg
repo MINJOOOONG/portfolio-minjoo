@@ -93,11 +93,11 @@
 
   <!-- Response -->
   <rect x="200" y="470" width="340" height="36" class="box"/>
-  <text x="370" y="488" text-anchor="middle" class="label">Answer + Sources + Section Navigation</text>
+  <text x="370" y="488" text-anchor="middle" class="label">Answer + Sources</text>
 
   <!-- Arrow from response back to frontend -->
   <line x1="370" y1="506" x2="370" y2="540" class="arrow"/>
 
   <rect x="220" y="540" width="300" height="32" class="box"/>
-  <text x="370" y="561" text-anchor="middle" class="label">UI: Answer Display + Section Move</text>
+  <text x="370" y="561" text-anchor="middle" class="label">UI: Answer + Source Display</text>
 </svg>

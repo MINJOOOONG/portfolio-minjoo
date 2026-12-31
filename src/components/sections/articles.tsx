@@ -24,7 +24,11 @@ const DEFAULT_PDF_RATIO = 595.2756 / 841.8898;
 function ArticleItem({ item }: { item: ProjectItem }) {
   const [mediaRatio, setMediaRatio] = useState(DEFAULT_PDF_RATIO);
   const [copied, setCopied] = useState(false);
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
+  const title = t(item.title, item.titleEn);
+  const summary = t(item.summary, item.summaryEn);
+  const descriptions = t(item.description, item.descriptionEn);
+  const teamSize = t(item.teamSize, item.teamSizeEn);
   const textRef = useScrollReveal<HTMLDivElement>({ y: 40, duration: 1.0 });
   const techRef = useStaggerReveal<HTMLDivElement>({
     childSelector: "> span",
@@ -49,24 +53,24 @@ function ArticleItem({ item }: { item: ProjectItem }) {
       <div ref={textRef}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-[var(--notion-tint-sky)] px-2.5 py-1 text-[11px] font-medium text-foreground">
-            {item.teamSize || "Article"}
+            {teamSize || "Article"}
           </span>
-          <span className="text-xs text-muted-foreground">{item.period}</span>
+          <span className="text-xs text-muted-foreground">{t(item.period, item.periodEn)}</span>
         </div>
 
         <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-          {item.title}
+          {title}
         </h3>
 
-        {item.summary && (
+        {summary && (
           <p className="mt-2 sm:mt-4 text-xs sm:text-sm leading-relaxed text-muted-foreground">
-            {item.summary}
+            {summary}
           </p>
         )}
 
-        {item.description.length > 0 && (
+        {descriptions.length > 0 && (
           <ul className="mt-2 sm:mt-4 space-y-1.5 sm:space-y-2">
-            {item.description.map((description) => (
+            {descriptions.map((description) => (
               <li
                 key={description}
                 className="flex gap-2 sm:gap-2.5 text-xs sm:text-sm leading-relaxed text-muted-foreground"

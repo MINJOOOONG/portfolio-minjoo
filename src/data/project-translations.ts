@@ -22,7 +22,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       "Initially built and ran a custom admin CMS on Prisma + Neon PostgreSQL, then simplified it for solo maintenance by moving content into typed code data, so every change goes through tests and CI",
       "Designed and implemented a Python-based RAG pipeline (document loading → chunking → TF-IDF keyword search → Groq LLM answers only when evidence is found) with FastAPI server",
       "Added an AI search bar (PortfolioAskBar) to the portfolio, connected to the RAG system via Next.js API Route → Python FastAPI proxy architecture",
-      "Added AI Navigation feature that links RAG answers to relevant portfolio sections, improving the exploration experience",
+      "Displayed the source documents alongside each answer so visitors can check where it came from",
     ],
     teamSizeEn: "Solo / 1 Developer",
     roleEn: "Frontend, RAG Pipeline Design, Python Backend",
@@ -64,8 +64,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "code", title: "RSC and Client Component Separation", language: "tsx", code: "// Server Component — prepare content data\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// Client Component — Three.js via dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
       { type: "text", heading: "Interaction — Library Role Separation", body: [
         "Three.js (R3F): 3D background rendering. Shape density and rotation speed sync with React state as sections transition.",
-        "Framer Motion: Handles state-based transition animations like modal open/close and section entrance.",
-        "GSAP: Used for frame-level precise control animations like cursor tracking.",
+        "Framer Motion: Handles state-based transition animations like modal open/close and section entrance, plus spring-based cursor tracking.",
       ] },
       { type: "text", heading: "Data — From Admin CMS to Code-Managed Content", body: [
         "I initially kept content in a DB and ran a custom CMS that allowed edits from an Admin page without redeployment. For a site maintained by one person, however, keeping up the admin authentication and editing screens cost more than it saved, so I moved the content into typed code data and removed the admin pages. Changes are now tracked in Git and must pass tests and CI before deployment. Prisma and Neon PostgreSQL are used for blog posts and AI request limits.",
@@ -73,7 +72,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "code", title: "Content → Component Data Flow", language: "typescript", code: "// Single source of content: src/data/portfolio-data.ts\nimport { experienceData } from '@/data/portfolio-data';\n\n<Experience items={experienceData} />" },
       { type: "text", heading: "AI — Python FastAPI + TF-IDF + Groq", body: [
         "The RAG pipeline keeps its documents and search index in memory, so it's separated into a dedicated FastAPI server. Next.js API Route acts as a proxy, and the frontend doesn't need to know about the RAG server.",
-        "I first built vector search with LangChain, sentence-transformers, and FAISS, then replaced it with pure Python TF-IDF search because of the 512MB memory limit on Render's free tier. It is combined with Groq API for Llama 3.1-based answer generation (free tier, fast response speed).",
+        "I first built vector search with LangChain, sentence-transformers, and FAISS, then replaced it with pure Python TF-IDF search because of the 512MB memory limit on Render's free tier. It is combined with Groq API's gpt-oss-20b model for answer generation (free tier, fast response speed).",
       ] },
       { type: "code", title: "RAG Pipeline Structure", language: "python", code: "# 1. Load docs → chunk → build TF-IDF index\ndocs = load_documents('data')    # markdown files\nchunks = split_documents(docs)   # 800 char units, 150 overlap\nindex = build_index(chunks)      # pure Python TF-IDF\n\n# 2. Question → search → call the LLM only with evidence\nresults = retrieve_documents(index, question)  # top 6\nif not results:\n    answer = no_evidence_answer(question)\nelse:\n    context = format_context(results)\n    answer = await generate_answer(context, question)" },
       { type: "section-heading", title: "04 — Key Feature Implementation" },
@@ -81,12 +80,12 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         "6 sections (About, Experience, Projects, Articles, Skills, Contact) are organized as independent screen units. Top menu, left/right buttons, and slide indicators clearly show and allow navigation to the current position.",
         "Content-heavy sections like Projects are separated into internal scroll areas, controlling scroll and event propagation so section navigation and content scrolling don't conflict.",
       ] },
-      { type: "code", title: "Section Navigation Event Handling", language: "typescript", code: "// CustomEvent triggers section transitions\nwindow.dispatchEvent(\n  new CustomEvent('slide-nav-goto', { detail: { index: sectionIndex } })\n);" },
+      { type: "code", title: "Section Navigation Event Handling", language: "typescript", code: "// CustomEvent triggers section transitions\nwindow.dispatchEvent(\n  new CustomEvent('slide-nav-goto', { detail: sectionId })\n);" },
       { type: "text", heading: "Project Detail Modal (contentBlocks-based)", body: [
-        "Clicking a project card opens a detail modal, and the body is rendered by iterating through the contentBlocks array and rendering by block type. Supports 11 content types including text, image, video, pdf, code, tech-grid, design-rules, and rag-pipeline.",
+        "Clicking a project card opens a detail modal, and the body is rendered by iterating through the contentBlocks array and rendering by block type. Supports 14 content types including text, image, video, pdf, code, tech-grid, design-rules, and rag-pipeline.",
         "When the modal opens, background scrolling is locked and only the body scrolls independently. Keyboard controls (Escape, arrow keys) also support modal close and project navigation.",
       ] },
-      { type: "code", title: "contentBlocks Rendering Structure", language: "tsx", code: "// Branch rendering by block type\n{blocks.map((block) => {\n  switch (block.type) {\n    case 'text':    return <TextBlock ... />;\n    case 'image':   return <SafeImage ... />;\n    case 'code':    return <CodeBlock ... />;\n    case 'tech-grid': return <TechGrid ... />;\n    // ... 11 types supported\n  }\n})}" },
+      { type: "code", title: "contentBlocks Rendering Structure", language: "tsx", code: "// Branch rendering by block type\n{blocks.map((block) => {\n  switch (block.type) {\n    case 'text':    return <TextBlock ... />;\n    case 'image':   return <SafeImage ... />;\n    case 'code':    return <CodeBlock ... />;\n    case 'tech-grid': return <TechGrid ... />;\n    // ... 14 types supported\n  }\n})}" },
       { type: "text", heading: "Three.js 3D Background", body: [
         "React Three Fiber renders wireframe shapes + particles + connecting lines in the portfolio background. Shape density, rotation speed, and particle opacity change based on the currently active section via React state.",
         "Three.js depends on browser objects (WebGL), so dynamic import + ssr: false is applied to prevent server rendering errors.",
@@ -106,13 +105,13 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
             "TF-IDF Keyword Search (Top-6)",
             "Evidence Score Check (no answer below threshold)",
             "Groq LLM Answer Generation",
-            "Recommended Section Link (AI Navigation)",
+            "Answer with Sources",
           ],
         },
         description: [
           "The reason for embedding an AI Assistant in the portfolio is not simply to showcase a chatbot feature, but to enable users to explore projects and experiences through question-based navigation. Since general AI chatbots risk generating plausible content not actually in the portfolio, I applied a RAG structure that searches portfolio documents first and answers based on relevant context.",
           "The Python FastAPI server loads markdown documents, splits them into 800-character chunks, and builds a TF-IDF index written in pure Python. It retrieves the top 6 chunks for a question; if the score is below the threshold, it says no evidence was found without calling the LLM. Otherwise, Groq LLM generates a context-based answer.",
-          "To ensure AI Assistant answers don't end as mere text, AI Navigation is connected to allow navigation to related sections. The get_recommended_section() function analyzes question keywords and searched document source filenames to recommend related sections, and the frontend dispatches CustomEvent('slide-nav-goto') to navigate to that section.",
+          "Each answer is shown with the documents it is based on, so visitors can check where it came from. When no evidence is found, only a not-found message is shown, without sources.",
         ],
         troubleshooting: "I first implemented vector search with sentence-transformers embeddings and FAISS, but it was hard to run within the 512MB memory limit of Render's free tier. Given the small document set, I replaced it with pure Python TF-IDF search and used an evaluation dataset to measure search quality and catch regressions.",
       },
@@ -122,7 +121,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         { name: "Three.js + R3F", reason: "3D rendering within React ecosystem. useFrame-based animation loop" },
         { name: "Prisma + Neon", reason: "Type-safe ORM + serverless PostgreSQL. Fast cold start" },
         { name: "Framer Motion", reason: "Declarative animation API. Natural motion with spring physics" },
-        { name: "Groq API", reason: "Llama 3.1-8b-instant. Fast response, free tier available" },
+        { name: "Groq API", reason: "Runs gpt-oss-20b. Fast response, free tier available" },
         { name: "TF-IDF (pure Python)", reason: "Lightweight keyword search. No embedding model or vector DB needed" },
         { name: "FastAPI", reason: "Python async server. Built-in Pydantic schema validation" },
         { name: "Tailwind CSS", reason: "Utility-based styling. Easy design token customization" },
@@ -130,17 +129,17 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       ] },
       { type: "text", body: [
         "Reason for choosing TF-IDF: For the portfolio scale (fewer than 10 markdown files), an embedding model and vector DB were deemed excessive. TF-IDF uses little memory and works without external APIs. It can miss matches when the wording differs, so I measure its limits with an evaluation dataset.",
-        "LLM uses Groq's free tier. The llama-3.1-8b-instant model provides sufficient quality for portfolio Q&A, and its fast response speed benefits user experience.",
+        "LLM uses Groq's free tier. The gpt-oss-20b model provides sufficient quality for portfolio Q&A, and its fast response speed benefits user experience.",
       ] },
       { type: "section-heading", title: "07 — Key Achievements" },
       { type: "text", heading: "Solo Full-stack with AI Agent Collaboration", body: [
-        "Using Claude Code, I iterated through planning → design → implementation → debugging cycles, independently implementing the frontend (Next.js 7 sections), backend (Next.js API + PostgreSQL), and AI (Python RAG pipeline). Applied a workflow of verifying and modifying AI-generated code from a QA perspective in practice.",
+        "Using Claude Code, I iterated through planning → design → implementation → debugging cycles, independently implementing the frontend (Next.js, 6 sections), backend (Next.js API + PostgreSQL), and AI (Python RAG pipeline). Applied a workflow of verifying and modifying AI-generated code from a QA perspective in practice.",
       ] },
       { type: "text", heading: "3-Layer Independent Architecture Design", body: [
         "Separated Frontend (Vercel) / Data (Neon PostgreSQL) / AI (FastAPI + Render) into independently deployable layers. Each layer can be modified and scaled individually, minimizing maintenance costs.",
       ] },
-      { type: "text", heading: "RAG-based AI Search + Section Navigation", body: [
-        "Implemented AI Navigation that connects portfolio document-based search → LLM answer → automatic related section navigation, not just a simple chatbot. Created a new portfolio UX where users can explore projects and experiences through questions alone.",
+      { type: "text", heading: "RAG-based AI Search with Sources", body: [
+        "Implemented AI search that goes from portfolio document search → evidence check → LLM answer → source display, not just a simple chatbot. Created a new portfolio UX where users can explore projects and experiences through questions alone.",
       ] },
       { type: "text", heading: "Design System Documentation → Consistent UI", body: [
         "Defined color, spacing, and motion rules in design.md first, separating layouts per section with individual md files to ensure design consistency even when collaborating with AI Agents.",

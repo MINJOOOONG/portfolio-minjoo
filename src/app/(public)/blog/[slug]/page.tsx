@@ -40,7 +40,7 @@ export default async function BlogPostPage({
           <h1 className="text-xl sm:text-2xl font-bold mb-3">{post.title}</h1>
           <div className="flex items-center gap-4 text-xs text-muted-foreground font-mono">
             <time>
-              {new Date(post.createdAt).toLocaleDateString("ko-KR", {
+              {new Date(post.createdAt).toLocaleDateString("en-US", {
                 year: "numeric",
                 month: "long",
                 day: "numeric",

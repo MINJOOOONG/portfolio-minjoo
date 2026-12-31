@@ -7,7 +7,7 @@ import { Skills } from "@/components/sections/skills";
 
 import { SceneLayout } from "@/components/shared/scene-layout";
 import { isArticleProject } from "@/lib/project-groups";
-import { aboutContent, certificationsData, educationData, experienceData, skillsData } from "@/data/portfolio-data";
+import { aboutContent, aboutContentEn, certificationsData, educationData, experienceData, skillsData } from "@/data/portfolio-data";
 import { getProjects } from "@/lib/project-catalog";
 
 export function PortfolioPage() {
@@ -15,7 +15,7 @@ export function PortfolioPage() {
   const articleData = projects.filter(isArticleProject);
 
   const sections = [
-    <About key="about" content={aboutContent} />,
+    <About key="about" content={aboutContent} contentEn={aboutContentEn} />,
     <Experience key="experience" items={experienceData} />,
     <Projects key="projects" items={projects} />,
     <Articles key="articles" items={articleData} />,

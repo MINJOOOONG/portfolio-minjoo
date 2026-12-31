@@ -33,7 +33,7 @@ export const notionProjectAssets = {
         { url: "/images/projects/portfolio-website/05-skills.png", title: "Skills 섹션" },
       ], rules: [
         { title: "전체 디자인 기준은 design.md에 먼저 정의한다", body: "포트폴리오의 색상, 여백, 타이포그래피, 버튼, 카드, 모션 규칙을 코드로 바로 만들기 전에 design.md에 먼저 정리했습니다. Claude Code와 협업할 때도 이 문서를 기준으로 수정 범위를 맞춰, 섹션마다 디자인이 따로 노는 문제를 줄였습니다." },
-        { title: "섹션별 디자인 문서를 분리한다", body: "About, Experience, Projects, AI Lab, Articles, Skills, Contact처럼 성격이 다른 섹션은 하나의 규칙으로만 처리하지 않고, 각 섹션별 md 파일을 만들어 목적과 레이아웃을 따로 정리했습니다. 이를 통해 About은 자기소개 중심, Projects는 성과와 구현 중심, AI Lab은 실험과 기록 중심으로 다른 읽기 흐름을 갖도록 설계했습니다." },
+        { title: "섹션별 디자인 문서를 분리한다", body: "About, Experience, Projects, Articles, Skills, Contact처럼 성격이 다른 섹션은 하나의 규칙으로만 처리하지 않고, 각 섹션별 md 파일을 만들어 목적과 레이아웃을 따로 정리했습니다. 이를 통해 About은 자기소개 중심, Projects는 성과와 구현 중심, AI Lab은 실험과 기록 중심으로 다른 읽기 흐름을 갖도록 설계했습니다." },
         { title: "공통 컴포넌트는 유지하되 표현 방식은 섹션마다 다르게 둔다", body: "버튼, 뱃지, 제목, 구분선, 모달 같은 기본 UI 요소는 공통 스타일을 유지하지만, 각 섹션의 목적에 따라 배치와 강조 방식은 다르게 적용했습니다. 같은 디자인 시스템 안에서도 모든 화면이 똑같이 보이지 않도록 조정했습니다." },
         { title: "인터랙션은 디자인 문서의 규칙 안에서만 확장한다", body: "커스텀 커서, PPT식 섹션 이동, hover 효과, 모달 전환은 단순 장식이 아니라 탐색을 돕는 기능으로 정의했습니다. 새로운 인터랙션을 추가할 때도 design.md의 모션 강도, 속도, 사용 조건을 기준으로 과한 효과가 되지 않게 조절했습니다." },
         { title: "수정은 감각이 아니라 기준으로 반복한다", body: "화면을 보며 마음에 들지 않는 부분을 즉흥적으로 고치는 대신, 디자인 문서와 섹션별 md를 기준으로 원인을 나눠 수정했습니다. 예를 들어 글 간격, 제목 위계, 뱃지 정렬, 내부 스크롤, 모달 레이아웃처럼 문제를 작은 단위로 분리해 반복 개선했습니다." },
@@ -42,7 +42,7 @@ export const notionProjectAssets = {
       // ── 섹션 3: 설계 목표와 아키텍처 ──
       { type: "section-heading", title: "03 — 설계 목표와 아키텍처" },
       { type: "text", heading: "설계 목표", body: [
-        "포트폴리오를 단순 소개 페이지가 아닌, 탐색 가능한 인터랙티브 기술 문서로 만드는 것이 목표였습니다. 전체 섹션은 PPT처럼 화면 단위로 이동하고, Projects·AI Lab처럼 깊이 있는 콘텐츠는 내부 스크롤로 분리해 흐름을 끊지 않으면서 충분한 정보를 제공합니다.",
+        "포트폴리오를 단순 소개 페이지가 아닌, 탐색 가능한 인터랙티브 기술 문서로 만드는 것이 목표였습니다. 전체 섹션은 PPT처럼 화면 단위로 이동하고, Projects처럼 깊이 있는 콘텐츠는 내부 스크롤로 분리해 흐름을 끊지 않으면서 충분한 정보를 제공합니다.",
       ] },
       { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-레이어 아키텍처: Frontend → Data → AI/RAG" },
       { type: "text", heading: "Frontend — Next.js App Router", body: [
@@ -51,8 +51,7 @@ export const notionProjectAssets = {
       { type: "code", title: "RSC와 Client Component 분리 예시", language: "tsx", code: "// 서버 컴포넌트 — 콘텐츠 데이터 준비\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// 클라이언트 컴포넌트 — Three.js는 dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
       { type: "text", heading: "인터랙션 — 라이브러리 역할 분리", body: [
         "Three.js(R3F): 3D 배경 렌더링. 섹션 전환에 따라 도형 밀도·회전 속도가 React 상태와 연동됩니다.",
-        "Framer Motion: 모달 열기/닫기, 섹션 등장 같은 상태 기반 전환 애니메이션을 처리합니다.",
-        "GSAP: 커서 추적처럼 프레임 단위 정밀 제어가 필요한 애니메이션에 사용합니다.",
+        "Framer Motion: 모달 열기/닫기, 섹션 등장 같은 상태 기반 전환 애니메이션과 스프링 기반 커서 추적을 처리합니다.",
       ] },
       { type: "text", heading: "Data — 관리자 CMS에서 코드 관리로", body: [
         "초기에는 콘텐츠를 DB로 분리하고, Admin 페이지에서 재배포 없이 수정하는 CMS를 직접 구현해 운영했습니다. 하지만 혼자 관리하는 사이트에서는 관리자 인증과 편집 화면을 유지하는 부담이 더 커서, 콘텐츠를 타입이 있는 코드 데이터로 옮기고 관리자 페이지를 제거했습니다. 지금은 변경 이력이 Git에 남고, 테스트와 CI를 통과해야 배포됩니다. Prisma와 Neon PostgreSQL은 블로그 글과 AI 요청 제한에 사용합니다.",
@@ -60,7 +59,7 @@ export const notionProjectAssets = {
       { type: "code", title: "콘텐츠 → 컴포넌트 데이터 흐름", language: "typescript", code: "// 콘텐츠의 단일 원천: src/data/portfolio-data.ts\nimport { experienceData } from '@/data/portfolio-data';\n\n<Experience items={experienceData} />" },
       { type: "text", heading: "AI — Python FastAPI + TF-IDF + Groq", body: [
         "RAG 파이프라인은 문서 로드와 검색 인덱스를 상시 메모리에 유지해야 해서 별도 FastAPI 서버로 분리했습니다. Next.js API Route가 프록시 역할을 담당하고, 프론트엔드는 RAG 서버의 존재를 알 필요가 없습니다.",
-        "초기에는 LangChain, sentence-transformers, FAISS로 벡터 검색을 구현했지만, Render 무료 티어의 메모리 제한(512MB) 때문에 순수 Python TF-IDF 검색으로 바꿨습니다. 여기에 Groq API로 Llama 3.1 기반 응답 생성(무료 티어, 빠른 응답 속도)을 조합했습니다.",
+        "초기에는 LangChain, sentence-transformers, FAISS로 벡터 검색을 구현했지만, Render 무료 티어의 메모리 제한(512MB) 때문에 순수 Python TF-IDF 검색으로 바꿨습니다. 여기에 Groq API의 gpt-oss-20b 모델로 응답 생성(무료 티어, 빠른 응답 속도)을 조합했습니다.",
       ] },
       { type: "code", title: "RAG 파이프라인 구조", language: "python", code: "# 1. 문서 로드 → 청크 분할 → TF-IDF 인덱스 생성\ndocs = load_documents('data')    # 마크다운 문서\nchunks = split_documents(docs)   # 800자 단위, 150자 overlap\nindex = build_index(chunks)      # 순수 Python TF-IDF\n\n# 2. 질문 → 검색 → 근거가 있을 때만 LLM 호출\nresults = retrieve_documents(index, question)  # 상위 6개\nif not results:\n    answer = no_evidence_answer(question)\nelse:\n    context = format_context(results)\n    answer = await generate_answer(context, question)" },
 
@@ -68,16 +67,16 @@ export const notionProjectAssets = {
       { type: "section-heading", title: "04 — 주요 기능 구현" },
 
       { type: "text", heading: "섹션 단위 내비게이션", body: [
-        "7개 섹션(About, Experience, Projects, AI Lab, Articles, Skills, Contact)을 각각 독립된 화면 단위로 구성했습니다. 상단 메뉴, 좌우 버튼, 슬라이드 인디케이터로 현재 위치를 명확히 표시하고 이동할 수 있습니다.",
-        "Projects·AI Lab처럼 내용이 긴 섹션은 내부 스크롤 영역으로 분리해, 전체 섹션 이동과 콘텐츠 스크롤이 충돌하지 않도록 Lenis 스크롤과 이벤트 전파를 제어했습니다.",
+        "6개 섹션(About, Experience, Projects, Articles, Skills, Contact)을 각각 독립된 화면 단위로 구성했습니다. 상단 메뉴, 좌우 버튼, 슬라이드 인디케이터로 현재 위치를 명확히 표시하고 이동할 수 있습니다.",
+        "Projects처럼 내용이 긴 섹션은 내부 스크롤 영역으로 분리해, 전체 섹션 이동과 콘텐츠 스크롤이 충돌하지 않도록 스크롤과 이벤트 전파를 제어했습니다.",
       ] },
-      { type: "code", title: "섹션 이동 이벤트 처리", language: "typescript", code: "// CustomEvent로 섹션 간 이동 트리거\nwindow.dispatchEvent(\n  new CustomEvent('slide-nav-goto', { detail: { index: sectionIndex } })\n);" },
+      { type: "code", title: "섹션 이동 이벤트 처리", language: "typescript", code: "// CustomEvent로 섹션 간 이동 트리거\nwindow.dispatchEvent(\n  new CustomEvent('slide-nav-goto', { detail: sectionId })\n);" },
 
       { type: "text", heading: "프로젝트 상세 모달 (contentBlocks 기반)", body: [
-        "프로젝트 카드 클릭 시 상세 모달을 열고, 본문은 contentBlocks 배열을 순회하며 블록 타입별로 렌더링합니다. text, image, video, pdf, code, tech-grid, design-rules, rag-pipeline 등 11가지 콘텐츠 타입을 지원합니다.",
+        "프로젝트 카드 클릭 시 상세 모달을 열고, 본문은 contentBlocks 배열을 순회하며 블록 타입별로 렌더링합니다. text, image, video, pdf, code, tech-grid, design-rules, rag-pipeline 등 14가지 콘텐츠 타입을 지원합니다.",
         "모달이 열리면 배경 스크롤을 잠그고 본문만 독립 스크롤되도록 분리했습니다. 키보드(Escape, ←→)로도 모달 닫기와 프로젝트 간 이동이 가능합니다.",
       ] },
-      { type: "code", title: "contentBlocks 렌더링 구조", language: "tsx", code: "// 블록 타입별 분기 렌더링\n{blocks.map((block) => {\n  switch (block.type) {\n    case 'text':    return <TextBlock ... />;\n    case 'image':   return <SafeImage ... />;\n    case 'code':    return <CodeBlock ... />;\n    case 'tech-grid': return <TechGrid ... />;\n    // ... 11가지 타입 지원\n  }\n})}" },
+      { type: "code", title: "contentBlocks 렌더링 구조", language: "tsx", code: "// 블록 타입별 분기 렌더링\n{blocks.map((block) => {\n  switch (block.type) {\n    case 'text':    return <TextBlock ... />;\n    case 'image':   return <SafeImage ... />;\n    case 'code':    return <CodeBlock ... />;\n    case 'tech-grid': return <TechGrid ... />;\n    // ... 14가지 타입 지원\n  }\n})}" },
 
       { type: "text", heading: "Three.js 3D 배경", body: [
         "React Three Fiber로 포트폴리오 배경에 와이어프레임 도형 + 파티클 + 연결선을 렌더링합니다. 현재 활성 섹션에 따라 도형 밀도, 회전 속도, 파티클 투명도가 달라지도록 React 상태와 연동했습니다.",
@@ -93,10 +92,6 @@ export const notionProjectAssets = {
         "핵심 문장과 키워드를 먼저 보여주고, hover/click/focus 시 보조 설명이 나타나는 방식으로 정보를 계층화했습니다. 툴팁은 뷰포트 위치에 따라 방향이 자동 조정되고, Enter/Space/Escape 키보드 조작도 지원합니다.",
       ] },
 
-      { type: "text", heading: "AI Lab", body: [
-        "AI 도구 목록이 아닌 학습 기록과 해석을 담는 연구 노트 형태로 설계했습니다. Principles, Practices, Prompting, AI Tools, Media Notes 5개 탭으로 분류하고, 각 항목에 사용 목적·장점·한계·적용 경험을 함께 표시해 맥락이 드러나도록 구성했습니다.",
-      ] },
-
       // ── 섹션 5: RAG AI Assistant (독립 섹션) ──
       { type: "section-heading", title: "05 — RAG AI Assistant" },
       { type: "rag-pipeline",
@@ -106,13 +101,13 @@ export const notionProjectAssets = {
             "TF-IDF 키워드 검색 (Top-6)",
             "근거 점수 확인 (기준 미만이면 답변 생략)",
             "Groq LLM 답변 생성",
-            "추천 섹션 연결 (AI Navigation)",
+            "답변과 출처 표시",
           ],
         },
         description: [
           "포트폴리오 안에 AI Assistant를 넣은 이유는 단순히 챗봇 기능을 보여주기 위해서가 아니라, 사용자가 프로젝트와 경험을 질문 기반으로 탐색할 수 있게 만들기 위해서입니다. 일반 AI 챗봇은 실제 포트폴리오에 없는 내용을 그럴듯하게 생성할 위험이 있어, 포트폴리오 문서를 기반으로 검색한 뒤 관련 문맥으로 답변하는 RAG 구조를 적용했습니다.",
           "Python FastAPI 서버에서 마크다운 문서를 로드하고, 800자 단위로 청크 분할한 뒤, 순수 Python으로 구현한 TF-IDF 인덱스를 만듭니다. 질문과 관련된 상위 6개 청크를 검색하고, 점수가 기준에 못 미치면 LLM을 호출하지 않고 근거가 없다고 답합니다. 근거가 있으면 Groq LLM이 문맥 기반 답변을 생성합니다.",
-          "AI Assistant의 답변이 단순 텍스트에서 끝나지 않고, 관련 섹션으로 이동할 수 있도록 AI Navigation을 연결했습니다. get_recommended_section() 함수에서 질문 키워드와 검색된 문서의 소스 파일명을 분석해 관련 섹션을 추천하고, 프론트엔드에서 CustomEvent('slide-nav-goto')를 dispatch해 해당 섹션으로 이동합니다.",
+          "답변에는 근거가 된 문서의 출처를 함께 표시합니다. 사용자는 답변이 어떤 문서에서 나왔는지 확인할 수 있고, 근거가 없는 질문에는 출처 없이 찾지 못했다는 안내만 보여줍니다.",
         ],
         troubleshooting: "처음에는 sentence-transformers 임베딩과 FAISS로 벡터 검색을 구현했지만, Render 무료 티어의 메모리 제한(512MB) 안에서 운영하기 어려웠습니다. 문서 규모가 작다는 점을 고려해 순수 Python TF-IDF 검색으로 교체하고, 평가 데이터셋으로 검색 품질을 측정해 회귀를 확인했습니다.",
       },
@@ -124,7 +119,7 @@ export const notionProjectAssets = {
         { name: "Three.js + R3F", reason: "React 생태계 안에서 3D 렌더링. useFrame 기반 애니메이션 루프" },
         { name: "Prisma + Neon", reason: "타입 안전 ORM + 서버리스 PostgreSQL. cold start 빠름" },
         { name: "Framer Motion", reason: "선언적 애니메이션 API. spring physics 기반 자연스러운 모션" },
-        { name: "Groq API", reason: "Llama 3.1-8b-instant. 응답 속도 빠르고 무료 티어 제공" },
+        { name: "Groq API", reason: "gpt-oss-20b 모델 사용. 응답 속도 빠르고 무료 티어 제공" },
         { name: "TF-IDF (순수 Python)", reason: "가벼운 키워드 검색. 임베딩 모델과 벡터 DB 불필요" },
         { name: "FastAPI", reason: "Python 비동기 서버. Pydantic 스키마 검증 내장" },
         { name: "Tailwind CSS", reason: "유틸리티 기반 스타일링. 디자인 토큰 커스텀 용이" },
@@ -132,19 +127,19 @@ export const notionProjectAssets = {
       ] },
       { type: "text", body: [
         "TF-IDF를 선택한 이유: 포트폴리오 규모(마크다운 10개 미만)에서는 임베딩 모델과 벡터 DB가 과잉이라고 판단했습니다. TF-IDF는 메모리를 적게 쓰고 외부 API 없이 동작합니다. 대신 의미가 비슷해도 단어가 다르면 놓칠 수 있어, 평가 데이터셋으로 한계를 측정하고 있습니다.",
-        "LLM은 Groq의 무료 티어를 활용합니다. llama-3.1-8b-instant 모델이 포트폴리오 Q&A에 충분한 품질을 제공하며, 응답 속도가 빨라 사용자 경험에 유리합니다.",
+        "LLM은 Groq의 무료 티어를 활용합니다. gpt-oss-20b 모델이 포트폴리오 Q&A에 충분한 품질을 제공하며, 응답 속도가 빨라 사용자 경험에 유리합니다.",
       ] },
 
       // ── 섹션 7: 주요 성과 ──
       { type: "section-heading", title: "07 — 주요 성과" },
       { type: "text", heading: "AI Agent 협업으로 1인 풀스택 구현", body: [
-        "Claude Code를 활용해 기획 → 설계 → 구현 → 디버깅 사이클을 반복하며, 프론트엔드(Next.js 7개 섹션), 백엔드(Next.js API + PostgreSQL), AI(Python RAG 파이프라인)를 단독으로 구현했습니다. AI가 생성한 코드를 그대로 사용하지 않고 QA 관점에서 검증·수정하는 워크플로우를 실전에서 적용했습니다.",
+        "Claude Code를 활용해 기획 → 설계 → 구현 → 디버깅 사이클을 반복하며, 프론트엔드(Next.js 6개 섹션), 백엔드(Next.js API + PostgreSQL), AI(Python RAG 파이프라인)를 단독으로 구현했습니다. AI가 생성한 코드를 그대로 사용하지 않고 QA 관점에서 검증·수정하는 워크플로우를 실전에서 적용했습니다.",
       ] },
       { type: "text", heading: "3-레이어 독립 아키텍처 설계", body: [
         "Frontend(Vercel) / Data(Neon PostgreSQL) / AI(FastAPI + Render) 세 레이어를 독립 배포 가능한 구조로 분리했습니다. 각 레이어를 개별적으로 수정·확장할 수 있어 유지보수 비용을 최소화했습니다.",
       ] },
-      { type: "text", heading: "RAG 기반 AI 검색 + 섹션 이동 연동", body: [
-        "단순 챗봇이 아닌, 포트폴리오 문서 기반 검색 → LLM 답변 → 관련 섹션 자동 이동까지 연결되는 AI Navigation을 구현했습니다. 사용자가 질문만으로 프로젝트와 경험을 탐색할 수 있는 새로운 포트폴리오 UX를 만들었습니다.",
+      { type: "text", heading: "RAG 기반 AI 검색 + 출처 표시", body: [
+        "단순 챗봇이 아닌, 포트폴리오 문서 기반 검색 → 근거 확인 → LLM 답변 → 출처 표시로 이어지는 AI 검색을 구현했습니다. 사용자가 질문만으로 프로젝트와 경험을 탐색할 수 있는 새로운 포트폴리오 UX를 만들었습니다.",
       ] },
       { type: "text", heading: "디자인 시스템 문서화 → 일관된 UI 유지", body: [
         "design.md에 색상·여백·모션 규칙을 먼저 정의하고, 섹션별 md로 레이아웃을 분리해 AI Agent와 협업 시에도 디자인이 흩어지지 않는 기준을 확보했습니다.",

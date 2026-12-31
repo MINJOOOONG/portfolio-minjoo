@@ -30,7 +30,8 @@
 - **Three.js** + @react-three/fiber + @react-three/drei — 3D 배경
 - **Tailwind CSS v4** — 유틸리티 스타일링
 - **Prisma + Neon** — 서버리스 PostgreSQL
-- **Framer Motion + GSAP + Lenis** — 애니메이션/스크롤
+- **Framer Motion** — 애니메이션
+- **다국어** — 기본 영어 + 한국어·중국어·일본어. 영어 문구를 바꾸면 `src/lib/i18n/messages/{zh,ja}.json`의 같은 키도 함께 수정 (`npm test`가 누락 검사)
 - 상세 스택은 `docs/skills.md` 참조
 
 ---
@@ -61,7 +62,7 @@
 | `src/components/shared/` | 레이아웃, 네비게이션, 3D 배경, entry-loader, pdf-viewer, portfolio-page |
 | `src/components/ui/` | shadcn 기본 UI 컴포넌트 |
 | `src/components/three/` | Three.js 3D 씬 (project-scenes) |
-| `src/data/` | 정적 데이터 (about-sections, profile-data, ai-lab-data) |
+| `src/data/` | 정적 데이터 (portfolio-data, profile-data, ai-lab-data) |
 | `src/hooks/` | 커스텀 훅 (scroll-reveal, stagger-reveal, parallax) |
 | `src/lib/` | 유틸리티, DB, PDF, 요청 제한 |
 | `src/app/(public)/` | 공개 라우트 (진입 `/`, 포트폴리오 `/portfolio`, 블로그 `/blog`) |
@@ -80,7 +81,6 @@
 - DB는 블로그 글(`BlogPost`)과 요청 제한 카운터(`SiteSetting`)에만 사용한다
 
 ### 정적 데이터 (클라이언트)
-- `src/data/about-sections.ts` — About 섹션 5개 항목 + 키워드 주석
 - `src/data/profile-data.ts` — Contact 프로필 + 링크
 - `src/data/ai-lab-data.ts` — AI Lab 원칙, 규칙, 도구, 미디어 노트
 
