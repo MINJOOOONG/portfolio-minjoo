@@ -35,8 +35,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${result.project.title} | Project`,
-    description: result.project.summary,
+    title: `${result.project.titleEn ?? result.project.title} | Project`,
+    description: result.project.summaryEn ?? result.project.summary,
   };
 }
 

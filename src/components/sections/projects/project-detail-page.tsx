@@ -6,7 +6,6 @@ import locale from "@/lib/i18n/locale";
 import { MediaPreview, ProjectMediaGallery, ProjectAttachmentList } from "./media-preview";
 import { ContentBlockRenderer } from "./content-block-renderer";
 import {
-  t,
   DEFAULT_MEDIA_RATIO,
   DEFAULT_PDF_RATIO,
   buildCaseStudy,
@@ -22,21 +21,21 @@ export function ProjectDetailPageContent({
   project: ProjectItem;
   index: number;
 }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const num = String(index + 1).padStart(2, "0");
-  const blocks = buildCaseStudy(project, lang);
+  const blocks = buildCaseStudy(project, lang, t);
   const repeatedCardImageUrl = project.media?.type === "image" ? project.media.url : undefined;
-  const activeContentBlocks = lang === "en" && project.contentBlocksEn ? project.contentBlocksEn : project.contentBlocks;
+  const activeContentBlocks = t(project.contentBlocks, project.contentBlocksEn);
   const detailContentBlocks = activeContentBlocks
     ? filterRepeatedMediaBlocks(activeContentBlocks, repeatedCardImageUrl)
     : [];
   const shouldShowPrimaryMedia = Boolean(project.media?.url && project.media.type !== "image");
   const techStackList = normalizeTechStack(project.techStack);
 
-  const pageTitle = t(lang, project.title, project.titleEn);
-  const pageSummary = t(lang, project.summary, project.summaryEn);
-  const pagePeriod = t(lang, project.period, project.periodEn);
-  const pageTeamSize = t(lang, project.teamSize, project.teamSizeEn);
+  const pageTitle = t(project.title, project.titleEn);
+  const pageSummary = t(project.summary, project.summaryEn);
+  const pagePeriod = t(project.period, project.periodEn);
+  const pageTeamSize = t(project.teamSize, project.teamSizeEn);
 
   return (
     <main className="min-h-[100svh] bg-white text-foreground">

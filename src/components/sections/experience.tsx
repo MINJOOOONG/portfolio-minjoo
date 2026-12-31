@@ -13,6 +13,8 @@ export interface ExperienceItem {
   achievements: string[];
   achievementsEn?: string[];
   status?: string;
+  statusEn?: string;
+  roleEn?: string;
   techStack?: string[];
   companyIconUrl?: string;
   companyIconFallback?: string;
@@ -193,6 +195,7 @@ function CompanyIcon({
 
 /* ── Card header (shared between desktop & mobile) ── */
 function CardHeader({ item }: { item: ExperienceItem }) {
+  const { t } = useLanguage();
   return (
     <>
       <div className="exp-child flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
@@ -201,15 +204,15 @@ function CardHeader({ item }: { item: ExperienceItem }) {
         </h3>
         {item.status && (
           <span className="text-[10px] px-2 py-0.5 rounded-full text-foreground/70 font-medium border border-foreground/15 tracking-wide">
-            {item.status}
+            {t(item.status, item.statusEn)}
           </span>
         )}
       </div>
       <p className="exp-child text-[13px] text-foreground/80 font-medium">
-        {item.role}
+        {t(item.role, item.role)}
       </p>
       <p className="exp-child text-[11px] text-muted-foreground/60 tracking-wide mb-2.5">
-        {item.period}
+        {t(item.period, item.period)}
       </p>
     </>
   );
@@ -217,9 +220,9 @@ function CardHeader({ item }: { item: ExperienceItem }) {
 
 /* ── View Card ── */
 function ViewCard({ item }: { item: ExperienceItem }) {
-  const { lang } = useLanguage();
-  const summary = lang === "en" && item.summaryEn ? item.summaryEn : item.summary;
-  const achievements = lang === "en" && item.achievementsEn ? item.achievementsEn : item.achievements;
+  const { t } = useLanguage();
+  const summary = t(item.summary, item.summaryEn);
+  const achievements = t(item.achievements, item.achievementsEn);
   const baseDetailItems = [summary, ...(achievements ?? [])].filter(Boolean);
   const shouldShowFullCopy = item.company.includes("Toss");
   const desktopDetailItems = shouldShowFullCopy ? baseDetailItems : baseDetailItems.slice(0, 4);
@@ -256,15 +259,15 @@ function ViewCard({ item }: { item: ExperienceItem }) {
               </h3>
               {item.status && (
                 <span className="text-[9px] px-1.5 py-px rounded-full text-foreground/70 font-medium border border-foreground/15 tracking-wide">
-                  {item.status}
+                  {t(item.status, item.statusEn)}
                 </span>
               )}
             </div>
             <p className="exp-child text-[11px] text-foreground/80 font-medium">
-              {item.role}
+              {t(item.role, item.role)}
             </p>
             <p className="exp-child text-[10px] text-muted-foreground/60 tracking-wide">
-              {item.period}
+              {t(item.period, item.period)}
             </p>
             {leadItem && (
               <p className="exp-child mt-1 text-[10px] leading-[1.5] text-muted-foreground/75">

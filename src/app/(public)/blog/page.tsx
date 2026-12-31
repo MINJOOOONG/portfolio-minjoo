@@ -22,7 +22,7 @@ export default async function BlogPage() {
       </div>
 
       {posts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">아직 글이 없습니다.</p>
+        <p className="text-sm text-muted-foreground">No posts yet.</p>
       ) : (
         <div className="resume-card rounded-lg overflow-hidden divide-y divide-border">
           {posts.map((post) => (
@@ -43,7 +43,7 @@ export default async function BlogPage() {
                 )}
               </div>
               <time className="text-[11px] font-mono text-muted-foreground/60 shrink-0 pt-0.5">
-                {new Date(post.createdAt).toLocaleDateString("ko-KR")}
+                {new Date(post.createdAt).toLocaleDateString("en-US")}
               </time>
             </Link>
           ))}

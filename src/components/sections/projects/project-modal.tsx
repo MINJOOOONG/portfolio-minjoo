@@ -9,7 +9,6 @@ import { projectSlug } from "@/lib/portfolio-project-content";
 import { MediaPreview, ProjectMediaGallery, ProjectAttachmentList } from "./media-preview";
 import { ContentBlockRenderer } from "./content-block-renderer";
 import {
-  t,
   DEFAULT_MEDIA_RATIO,
   DEFAULT_PDF_RATIO,
   buildCaseStudy,
@@ -35,21 +34,21 @@ export function ProjectModal({
   hasPrev: boolean;
   hasNext: boolean;
 }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const num = String(index + 1).padStart(2, "0");
-  const blocks = buildCaseStudy(project, lang);
+  const blocks = buildCaseStudy(project, lang, t);
   const repeatedCardImageUrl = project.media?.type === "image" ? project.media.url : undefined;
-  const activeContentBlocks = lang === "en" && project.contentBlocksEn ? project.contentBlocksEn : project.contentBlocks;
+  const activeContentBlocks = t(project.contentBlocks, project.contentBlocksEn);
   const detailContentBlocks = activeContentBlocks
     ? filterRepeatedMediaBlocks(activeContentBlocks, repeatedCardImageUrl)
     : [];
   const shouldShowPrimaryMedia = Boolean(project.media?.url && project.media.type !== "image");
 
-  const modalTitle = t(lang, project.title, project.titleEn);
-  const modalSummary = t(lang, project.summary, project.summaryEn);
-  const modalPeriod = t(lang, project.period, project.periodEn);
-  const modalTeamSize = t(lang, project.teamSize, project.teamSizeEn);
+  const modalTitle = t(project.title, project.titleEn);
+  const modalSummary = t(project.summary, project.summaryEn);
+  const modalPeriod = t(project.period, project.periodEn);
+  const modalTeamSize = t(project.teamSize, project.teamSizeEn);
 
   const techStackList = normalizeTechStack(project.techStack);
   const projectPath = `/projects/${projectSlug(project)}`;
@@ -111,7 +110,7 @@ export function ProjectModal({
               disabled={!hasPrev}
               className="pj-modal__nav"
               type="button"
-              aria-label="이전"
+              aria-label={locale["projects.prev"][lang]}
             >
               ←
             </button>
@@ -120,7 +119,7 @@ export function ProjectModal({
               disabled={!hasNext}
               className="pj-modal__nav"
               type="button"
-              aria-label="다음"
+              aria-label={locale["projects.next"][lang]}
             >
               →
             </button>
@@ -132,7 +131,7 @@ export function ProjectModal({
             onClick={onClose}
             className="pj-modal__close"
             type="button"
-            aria-label="닫기"
+            aria-label={locale["projects.close"][lang]}
           >
             ✕
           </button>

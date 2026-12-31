@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback, memo } from "react";
 import { Search, X, Loader2, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/language-context";
-import locale from "@/lib/i18n/locale";
+import locale, { assistantError } from "@/lib/i18n/locale";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 
 interface AskResponse {
@@ -57,7 +57,7 @@ export const PortfolioAskBar = memo(function PortfolioAskBar() {
       const data: AskResponse = await res.json();
 
       if (!res.ok) {
-        setResult({ answer: data.error || locale["ask.error"][lang], sources: [] });
+        setResult({ answer: assistantError(res.status, lang), sources: [] });
       } else {
         setResult(data);
       }

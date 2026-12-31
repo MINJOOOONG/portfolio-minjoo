@@ -36,6 +36,8 @@ import {
   SiLangchain,
 } from "react-icons/si";
 import { FaAws, FaJava } from "react-icons/fa";
+import { skillNamesEn } from "@/data/portfolio-data";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { SlideHeading } from "@/components/sections/about";
 
 /* ── Types ── */
@@ -118,6 +120,8 @@ interface SkillsProps {
 
 /* ── Single tile ── */
 function SkillTile({ item }: { item: SkillItem }) {
+  const { t } = useLanguage();
+  const name = t(item.name, skillNamesEn[item.name] ?? item.name);
   const Icon = item.icon;
   const style = {
     "--skill-color": item.color ?? item.labelColor ?? "#111111",
@@ -126,14 +130,14 @@ function SkillTile({ item }: { item: SkillItem }) {
   } as CSSProperties;
 
   return (
-    <div className="skills-icon-card group" style={style} aria-label={item.name}>
+    <div className="skills-icon-card group" style={style} aria-label={name}>
       {Icon ? (
         <Icon className="skills-icon-card__icon" aria-hidden="true" />
       ) : (
         <span className="skills-icon-card__label">{item.label ?? item.name.slice(0, 2)}</span>
       )}
       <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
-        {item.name}
+        {name}
       </span>
     </div>
   );

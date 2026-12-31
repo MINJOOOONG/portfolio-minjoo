@@ -1,11 +1,8 @@
 import locale from "@/lib/i18n/locale";
+import type { Lang } from "@/lib/i18n/languages";
 import type { CaseStudyBlock, ContentBlock, ProjectItem } from "./types";
 
-type Lang = "ko" | "en";
-
-export function t<T>(lang: Lang, ko: T, en: T | undefined): T {
-  return lang === "en" && en !== undefined ? en : ko;
-}
+type Translate = <T>(ko: T, en: T | undefined) => T;
 
 export const NOTION_TINTS = [
   "var(--notion-tint-lavender)",
@@ -39,13 +36,13 @@ export function filterRepeatedMediaBlocks(blocks: ContentBlock[], mediaUrl?: str
   });
 }
 
-export function buildCaseStudy(item: ProjectItem, lang: Lang): CaseStudyBlock[] {
+export function buildCaseStudy(item: ProjectItem, lang: Lang, t: Translate): CaseStudyBlock[] {
   if (item.caseStudy && item.caseStudy.length > 0) return item.caseStudy;
 
-  const desc = lang === "en" && item.descriptionEn ? item.descriptionEn : (item.description ?? []);
+  const desc = t(item.description ?? [], item.descriptionEn);
   if (desc.length === 0) return [];
 
-  const summary = lang === "en" && item.summaryEn ? item.summaryEn : item.summary;
+  const summary = t(item.summary, item.summaryEn);
 
   const blocks: CaseStudyBlock[] = [];
 

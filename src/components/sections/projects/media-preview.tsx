@@ -63,14 +63,17 @@ export function MediaPreview({
     return <PdfViewer url={media.url} onPageRatioChange={onMediaRatioChange} />;
   }
 
+  // 파일 제목은 한국어로만 등록되어 있어 다른 언어에서는 공통 문구를 쓴다.
+  const label = (lang === "ko" && (media.title || title)) || locale["projects.projectImage"][lang];
+
   return (
     <SafeImage
       src={media.url}
-      alt={media.title || title || "project"}
+      alt={label}
       fill
       className="object-contain"
       sizes="(max-width: 768px) 100vw, 460px"
-      fallbackText={media.title || title || locale["projects.projectImage"][lang]}
+      fallbackText={label}
       onLoad={(event) => {
         const image = event.currentTarget as HTMLImageElement;
         if (image.naturalWidth && image.naturalHeight) {
@@ -96,7 +99,9 @@ export function ProjectMediaGallery({
     <section className="pj-media-section">
       <h4 className="pj-modal__section-title">{locale["projects.media"][lang]}</h4>
       <div className="pj-media-grid">
-        {galleryItems.map((item, index) => (
+        {galleryItems.map((item, index) => {
+          const label = (lang === "ko" && item.title) || `${locale["projects.projectImage"][lang]} ${index + 1}`;
+          return (
           <figure key={`${item.url}-${index}`} className="pj-media-item">
             {item.type === "video" ? (
               <video
@@ -111,32 +116,34 @@ export function ProjectMediaGallery({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="pj-media-item__asset"
-                aria-label={`${item.title ?? "프로젝트 이미지"} 새 창으로 보기`}
+                aria-label={`${label} — ${locale["projects.viewNewTab"][lang]}`}
               >
                 <SafeImage
                   src={item.url}
-                  alt={item.title ?? "프로젝트 이미지"}
+                  alt={label}
                   fill
                   className="object-cover"
                   sizes="(max-width: 768px) 50vw, 180px"
-                  fallbackText={item.title}
+                  fallbackText={label}
                 />
               </a>
             )}
-            {item.title && <figcaption>{item.title}</figcaption>}
+            {lang === "ko" && item.title && <figcaption>{item.title}</figcaption>}
           </figure>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
 }
 
 export function ProjectAttachmentList({ items }: { items?: import("./types").ProjectAttachment[] }) {
+  const { lang } = useLanguage();
   if (!items || items.length === 0) return null;
 
   return (
     <section className="pj-media-section">
-      <h4 className="pj-modal__section-title">첨부 문서</h4>
+      <h4 className="pj-modal__section-title">{locale["projects.attachments"][lang]}</h4>
       <div className="pj-attachment-list">
         {items.map((item) => (
           <a
@@ -150,7 +157,7 @@ export function ProjectAttachmentList({ items }: { items?: import("./types").Pro
               {item.type === "pdf" ? "PDF" : "FILE"}
             </span>
             <span className="pj-attachment-link__title">{item.title}</span>
-            <span className="pj-attachment-link__open">열기</span>
+            <span className="pj-attachment-link__open">{locale["projects.open"][lang]}</span>
           </a>
         ))}
       </div>

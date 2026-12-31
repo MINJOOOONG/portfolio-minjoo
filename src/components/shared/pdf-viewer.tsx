@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { useLanguage } from "@/lib/i18n/language-context";
+import locale from "@/lib/i18n/locale";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -18,6 +20,7 @@ interface PdfViewerProps {
 const DEFAULT_PAGE_RATIO = 595.2756 / 841.8898;
 
 export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
+  const { lang } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [numPages, setNumPages] = useState(0);
   const [page, setPage] = useState(1);
@@ -67,19 +70,19 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
           onLoadSuccess={onLoadSuccess}
           loading={
             <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-              PDF 로딩 중...
+              {locale["pdf.loading"][lang]}
             </div>
           }
           error={
             <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground">
-              <span className="text-sm">PDF를 불러올 수 없습니다</span>
+              <span className="text-sm">{locale["pdf.error"][lang]}</span>
               <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs underline hover:text-foreground"
               >
-                직접 열기
+                {locale["pdf.openDirectly"][lang]}
               </a>
             </div>
           }
@@ -99,7 +102,7 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
             />
           ) : (
             <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-              PDF 크기 계산 중...
+              {locale["pdf.measuring"][lang]}
             </div>
           )}
         </Document>
@@ -113,7 +116,7 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
             disabled={page <= 1}
             className="flex items-center justify-center w-7 h-7 rounded-md text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
             type="button"
-            aria-label="이전 페이지"
+            aria-label={locale["pdf.prevPage"][lang]}
           >
             ‹
           </button>
@@ -125,7 +128,7 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
             disabled={page >= numPages}
             className="flex items-center justify-center w-7 h-7 rounded-md text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
             type="button"
-            aria-label="다음 페이지"
+            aria-label={locale["pdf.nextPage"][lang]}
           >
             ›
           </button>

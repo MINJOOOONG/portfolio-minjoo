@@ -13,10 +13,11 @@ import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 
 interface AboutProps {
   content: string;
+  contentEn: string;
 }
 
-export const About = memo(function About({ content }: AboutProps) {
-
+export const About = memo(function About({ content, contentEn }: AboutProps) {
+  const { t } = useLanguage();
   const headingRef = useScrollReveal<HTMLDivElement>({ y: 30, duration: 0.8 });
   const [activeId, setActiveId] = useState<string>("01");
 
@@ -50,7 +51,7 @@ export const About = memo(function About({ content }: AboutProps) {
           <SlideHeading label="About" title="About Me" />
         </div>
 
-        {content.trim() ? <MarkdownRenderer content={content} className="mb-8" /> : null}
+        {content.trim() ? <MarkdownRenderer content={t(content, contentEn)} className="mb-8" /> : null}
 
         {/* ── Desktop: Master-detail layout ── */}
         <div className="hidden md:flex md:flex-row">
@@ -87,11 +88,11 @@ export const About = memo(function About({ content }: AboutProps) {
 
 /* ── 모바일 Editorial 아이템 ── */
 function MobileAboutItem({ section, isFirst }: { section: (typeof aboutSections)[number]; isFirst: boolean }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const hasDetails = section.paragraphs.length > 0 || Boolean(section.detailLink);
-  const sentence = lang === "en" ? section.sentenceEn : section.sentence;
-  const paragraphs = lang === "en" ? section.paragraphsEn : section.paragraphs;
+  const sentence = t(section.sentence, section.sentenceEn);
+  const paragraphs = t(section.paragraphs, section.paragraphsEn);
 
   return (
     <article className={`${isFirst ? "" : "border-t border-foreground/[0.06] mt-8 pt-8"}`}>
@@ -101,7 +102,7 @@ function MobileAboutItem({ section, isFirst }: { section: (typeof aboutSections)
           {section.number}
         </span>
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/35">
-          {section.englishTitle}
+          {t(section.englishTitle, section.englishTitle)}
         </span>
       </div>
 
@@ -113,7 +114,7 @@ function MobileAboutItem({ section, isFirst }: { section: (typeof aboutSections)
         aria-expanded={open}
       >
         <h3 className="text-[18px] font-bold tracking-[-0.02em] text-foreground leading-snug">
-          {section.englishTitle}
+          {t(section.englishTitle, section.englishTitle)}
         </h3>
         {hasDetails && (
           <ChevronDown

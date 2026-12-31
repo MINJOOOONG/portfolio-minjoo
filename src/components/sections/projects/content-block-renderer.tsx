@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/lib/i18n/language-context";
+import locale from "@/lib/i18n/locale";
 import { SafeImage } from "./safe-image";
 import { PdfViewer } from "./media-preview";
 import { DEFAULT_PDF_RATIO } from "./utils";
@@ -49,6 +51,7 @@ export function DesignRulesBlock({
 }: {
   block: Extract<ContentBlock, { type: "design-rules" }>;
 }) {
+  const { lang } = useLanguage();
   const images = block.images ?? (block.image ? [{ url: block.image }] : []);
 
   return (
@@ -59,12 +62,12 @@ export function DesignRulesBlock({
             <div className="pj-design-rules-row__image-col">
               <SafeImage
                 src={images[j].url}
-                alt={images[j].title ? `${images[j].title} 화면 캡처` : `디자인 규칙 ${j + 1} 참고 화면`}
+                alt={images[j].title ? `${images[j].title} ${locale["projects.screenCapture"][lang]}` : `${locale["projects.designRule"][lang]} ${j + 1} ${locale["projects.designRuleRef"][lang]}`}
                 width={720}
                 height={450}
                 className="pj-design-rules__image"
                 sizes="240px"
-                fallbackText="화면 캡처"
+                fallbackText={locale["projects.screenCapture"][lang]}
               />
             </div>
           )}
@@ -82,6 +85,7 @@ export function DesignRulesBlock({
 }
 
 export function ContentBlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
+  const { lang } = useLanguage();
   return (
     <div className="pj-content-flow">
       {blocks.map((block, i) => {
@@ -136,7 +140,7 @@ export function ContentBlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
               >
                 <SafeImage
                   src={block.url}
-                  alt={block.caption || "프로젝트 이미지"}
+                  alt={block.caption || locale["projects.projectImage"][lang]}
                   width={isDiagram ? 760 : 640}
                   height={isDiagram ? 670 : 400}
                   className={`pj-content-image__img${isDiagram ? " pj-content-image__img--diagram" : ""}`}
@@ -225,7 +229,7 @@ export function ContentBlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
                 >
                   <span className="pj-attachment-link__type">FILE</span>
                   <span className="pj-attachment-link__title">{block.title}</span>
-                  <span className="pj-attachment-link__open">열기</span>
+                  <span className="pj-attachment-link__open">{locale["projects.open"][lang]}</span>
                 </a>
               </motion.div>
             );

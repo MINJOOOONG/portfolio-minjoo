@@ -14,8 +14,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLanguage } from "@/lib/i18n/language-context";
-import locale from "@/lib/i18n/locale";
+import { useLanguage, type Lang } from "@/lib/i18n/language-context";
+import locale, { assistantError, isLocaleKey } from "@/lib/i18n/locale";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 
 interface ToolUsed {
@@ -48,12 +48,12 @@ interface ChatMessage {
   verification?: Verification | null;
 }
 
-const TOOL_LABELS: Record<string, { ko: string; en: string }> = {
-  search_portfolio: { ko: "포트폴리오 검색", en: "Portfolio Search" },
-  get_project_details: { ko: "프로젝트 상세", en: "Project Details" },
-  compare_skills: { ko: "스킬 비교", en: "Skill Compare" },
-  get_contact_info: { ko: "연락처 조회", en: "Contact Info" },
-};
+const DATE_LOCALES: Record<Lang, string> = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP" };
+
+function toolLabel(name: string, lang: Lang): string {
+  const key = `assistant.tool.${name}`;
+  return isLocaleKey(key) ? locale[key][lang] : name;
+}
 
 export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
   const { lang } = useLanguage();
@@ -66,7 +66,7 @@ export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
 
   useEffect(() => {
     setToday(
-      new Intl.DateTimeFormat(lang === "en" ? "en-US" : "ko-KR", {
+      new Intl.DateTimeFormat(DATE_LOCALES[lang], {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -116,7 +116,7 @@ export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
           {
             id: `assistant-${Date.now()}`,
             role: "assistant",
-            content: res.ok ? data.answer : data.error || locale["ask.error"][lang],
+            content: res.ok ? data.answer : assistantError(res.status, lang),
             sources: res.ok ? data.sources : [],
             tools_used: res.ok ? data.tools_used : [],
             verification: res.ok ? data.verification : null,
@@ -216,7 +216,7 @@ export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
                       key={`${tool.name}-${i}`}
                       className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] text-blue-700"
                     >
-                      {TOOL_LABELS[tool.name]?.[lang] || tool.name}
+                      {toolLabel(tool.name, lang)}
                     </span>
                   ))}
                 </div>
@@ -228,7 +228,7 @@ export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
                   {message.verification.status === "unavailable" || !message.verification.status ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                       <AlertTriangle className="h-3 w-3" />
-                      {lang === "ko" ? "검증 미완료" : "Verification unavailable"}
+                      {locale["assistant.unavailable"][lang]}
                     </span>
                   ) : message.verification.status === "verified" && message.verification.is_accurate === true ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[11px] text-green-700">

@@ -8,7 +8,8 @@
         "skills.md",
         "ai-lab.md",
         "portfolio-site.md",
-        "about.md"
+        "about.md",
+        "projects.md"
       ],
       "status": "pass",
       "top_score": 0.8663
@@ -45,7 +46,7 @@
         "loopers-backend.md"
       ],
       "status": "pass",
-      "top_score": 0.5994
+      "top_score": 0.5982
     },
     {
       "category": "answerable",
@@ -134,7 +135,7 @@
         "about.md"
       ],
       "status": "pass",
-      "top_score": 0.9321
+      "top_score": 0.9317
     },
     {
       "category": "answerable",
@@ -176,7 +177,7 @@
         "loopers-backend.md"
       ],
       "status": "pass",
-      "top_score": 0.5464
+      "top_score": 0.5448
     },
     {
       "category": "korean_paraphrase",
@@ -187,7 +188,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.7457
+      "top_score": 0.7439
     },
     {
       "category": "korean_paraphrase",
@@ -197,7 +198,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.4815
+      "top_score": 0.4817
     },
     {
       "category": "korean_paraphrase",
@@ -220,7 +221,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.6159
+      "top_score": 0.6132
     },
     {
       "category": "korean_paraphrase",
@@ -399,7 +400,7 @@
         "projects.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.4418
+      "top_score": 0.4049
     },
     {
       "category": "cross_project_confusion",
@@ -410,7 +411,7 @@
         "portfolio-site.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.5379
+      "top_score": 0.5346
     },
     {
       "category": "cross_project_confusion",
@@ -420,7 +421,7 @@
         "projects.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.8567
+      "top_score": 0.8447
     },
     {
       "category": "partial_evidence",

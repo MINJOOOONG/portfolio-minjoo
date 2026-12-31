@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Mail, Github, Globe, Linkedin } from "lucide-react";
 import { SlideHeading } from "./about";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { useStaggerReveal } from "@/hooks/use-stagger-reveal";
 import {
   contactProfile,
@@ -29,6 +30,7 @@ export const ContactSection = memo(function ContactSection({
   educationItems,
   certificationItems,
 }: ContactSectionProps) {
+  const { t } = useLanguage();
   const headingRef = useScrollReveal<HTMLDivElement>({ y: 30, duration: 0.8 });
   const profileRef = useScrollReveal<HTMLDivElement>({ y: 24, duration: 0.9 });
   const bottomRef = useStaggerReveal<HTMLDivElement>({
@@ -111,10 +113,10 @@ export const ContactSection = memo(function ContactSection({
                     {educationItems.map((item, i) => (
                       <div key={i}>
                         <p className="text-sm font-semibold text-[var(--notion-ink)] leading-snug">
-                          {item.school}
+                          {t(item.school, item.schoolEn)}
                         </p>
                         <p className="text-xs text-[var(--notion-slate)] mt-1.5">
-                          {item.major}
+                          {t(item.major, item.majorEn)}
                           <span className="mx-1.5 text-[var(--notion-muted)]">&middot;</span>
                           <span className="text-[var(--notion-stone)]">{item.period}</span>
                         </p>

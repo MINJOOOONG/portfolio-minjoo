@@ -8,9 +8,9 @@
 
 - **프레임워크**: Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - **스타일링**: Tailwind CSS v4 + shadcn/ui
-- **3D/애니메이션**: Three.js + @react-three/fiber + @react-three/drei + Framer Motion + GSAP + Lenis
+- **3D/애니메이션**: Three.js + @react-three/fiber + @react-three/drei + Framer Motion
 - **데이터베이스**: Prisma + Neon PostgreSQL (서버리스)
-- **AI/RAG**: Python FastAPI + 순수 Python TF-IDF 키워드 검색 + Groq API (Llama 3.1 LLM)
+- **AI/RAG**: Python FastAPI + 순수 Python TF-IDF 키워드 검색 + Groq API (gpt-oss-20b)
 - **AI Agent**: Claude API (claude-sonnet-4) Tool-use + Hallucination 검증
 - **배포**: Vercel (프론트엔드) + Render (RAG 서버)
 
@@ -29,8 +29,8 @@
 1. 마크다운 문서를 800자 청크, 150자 overlap으로 분할
 2. 순수 Python TF-IDF 키워드 검색으로 관련 청크를 찾음
 3. 검색 점수가 임계값 미만이면 LLM을 호출하지 않고 "근거를 찾지 못했다"고 응답
-4. 근거가 있으면 Groq LLM(Llama 3.1-8b-instant)이 검색된 context만으로 답변 생성
-5. 관련 섹션으로 자동 이동하는 AI Navigation 연결
+4. 근거가 있으면 Groq LLM(gpt-oss-20b)이 검색된 context만으로 답변 생성
+5. 답변과 함께 근거가 된 문서의 출처를 표시
 
 RAG 서버는 순수 Python 기반으로 경량화되어 있으며, 외부 유료 서비스 없이 비용 0원으로 운영됩니다. 기존에는 sentence-transformers + FAISS를 사용했으나, Render 무료 티어의 메모리 제한(512MB)으로 인해 순수 Python TF-IDF 기반으로 변경했습니다.
 
@@ -70,9 +70,9 @@ RAG 서버는 순수 Python 기반으로 경량화되어 있으며, 외부 유�
 ## 핵심 기능
 
 ### PPT 스타일 섹션 내비게이션
-- 7개 섹션(About, Experience, Projects, AI Lab, Articles, Skills, Contact)을 독립 화면 단위로 구성
+- 6개 섹션(About, Experience, Projects, Articles, Skills, Contact)을 독립 화면 단위로 구성
 - 상단 메뉴, 좌우 버튼, 슬라이드 인디케이터로 이동
-- Projects·AI Lab은 내부 스크롤로 분리해 콘텐츠 스크롤과 섹션 이동이 충돌하지 않도록 처리
+- Projects는 내부 스크롤로 분리해 콘텐츠 스크롤과 섹션 이동이 충돌하지 않도록 처리
 
 ### 프로젝트 상세 모달
 - contentBlocks 배열을 순회하며 블록 타입별 렌더링 (text, image, video, pdf, code, section-heading 등 14가지 타입)

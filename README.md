@@ -40,12 +40,12 @@
 ┌─────────────────────────────────────┐        ┌──────────────────────────────┐
 │   Next.js 16 App (Vercel)           │        │  RAG API (FastAPI / Python)  │
 │                                     │        │  Render · Railway · Fly.io   │
-│  • 포트폴리오 7개 섹션 (SSR/CSR)     │  POST  │                              │
+│  • 포트폴리오 6개 섹션 (SSR/CSR)     │  POST  │                              │
 │  • 콘텐츠 데이터 (src/data)          │ /ask   │  • TF-IDF 키워드 인덱스       │
 │  • API Routes (portfolio-assistant)│ ─────▶ │  • 점수 threshold 미만 → 즉시  │
-│  • Three.js 3D · GSAP 애니메이션     │        │    no-evidence 응답 (LLM 생략)│
+│  • Three.js 3D 애니메이션             │        │    no-evidence 응답 (LLM 생략)│
 │                                     │ ◀───── │  • 근거 있으면 Groq 비동기 호출│
-│         │                           │ answer │    (llama-3.1-8b-instant)     │
+│         │                           │ answer │    (gpt-oss-20b)              │
 │         ▼                           │sources │  data/*.md (포트폴리오 지식)  │
 │  Neon Postgres (Prisma 7 ORM)       │        └──────────────────────────────┘
 │  BlogPost · 요청 제한 카운터         │
@@ -68,8 +68,7 @@
 | **UI / Styling** | Tailwind CSS v4 + shadcn/ui + Radix(base-ui) | 빠른 디자인 시스템 구축, 접근성 확보 |
 | **Database** | Neon Postgres (Serverless) + Prisma 7 ORM | 서버리스 환경에 맞는 커넥션 풀링(`@prisma/adapter-neon`) |
 | **3D Graphics** | Three.js + React Three Fiber / Drei | 선언적 3D 씬 관리 |
-| **Animation** | Framer Motion + GSAP(ScrollTrigger) | 컴포넌트 전환 + 스크롤 기반 연출 분리 |
-| **Smooth Scroll** | Lenis | 관성 스크롤 + 패럴랙스 동기화 |
+| **Animation** | Framer Motion | 컴포넌트 전환 + 스프링 기반 커서 추적 |
 | **PDF** | `@react-pdf/renderer`, `react-pdf` | 클라이언트 동적 이력서 생성 / 논문 PDF 뷰어 |
 | **Markdown** | react-markdown + remark-gfm + rehype-highlight | 블로그·문서 렌더링, 코드 하이라이트 |
 | **AI Backend** | FastAPI + httpx(AsyncClient) + Groq API | 경량 RAG 서버, 비동기 LLM 호출 |
@@ -261,7 +260,7 @@ threshold 는 임의로 정한 값이 아니라 아래 평가 세트 위에서 �
 
 카테고리별: `answerable` 14/14, `english` 5/5, `unanswerable` 8/8, `false_premise` 4/4, `korean_paraphrase` 7/7, `partial_evidence` 0/3.
 
-테스트: Python **185개**, 웹·DB **19개** 통과. 외부 LLM API 호출 없이 검사합니다. 웹 테스트는 격리된 PostgreSQL(PGlite)로 요청 제한의 동시성·만료를 확인합니다.
+테스트: Python **185개**, 웹·DB **24개** 통과. 외부 LLM API 호출 없이 검사합니다. 웹 테스트는 격리된 PostgreSQL(PGlite)로 요청 제한의 동시성·만료를 확인합니다.
 
 #### 2.10 테스트 및 평가 실행 방법
 
@@ -311,8 +310,9 @@ python -m evaluation.run_llm_eval
 - `@react-pdf/renderer`로 이력서를 **런타임에 생성·다운로드**.
 - `react-pdf`로 졸업 논문(FSM vs Behavior Tree) 등 연구 PDF를 사이트 내에서 뷰잉.
 
-### 6. KR/EN 다국어
-- React Context 기반 언어 전환, 120+ 번역 문자열 관리.
+### 6. 4개 언어 (영어 · 한국어 · 중국어 · 일본어)
+- 기본 언어는 영어이며, React Context로 전환하고 선택한 언어는 브라우저에 저장.
+- 중국어·일본어는 영어 원문을 키로 하는 사전(`src/lib/i18n/messages`)을 선택 시에만 불러오고, 번역 누락은 테스트로 검사.
 
 ---
 

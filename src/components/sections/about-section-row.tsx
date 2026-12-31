@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/lib/i18n/language-context";
 import type { AboutSection } from "@/data/about-sections";
 
 interface AboutSectionRowProps extends AboutSection {
@@ -17,6 +18,7 @@ export function AboutSectionRow({
   isActive,
   onActivate,
 }: AboutSectionRowProps) {
+  const { t } = useLanguage();
   const handleActivate = useCallback(() => {
     onActivate(number);
   }, [number, onActivate]);
@@ -71,7 +73,7 @@ export function AboutSectionRow({
             ${isActive ? "text-foreground" : "text-foreground/30"}
           `}
         >
-          {englishTitle}
+          {t(englishTitle, englishTitle)}
         </span>
 
         {/* Active rule — bottom accent */}

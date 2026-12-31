@@ -30,7 +30,8 @@
 - **Three.js** + @react-three/fiber + @react-three/drei — 3D 배경
 - **Tailwind CSS v4** — 유틸리티 스타일링
 - **Prisma + Neon** — 서버리스 PostgreSQL
-- **Framer Motion + GSAP + Lenis** — 애니메이션/스크롤
+- **Framer Motion** — 애니메이션
+- **다국어** — 기본 영어 + 한국어·중국어·일본어. 영어 문구를 바꾸면 `src/lib/i18n/messages/{zh,ja}.json`의 같은 키도 함께 수정 (`npm test`가 누락 검사)
 - 상세 스택은 `docs/skills.md` 참조
 
 ---

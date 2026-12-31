@@ -7,7 +7,7 @@ import { projectSlug } from "@/lib/portfolio-project-content";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
 import { SafeImage } from "./safe-image";
-import { t, NOTION_TINTS, SYMBOLS } from "./utils";
+import { NOTION_TINTS, SYMBOLS } from "./utils";
 import type { ProjectItem } from "./types";
 
 export function ProjectCard({
@@ -19,15 +19,15 @@ export function ProjectCard({
   index: number;
   onSelect: () => void;
 }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const num = String(index + 1).padStart(2, "0");
   const symbol = SYMBOLS[index % SYMBOLS.length];
   const hasImageMedia = item.media?.type === "image" && Boolean(item.media.url);
-  const title = t(lang, item.title, item.titleEn);
-  const summary = t(lang, item.summary, item.summaryEn);
-  const achievement = t(lang, item.achievement, item.achievementEn);
-  const period = t(lang, item.period, item.periodEn);
-  const teamSize = t(lang, item.teamSize, item.teamSizeEn);
+  const title = t(item.title, item.titleEn);
+  const summary = t(item.summary, item.summaryEn);
+  const achievement = t(item.achievement, item.achievementEn);
+  const period = t(item.period, item.periodEn);
+  const teamSize = t(item.teamSize, item.teamSizeEn);
   const cardRef = useScrollReveal<HTMLDivElement>({
     y: 40,
     duration: 0.8,

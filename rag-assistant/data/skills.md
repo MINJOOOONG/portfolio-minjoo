@@ -43,7 +43,7 @@
 | 기술 | 설명 |
 |------|------|
 | Claude API | Tool-use Agent 구현, Hallucination 검증, anthropic SDK |
-| Groq API | RAG 답변 생성 (Llama 3.1-8b-instant) |
+| Groq API | RAG 답변 생성 (gpt-oss-20b) |
 
 ## AI 도구 활용
 

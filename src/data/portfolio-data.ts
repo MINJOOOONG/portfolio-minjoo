@@ -13,12 +13,21 @@ export const aboutContent = `불편함을 그냥 넘기지 않는 개발자입�
 
 해커톤, 졸업논문, 창업 오디션, 개인 프로젝트까지 — 환경은 매번 달랐지만, **문제를 정의하고 결과물로 증명하는 과정**은 항상 같았습니다. 기술 자체보다 그 기술로 무엇을 해결했는지에 집중합니다.`;
 
+export const aboutContentEn = `I'm a developer who doesn't just put up with inconvenience.
+
+When something feels inefficient, I choose to **structure it and solve it by building a tool myself**. It doesn't have to be a grand project: I believe that simply cutting repetitive work or gathering scattered information in one place can change the way people work.
+
+When my exam materials were scattered everywhere, I **built my own study app**. When my team had no tool for sharing, I **took a web app from planning to deployment on my own**. The habit of building what I need instead of waiting for it has given me experience across planning, design, implementation, and deployment.
+
+Hackathons, a graduation thesis, a startup audition, personal projects — the setting was different every time, but **the process of defining a problem and proving the solution with results** was always the same. I focus less on the technology itself than on what I solved with it.`;
+
 export const experienceData: ExperienceItem[] = [
   {
     company: "Thoth AI",
     role: "AI Data QA Analyst",
     period: "2026.10 - Present",
     status: "재직 중",
+    statusEn: "Current",
     companyIconFallback: "T",
     summary: "16개 시장에서 진행되는 AI 프로젝트에서 한국어 영상·음성·텍스트 데이터의 라벨링 품질을 검토하고, 정확도와 처리 시간을 분석하고 있습니다.",
     summaryEn: "Reviewing Korean video, audio, and text labels for an AI project spanning 16 markets, and tracking accuracy, throughput, and handling time.",
@@ -109,9 +118,9 @@ export const projectData = [
       "초기에는 Prisma + Neon PostgreSQL 기반 관리자 CMS를 직접 구현해 운영했고, 이후 1인 운영에 맞게 콘텐츠를 타입이 있는 코드 데이터로 옮겨 변경마다 테스트와 CI를 거치도록 단순화",
       "Python 기반 RAG 파이프라인(문서 로딩 → chunking → TF-IDF 키워드 검색 → 근거가 있을 때만 Groq LLM 답변 생성)을 설계하고 FastAPI 서버로 구현",
       "Next.js 포트폴리오 상단에 AI 검색창(PortfolioAskBar)을 추가하고, Next.js API Route → Python FastAPI 프록시 구조로 RAG 시스템과 연동",
-      "RAG 답변과 함께 관련 포트폴리오 섹션으로 이동하는 AI Navigation 기능을 추가하여 탐색 경험을 개선",
+      "답변과 함께 근거가 된 문서의 출처를 표시해, 답변이 어디에서 나왔는지 확인할 수 있도록 구성",
     ],
-    techStack: ["Next.js", "TypeScript", "Three.js", "React Three Fiber", "Framer Motion", "GSAP", "Tailwind CSS", "Prisma", "Neon", "Python", "FastAPI", "TF-IDF", "Groq API"],
+    techStack: ["Next.js", "TypeScript", "Three.js", "React Three Fiber", "Framer Motion", "Tailwind CSS", "Prisma", "Neon", "Python", "FastAPI", "TF-IDF", "Groq API"],
     role: "프론트엔드 구현, RAG 파이프라인 설계, Python 백엔드 구현",
     githubUrl: "https://github.com/MINJOOOONG/portfolio-minjoo",
     liveUrl: "https://portfolio-minjoo.vercel.app",
@@ -353,10 +362,17 @@ export const skillsData: Record<string, string[]> = {
   Collaboration: ["Slack", "Notion", "Excel", "Git", "Agile / Scrum"],
 };
 
+/** 한국어로 적은 기술 이름의 영어 표기 */
+export const skillNamesEn: Record<string, string> = {
+  "TC 설계 및 관리": "Test Case Design & Management",
+};
+
 export const educationData: EducationItem[] = [
   {
     school: "한국외국어대학교",
+    schoolEn: "Hankuk University of Foreign Studies",
     major: "정보통신공학과",
+    majorEn: "Information and Communications Engineering",
     period: "2021.03 - 2026.02",
   },
 ];
