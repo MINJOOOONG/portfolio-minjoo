@@ -261,7 +261,7 @@ threshold 는 임의로 정한 값이 아니라 아래 평가 세트 위에서 �
 
 카테고리별: `answerable` 14/14, `english` 5/5, `unanswerable` 8/8, `false_premise` 4/4, `korean_paraphrase` 7/7, `partial_evidence` 0/3.
 
-테스트: Python **185개**, 웹·DB **18개** 통과. 외부 LLM API 호출 없이 검사합니다. 웹 테스트는 격리된 PostgreSQL(PGlite)로 요청 제한의 동시성·만료를 확인합니다.
+테스트: Python **185개**, 웹·DB **19개** 통과. 외부 LLM API 호출 없이 검사합니다. 웹 테스트는 격리된 PostgreSQL(PGlite)로 요청 제한의 동시성·만료를 확인합니다.
 
 #### 2.10 테스트 및 평가 실행 방법
 

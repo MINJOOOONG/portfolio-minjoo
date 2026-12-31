@@ -84,3 +84,10 @@ test("rate limits return Retry-After and fail closed if the shared store is unav
   const unavailable = await rateLimit(request, policy, async () => { throw new Error("offline"); });
   assert.equal(unavailable?.status, 503);
 });
+
+test("Korean and English project periods match", () => {
+  for (const project of getProjects()) {
+    if (!project.periodEn) continue;
+    assert.equal(project.periodEn, project.period?.replace("진행중", "Present"), project.title);
+  }
+});
