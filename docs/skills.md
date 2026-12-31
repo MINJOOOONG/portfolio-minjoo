@@ -129,7 +129,7 @@ Photoshop, Illustrator, Premiere Pro, Figma, Adobe XD
 
 | 프로젝트 | 기술 스택 |
 |----------|-----------|
-| 포트폴리오 웹사이트 | Next.js, TypeScript, Three.js, Prisma, Neon, Python, FastAPI, FAISS, Groq API, LangChain |
+| 포트폴리오 웹사이트 | Next.js, TypeScript, Three.js, Prisma, Neon, Python, FastAPI, TF-IDF, Groq API |
 | 개인 기술 블로그 joodev | Next.js, TypeScript, Prisma, PostgreSQL, TipTap, Vercel Blob |
 | E-commerce Backend | Java, Spring Boot, Kafka, Redis, PostgreSQL, REST API |
 | 아두이노 사회적 제품 | Arduino, Python, OpenCV, Hardware Prototype |
