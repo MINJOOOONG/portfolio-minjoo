@@ -17,17 +17,18 @@ async function main() {
     {
       company: "Thoth AI",
       role: "AI Data QA Analyst",
-      period: "2026.10 - 2026.12",
+      period: "2026.10 - Present",
+      status: "재직 중",
       companyIconFallback: "T",
-      summary: "16개 시장에서 진행되는 AI 프로젝트에서 한국어 영상·음성·텍스트 데이터의 라벨링 품질을 검토하고, 정확도와 처리 시간을 분석했습니다.",
-      summaryEn: "Reviewed Korean video, audio, and text labels for an AI project spanning 16 markets, tracking accuracy, throughput, and handling time.",
+      summary: "16개 시장에서 진행되는 AI 프로젝트에서 한국어 영상·음성·텍스트 데이터의 라벨링 품질을 검토하고, 정확도와 처리 시간을 분석하고 있습니다.",
+      summaryEn: "Reviewing Korean video, audio, and text labels for an AI project spanning 16 markets, and tracking accuracy, throughput, and handling time.",
       achievements: [
         "편집 영상의 판정이 엇갈린 사례를 모아 원본 자료와 대조하고, 판단이 달라진 이유를 정리해 해외 정책팀과 영어로 협의했습니다.",
-        "합의한 기준을 국문 가이드로 작성하고, 이를 활용해 라벨러 3명과 신입 QA 담당자 1명을 교육했습니다.",
+        "합의한 기준을 국문 가이드로 작성하고, 이를 활용해 라벨러 3명과 신입 QA 담당자 1명을 교육하고 있습니다.",
       ],
       achievementsEn: [
         "Collected cases where reviewers disagreed on edited videos, checked them against the source footage, and discussed the evidence in English with international policy specialists.",
-        "Turned the agreed criteria into a Korean guide and used it to coach three data labelers and train a new QA reviewer.",
+        "Turned the agreed criteria into a Korean guide, which I use to coach three data labelers and train a new QA reviewer.",
       ],
       techStack: ["AI Data QA", "Excel"],
     },
@@ -410,7 +411,7 @@ async function main() {
     },
     {
       key: "about_timeline",
-      value: `- **2026.10~12** - Thoth AI AI Data QA Analyst
+      value: `- **2026.10~현재** - Thoth AI AI Data QA Analyst
 - **2026.08~09** - CURI AI AI Developer & FDE
 - **2025.11~2026.07** - Viva Republica (Toss) Commerce QA Assistant
 - **2025.07~08** - Riwonsoft Game QA Tester
