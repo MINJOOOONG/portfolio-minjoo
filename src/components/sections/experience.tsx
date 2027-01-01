@@ -83,7 +83,7 @@ function stayTime(station: Element | undefined) {
   return Math.min(14_000, Math.max(6_000, length * 16));
 }
 
-export const Experience = memo(function Experience({ items }: ExperienceProps) {
+export const Experience = memo(function Experience({ items: latestFirst }: ExperienceProps) {
   const { lang, t } = useLanguage();
   const rootRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
@@ -94,21 +94,26 @@ export const Experience = memo(function Experience({ items }: ExperienceProps) {
   const [sound, setSound] = useState(true);
   /** 방문자가 직접 누르기 전까지는 기차가 알아서 다음 역으로 간다 */
   const [auto, setAuto] = useState(true);
+  // 기차가 앞으로 달리도록 예전 회사부터 놓는다
+  const items = [...latestFirst].reverse();
   const count = items.length;
 
   const place = useCallback(
     (position: number) => {
       const line = lineRef.current;
       const train = trainRef.current;
-      if (!line || !train || line.offsetHeight === 0) return;
-      const { at, stops, trainW, trainH } = railGeometry(line.offsetWidth, line.offsetHeight, count);
-      const y = stops[0] + (line.offsetHeight / count) * position;
-      const tilt = -Math.atan((at(y + 1) - at(y - 1)) / 2) * 0.5;
+      if (!line || !train || line.offsetWidth === 0) return;
+      const width = line.offsetWidth;
+      const { scale, stop, at } = railGeometry(width, count);
+      const x = stop(position);
+      const [trainW, trainH] = [158 * scale, 104 * scale];
       positionRef.current = position;
       train.style.width = `${trainW}px`;
       train.style.height = `${trainH}px`;
-      train.style.transform = `translate(${at(y) - trainW / 2}px, ${y - trainH / 2}px)`;
-      train.style.setProperty("--tilt", `${tilt}rad`);
+      train.style.transform = `translate(${x - trainW / 2}px, ${at(x) - trainH}px)`;
+      train.style.setProperty("--tilt", `${Math.atan((at(x + 1) - at(x - 1)) / 2)}rad`);
+      // 말풍선이 화면 밖으로 나가지 않게 넓은 쪽에 띄운다
+      train.dataset.side = x < width / 2 ? "right" : "left";
     },
     [count],
   );
@@ -189,10 +194,10 @@ export const Experience = memo(function Experience({ items }: ExperienceProps) {
       <div className="railway" ref={rootRef} onPointerDown={() => setAuto(false)} onKeyDown={() => setAuto(false)}>
         <div className="railway__map">
           <div className="railway__line pen-host" ref={lineRef}>
-            <Railway count={count} />
+            <Railway count={count} active={active} />
             <div className="railway__train" ref={trainRef}>
               <div className="train">
-                <Doodle name="train" width={64} height={74} line={1.7} className="railway__train-body" />
+                <Doodle name="catTrain" width={158} height={104} line={1.8} className="railway__train-body" />
               </div>
               {moving && (
                 <span className="railway__toot pen-host" aria-hidden="true">
@@ -202,11 +207,11 @@ export const Experience = memo(function Experience({ items }: ExperienceProps) {
               )}
             </div>
           </div>
-          <ol className="railway__stops">
+          <ol className="railway__stops" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
             {items.map((item, i) => (
               <li key={`${item.company}-${item.period}`}>
                 <button type="button" aria-current={i === active ? "step" : undefined} onClick={() => depart(i)}>
-                  <span className="railway__name">{i === active ? <Loop>{item.company}</Loop> : item.company}</span>
+                  <span className="railway__name">{item.company}</span>
                   <span className="railway__period">{t(item.period, item.period)}</span>
                 </button>
               </li>

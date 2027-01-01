@@ -657,14 +657,7 @@ a:hover > .pen-link,
 }
 
 /* ── Experience: 기찻길 ── */
-/* 왼쪽은 짧은 기찻길과 역 이름, 오른쪽은 기차가 선 역의 경력 */
-.railway {
-  display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
-  gap: 34px;
-  align-items: start;
-}
-
+/* 위에는 고양이 기차가 달리는 기찻길, 아래에는 기차가 선 역의 경력 */
 .section-page:has(.railway) {
   padding-bottom: 32px;
 }
@@ -679,9 +672,18 @@ a:hover > .pen-link,
 }
 
 .railway__map {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr);
-  height: 360px;
+  position: relative;
+  height: 176px;
+  margin-bottom: 8px;
+}
+
+.railway__line {
+  position: absolute;
+  inset: 0;
+}
+
+.railway__prop {
+  transition: opacity 0.35s;
 }
 
 .railway__train {
@@ -692,20 +694,21 @@ a:hover > .pen-link,
   pointer-events: none;
 }
 
-.railway__train-body {
-  width: 100%;
-  height: 100%;
-  transform: rotate(var(--tilt, 0rad));
-}
-
 .railway__train .train {
   height: 100%;
 }
 
+.railway__train-body {
+  width: 100%;
+  height: 100%;
+  transform: rotate(var(--tilt, 0rad));
+  transform-origin: 50% 100%;
+}
+
 .railway__toot {
   position: absolute;
-  top: -12px;
-  left: calc(100% + 4px);
+  top: -8px;
+  right: calc(50% + 10px);
   padding: 2px 12px;
   font-family: var(--font-display);
   font-size: 20px;
@@ -713,9 +716,16 @@ a:hover > .pen-link,
   white-space: nowrap;
 }
 
+.railway__train[data-side="right"] .railway__toot {
+  right: auto;
+  left: calc(100% - 22px);
+}
+
 .railway__stops {
+  position: relative;
+  z-index: 3;
   display: grid;
-  grid-auto-rows: 1fr;
+  height: 100%;
 }
 
 .railway__stops li,
@@ -726,29 +736,25 @@ a:hover > .pen-link,
 .railway__stops button {
   flex: 1;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding-left: 14px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--ink-soft);
   font-family: var(--font-display);
-  line-height: 1.25;
-  text-align: left;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
 .railway__name {
-  font-size: 23px;
+  font-size: 21px;
 }
 
-.railway__name .pen-host {
-  display: inline-block;
-  margin: -6px -18px;
-  padding: 6px 18px;
+.railway__stops [aria-current] .railway__name {
+  color: var(--ink);
 }
 
 .railway__period {
-  margin-top: 8px;
-  color: var(--ink-soft);
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .station h3 {
@@ -830,22 +836,24 @@ a:hover > .pen-link,
 }
 
 @media (max-width: 860px) {
-  .railway {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
   .railway__map {
-    grid-template-columns: 62px minmax(0, 1fr);
-    height: 196px;
+    height: 138px;
+    margin-bottom: 8px;
   }
 
-  .railway__stops button {
-    padding-left: 26px;
+  .railway__toot {
+    font-size: 17px;
   }
 
+  /* 이름이 길어서 기차가 선 역만 보여준다 */
   .railway__name {
-    font-size: 20px;
+    font-size: 19px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .railway__stops [aria-current] .railway__name {
+    opacity: 1;
   }
 
   /* 기간은 바로 아래 경력에 나온다 */
@@ -878,6 +886,12 @@ a:hover > .pen-link,
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin: 14px 0 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  .railway__map {
+    height: 114px;
   }
 }
 
