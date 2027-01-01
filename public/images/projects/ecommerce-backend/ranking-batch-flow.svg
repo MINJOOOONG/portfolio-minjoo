@@ -16,7 +16,7 @@
   <text class="small text" x="316" y="182">batch listener</text>
   <rect class="batch" x="500" y="130" width="165" height="70" rx="12"/>
   <text class="text" x="535" y="160">Score Policy</text>
-  <text class="small text" x="525" y="182">VIEW 1 / LIKE 3 / ORDER 10</text>
+  <text class="small text" x="525" y="182">VIEW 0.1 / LIKE 0.2 / ORDER price x 0.6</text>
   <rect class="redis" x="730" y="130" width="170" height="70" rx="12"/>
   <text class="text" x="775" y="160">Redis ZSET</text>
   <text class="small text" x="762" y="182">ZINCRBY, ZREVRANGE</text>
@@ -37,5 +37,5 @@
   <path class="arrow" d="M315 370 H395"/>
   <path class="arrow" d="M580 370 H660"/>
   <rect class="box" x="240" y="480" width="500" height="56" rx="12"/>
-  <text class="text" x="285" y="512">API chooses period: TODAY from Redis, WEEK/MONTH from read model.</text>
+  <text class="text" x="285" y="512">API chooses period: DAILY from product_metrics, WEEKLY/MONTHLY from read model.</text>
 </svg>

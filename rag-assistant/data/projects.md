@@ -21,7 +21,7 @@
 
 - 기술: Java 21, Spring Boot, Kafka, Redis, MySQL, Spring Batch, REST API
 - 설명: 이커머스 도메인의 주문, 결제, 이벤트 흐름을 설계하며 백엔드 트랜잭션과 데이터 정합성을 학습한 프로젝트
-- 주요 기능: Kafka 기반 이벤트 아키텍처, Redis 대기열, 실시간 랭킹, Outbox 패턴, Idempotency Key
+- 주요 기능: Kafka 기반 이벤트 아키텍처, Redis 대기열, 실시간 랭킹, Outbox 패턴, 중복 이벤트 방지
 - GitHub: https://github.com/MINJOOOONG/E-commerce-Backend-
 
 ## 4. 아두이노를 이용한 사회적 제품 제작

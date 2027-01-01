@@ -211,14 +211,14 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       "An e-commerce backend project implementing concurrency control, event-driven architecture, and data consistency.",
     descriptionEn: [
       "Designed a Clean Architecture 4-Layer structure (Interfaces → Application → Domain → Infrastructure) separating domain logic from infrastructure, with clear responsibility boundaries between services",
-      "Achieved 0 oversells in 100 concurrent request tests using Redis Lua scripts for atomic stock check-and-decrement, implemented O(log N) real-time ranking with Sorted Set (ZINCRBY + ZREVRANGE)",
-      "Guaranteed atomicity of transaction commit + event publishing via Kafka event architecture + Transactional Outbox pattern, enabling lossless event re-publishing even during Kafka outages",
-      "Implemented Recovery Flow for PG payment timeout/network errors: PENDING status → scheduler-based PG re-query → compensating transaction (stock rollback + order CANCELLED) for automatic recovery",
-      "Blocked duplicate requests with Idempotency Key, prevented duplicate coupon usage atomically with Redis Set (SADD), controlled partial rollback by separating @Transactional boundaries with propagation REQUIRES_NEW",
-      "Implemented daily sales metric aggregation pipeline with Spring Batch (Chunk-oriented Processing), with per-stage failure isolation across ItemReader/Processor/Writer",
+      "Handled stock and coupons with database row locks inside the order transaction, and tested that 10 simultaneous orders for 5 items give only 5 successes",
+      "Built the order queue on a Redis Sorted Set, with one Lua script that removes users and issues entry tokens so an interruption never costs anyone their place",
+      "Applied an outbox that saves first-come coupon requests and their events in one transaction before sending to Kafka, with a handled-event record to block duplicates",
+      "Built a recovery flow that keeps unanswered payments PENDING, asks the provider again every 60 seconds, and on failure cancels the order and restores stock, points and coupons",
+      "Built the daily product ranking on a Redis Sorted Set, and weekly and monthly rankings by summing 7 and 30 days with Spring Batch",
     ],
     teamSizeEn: "Bootcamp Project",
-    achievementEn: "0 oversells in 100 concurrent requests, Outbox-based lossless events, O(log N) real-time ranking",
+    achievementEn: "Tested with 2,000 people entering the queue and 1,000 coupon requests at once",
     roleEn: "Backend Architecture Design & Implementation",
     periodEn: "2025.01 - 2025.03",
     contentBlocksEn: [
@@ -234,134 +234,41 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         "The Application Layer's Facade handles use cases that compose multiple domain services, with @Transactional boundaries set at the Facade method level for clear transaction scope control.",
       ] },
       { type: "image", url: "/images/projects/ecommerce-backend/architecture-overview.svg", caption: "Architecture overview — 4-layer backend structure with Redis, Kafka, PG, and Batch isolated as infrastructure concerns" },
-      { type: "code", title: "@Transactional Boundary with Facade Pattern", language: "java", code: "@Component\n@RequiredArgsConstructor\npublic class OrderFacade {\n    private final OrderService orderService;\n    private final StockService stockService;\n    private final PaymentService paymentService;\n    private final OutboxEventRepository outboxRepository;\n\n    @Transactional  // Transaction boundary at Facade level\n    public OrderResult placeOrder(OrderCommand cmd) {\n        // 1. Stock decrement (Redis Lua → DB sync)\n        stockService.decreaseStock(cmd.getProductId(), cmd.getQuantity());\n        // 2. Create order\n        Order order = orderService.create(cmd);\n        // 3. Process payment\n        PaymentResult payment = paymentService.process(order);\n        // 4. Save Outbox event (within same transaction)\n        outboxRepository.save(\n            OutboxEvent.of(\"order.completed\", order.getId())\n        );\n        return OrderResult.from(order, payment);\n    }\n}" },
+      { type: "code", title: "Order transaction (excerpt)", language: "java", code: "@Transactional\npublic OrderInfo createOrder(Long userId, Long couponId, List<OrderItemRequest> itemRequests) {\n    queueFacade.validateToken(userId);  // check the queue entry token\n\n    User user = userRepository.findByIdWithLock(userId).orElseThrow(...);\n    for (OrderItemRequest req : itemRequests) {\n        // lock the product row with SELECT ... FOR UPDATE, then reduce stock\n        Product product = productRepository.findByIdWithLock(req.productId()).orElseThrow(...);\n        product.decreaseStock(req.quantity());\n    }\n    // coupon, points and the order are saved in the same transaction\n    ...\n    queueFacade.consumeToken(userId);  // remove the token only on success\n    return result;\n}" },
       { type: "text", heading: "Event-Driven Async Architecture", body: [
-        "Separated post-payment processing (ranking updates, notifications, point accumulation) into Kafka events, eliminating coupling between order service and downstream services. Independent processing per Consumer Group ensures one Consumer's failure doesn't propagate to others.",
-        "Core design principle: synchronous flows (order → stock decrement → payment) guarantee atomicity with @Transactional; asynchronous flows (ranking, notifications) are separated via Kafka to block failure propagation.",
+        "Slower work, such as issuing coupons and scoring rankings, runs through Kafka, separate from the order code.",
       ] },
 
-      { type: "section-heading", title: "03 — Key Feature Implementation" },
-      { type: "text", heading: "Redis Lua Script-based Concurrency Control", body: [
-        "The critical requirement for stock decrement is that 'check and decrement must be atomic.' A Java-level if (stock > 0) stock-- creates a check-then-act race condition. Redis Lua scripts execute single-threaded, so check and decrement become one atomic operation.",
-        "DB pessimistic locks (SELECT ... FOR UPDATE) hold connections, risking connection pool exhaustion under high concurrency. Redisson distributed locks have lock acquire/release network round-trip overhead — overkill for simple decrements. Lua scripts were the lightest yet most accurate choice.",
+      { type: "section-heading", title: "03 — Key Features" },
+      { type: "text", heading: "Stock and coupons — database row locks", body: [
+        "An order locks the product row, checks the stock, then reduces it. Simultaneous orders are handled one at a time, so stock never goes negative.",
+        "Using a coupon, spending points and saving the order share that transaction, so one failure rolls everything back.",
       ] },
-      { type: "code", title: "Redis Lua Script — Atomic Stock Decrement", language: "lua", code: "-- KEYS[1]: stock:{productId}\n-- ARGV[1]: decrement quantity\nlocal stock = tonumber(redis.call('GET', KEYS[1]))\nif stock == nil then\n    return -1  -- stock key not found\nend\nif stock < tonumber(ARGV[1]) then\n    return 0   -- insufficient stock\nend\nredis.call('DECRBY', KEYS[1], ARGV[1])\nreturn 1       -- decrement success" },
-      { type: "text", heading: "Transactional Outbox Pattern", body: [
-        "Using @TransactionalEventListener publishes events after transaction commit, but if the application dies between commit and Kafka publishing, events are lost. The Outbox pattern stores events within the same DB transaction as business data, making a 'committed but no event' state structurally impossible.",
-        "A separate scheduler polls the Outbox table for PENDING events and publishes to Kafka, changing status to PUBLISHED on success. Events are preserved in the DB even during Kafka outages and can be re-published after recovery.",
+      { type: "text", heading: "Order queue — Redis Sorted Set and Lua", body: [
+        "To keep a rush of orders from hitting the database at once, users line up by arrival time and 10 of them receive an entry token every second.",
+        "If the server stopped after removing a user from the queue but before issuing a token, they would lose their place. One Lua script runs `ZPOPMIN` and `SET` together to prevent that.",
       ] },
-      { type: "code", title: "Outbox Event Scheduler", language: "java", code: "@Scheduled(fixedDelay = 1000)  // Poll every 1 second\n@Transactional\npublic void publishPendingEvents() {\n    List<OutboxEvent> events = outboxRepository\n        .findByStatusOrderByCreatedAtAsc(EventStatus.PENDING);\n    \n    for (OutboxEvent event : events) {\n        try {\n            kafkaTemplate.send(event.getTopic(), event.getPayload());\n            event.markAsPublished();\n        } catch (Exception e) {\n            event.incrementRetryCount();\n            if (event.getRetryCount() >= MAX_RETRY) {\n                event.markAsFailed();\n            }\n        }\n    }\n}" },
-      { type: "text", heading: "First-Come-First-Served Queue (Redis Queue)", body: [
-        "Burst traffic at event open is absorbed into a Redis List (LPUSH) queue, with a Consumer processing via RPOP sequentially. At queue entry, a Lua script atomically checks stock and adds to queue, blocking requests beyond available stock from even entering the queue.",
-        "Why List over Redis Stream: Stream offers Consumer Groups, ACK, and reprocessing features, but for simple first-come-first-served queues it's overkill — List's LPUSH/RPOP is more intuitive with less performance overhead.",
+      { type: "code", title: "Queue Lua script (excerpt)", language: "lua", code: "-- KEYS[1]: queue, ARGV: count, token TTL, token key prefix, tokens\nlocal members = redis.call('ZPOPMIN', queue_key, count)\n\nlocal result = {}\nlocal idx = 0\nfor i = 1, #members, 2 do\n    local userId = members[i]\n    idx = idx + 1\n    local token = ARGV[3 + idx]\n    redis.call('SET', token_prefix .. userId, token, 'EX', ttl)\n    result[#result + 1] = userId\n    result[#result + 1] = token\nend\nreturn result" },
+      { type: "text", heading: "First-come coupons — outbox and Kafka", body: [
+        "The coupon request and its event are saved in one transaction. If the server stops right after saving, the event is still in the database and goes to Kafka in the next cycle.",
+        "The consumer that issues coupons records handled events and skips any that arrive again.",
       ] },
-      { type: "text", heading: "Real-time Ranking (Redis Sorted Set + Spring Batch)", body: [
-        "ZINCRBY increments product scores on each sales event, with ZREVRANGE querying Top-N in O(log N + M). DB aggregate queries (GROUP BY + ORDER BY) approach full table scans as data grows, so real-time queries are delegated to Redis while accurate daily aggregation is separated into Spring Batch.",
-        "Spring Batch uses Chunk-oriented Processing (ItemReader → ItemProcessor → ItemWriter) for daily sales metric aggregation. Chunk size set to 500 to limit memory usage while maintaining throughput, with skip/retry policies ensuring partial failures don't halt the entire batch.",
+      { type: "text", heading: "Payment recovery scheduler", body: [
+        "When the payment provider is slow or the connection drops, the payment stays `PENDING` and a scheduler asks for the result every 60 seconds.",
+        "If it failed, the order is cancelled and stock, points and the coupon are restored together.",
       ] },
-
-      // ── 04 ── Architecture
-      { type: "section-heading", title: "04 — System Architecture" },
-      { type: "text", heading: "Order Flow — First-Come-First-Served Processing", body: [
-        "Client → API Gateway → Redis Lua (stock check) → Redis Queue (LPUSH) → Consumer (RPOP) → Order Service (@Transactional) → MySQL + Outbox Table",
-        "Requests don't hit the DB directly — Redis Lua checks stock first. If available, the request is queued via Redis Queue, and the Consumer pulls and creates orders sequentially. This structure absorbs burst traffic without DB connection pool exhaustion.",
+      { type: "text", heading: "Product ranking — Redis and Spring Batch", body: [
+        "Views, likes and orders earn different scores, added to the day's ranking with `ZINCRBY`.",
+        "Spring Batch saves each day's scores to the database and sums 7 and 30 days into weekly and monthly rankings.",
       ] },
-      { type: "image", url: "/images/projects/ecommerce-backend/queue-token-flow.svg", caption: "Queue architecture — Redis Sorted Set tracks position, Scheduler + Lua atomically issues entry tokens" },
-      { type: "text", heading: "Event Flow — Outbox → Kafka → Consumer", body: [
-        "Order Service (Outbox saved within @Transactional) → Outbox Scheduler (1s polling) → Kafka Topic (order.completed) → Consumer Group A (ranking) / Consumer Group B (notifications)",
-        "Separated Consumer Groups ensure ranking Consumer failures don't propagate to notification Consumers. Each Consumer manages independent offsets, enabling individual reprocessing.",
+      { type: "section-heading", title: "04 — Testing" },
+      { type: "text", heading: "Testing simultaneous requests", body: [
+        "10 simultaneous orders for 5 items should produce exactly 5 successes.",
+        "1,000 simultaneous requests for 100 coupons should issue exactly 100.",
+        "2,000 people entering the queue at once should all be registered.",
       ] },
-      { type: "image", url: "/images/projects/ecommerce-backend/outbox-kafka-flow.svg", caption: "Outbox event flow — save event in the DB transaction, relay to Kafka, consume idempotently with EventHandled" },
-      { type: "text", heading: "Recovery Flow — Automatic Payment Failure Recovery", body: [
-        "Payment (status=PENDING) → Scheduler (30s interval) → PG API re-query → COMPLETED on success / compensating transaction on failure (stock rollback + order CANCELLED)",
-        "Compensating transactions use @Transactional(propagation = REQUIRES_NEW) to isolate from the original transaction, ensuring compensation logic failures don't affect the original transaction.",
-      ] },
-      { type: "image", url: "/images/projects/ecommerce-backend/payment-recovery-flow.svg", caption: "Payment recovery flow — PENDING absorbs PG timeout, Callback/Scheduler resolves the final state" },
-      { type: "text", heading: "Batch Flow — Daily Metric Aggregation", body: [
-        "Spring Batch Job (daily 02:00) → JpaPagingItemReader (sales data) → ItemProcessor (aggregation) → JpaItemWriter (ranking_snapshot table) → Ranking API cache refresh",
-        "Configured with chunk size 500 and skip limit 10 so partial data errors don't halt the batch.",
-      ] },
-      { type: "image", url: "/images/projects/ecommerce-backend/ranking-batch-flow.svg", caption: "Ranking pipeline — Kafka events update real-time Redis ZSET, while Spring Batch builds daily/weekly/monthly read models" },
-      { type: "callout", variant: "info", title: "Design Principles", body: [
-        "All flows prioritize 'no data loss even during failures' over 'normal operation.'",
-        "Synchronous processing (order/payment/stock) guarantees atomicity with @Transactional; asynchronous processing (ranking/notifications) is separated via Kafka to block failure propagation.",
-        "All external calls (PG, Kafka) are designed assuming failure, achieving eventual consistency through retry, compensation, and idempotency.",
-      ] },
-
-      // ── 05 ── Problem Solving
-      { type: "section-heading", title: "05 — Problem Solving Record" },
-
-      { type: "text", heading: "1. Preventing Inventory Oversell", body: [
-        "Problem — Check-then-act race condition causes stock to drop below zero under concurrent orders. JMeter tests with 100 concurrent requests showed 30+ successful orders for a product with only 10 in stock.",
-        "Consideration — (1) DB pessimistic lock (SELECT ... FOR UPDATE): guarantees consistency but holds connections, risking HikariCP pool exhaustion. (2) Redisson distributed lock: network round-trip overhead for lock acquire/release, overkill for simple decrements. (3) Redis Lua script: atomicity guaranteed via single-threaded execution, single network round-trip.",
-        "Decision — Redis Lua script atomically checks and decrements stock. GET → compare → DECRBY executes without interruption, structurally eliminating race conditions.",
-        "Result — Achieved 0 oversells in 100 concurrent request tests. Stock controlled at Redis level, securing connection pool stability without DB load.",
-      ] },
-
-      { type: "text", heading: "2. Preventing Duplicate Coupon Usage", body: [
-        "Problem — When the same user simultaneously sends multiple order requests with the same coupon, application-level checks (findByUserIdAndCouponId) read 'unused' for both requests, causing duplicate usage.",
-        "Consideration — (1) DB Unique constraint (user_id + coupon_id): guarantees consistency but requires DB transaction to verify. (2) Redis Set (SADD): atomic duplicate check without DB access. (3) Application-level synchronized: only valid on single instance, not applicable in distributed environments.",
-        "Decision — Execute SADD coupon:{couponId}:users {userId} on Redis Set. Return value 1 means first use (success), 0 means already used (reject). As an atomic operation, exactly 1 succeeds even under concurrent requests.",
-        "Result — Duplicate attempts immediately rejected at Redis level, eliminating unnecessary DB transactions and reducing coupon check response time to sub-millisecond.",
-      ] },
-
-      { type: "text", heading: "3. Payment Failure Recovery (Compensating Transaction)", body: [
-        "Problem — PG response timeout (>3s) or network error leaves payment result unknown. Stock is already decremented at this point, requiring rollback on confirmed payment failure.",
-        "Consideration — (1) Immediate retry: meaningless during PG outages. (2) Scheduler-based re-query: stable as it can verify after PG recovery. (3) Manual user verification: worst UX.",
-        "Decision — Save payment status as PENDING → scheduler re-queries PG API every 30 seconds → on failure confirmation, execute compensating transaction. Compensating transaction uses @Transactional(propagation = REQUIRES_NEW) for independent commit.",
-        "Result — System automatically resolves uncertain payment states. Even if compensating transaction fails, it doesn't affect the original transaction and retries on next polling cycle.",
-      ] },
-
-      { type: "text", heading: "4. Preventing Event Loss (Outbox Pattern)", body: [
-        "Problem — Using @TransactionalEventListener to publish to Kafka after transaction commit means commit success → Kafka publish failure (network error, broker down) results in lost events. Order completes but ranking/notification updates are missed.",
-        "Consideration — (1) @TransactionalEventListener: transaction commit and event publishing aren't atomic. (2) Outbox pattern: stores events in DB for atomicity, low infrastructure cost. (3) CDC (Debezium): auto-publishes via DB binlog detection but high infrastructure complexity.",
-        "Decision — Applied Outbox pattern. Business logic and Outbox event save execute within the same @Transactional, making a 'committed but no event' state impossible. Separate scheduler polls and publishes to Kafka, with FAILED status and alerting after 3 retry failures.",
-        "Result — Events preserved in DB during Kafka outages, enabling re-publishing after recovery. Implementable without additional infrastructure compared to CDC, suitable for project scale.",
-      ] },
-
-      { type: "text", heading: "5. First-Come-First-Served Traffic Handling", body: [
-        "Problem — Hundreds of concurrent requests at event open each hold a DB connection, exhausting the HikariCP pool and causing the entire service to become unresponsive.",
-        "Consideration — (1) DB queue table: ultimately concentrates load on DB, no fundamental solution. (2) Redis List: in-memory processing distributes DB load, LPUSH/RPOP guarantees ordering. (3) Redis Stream: rich features (Consumer Groups, ACK) but overkill for simple first-come-first-served.",
-        "Decision — Queue requests via Redis List (LPUSH/RPOP) with Consumer processing sequentially. Lua script atomically handles stock check and queue entry, blocking requests beyond available stock from entering the queue entirely.",
-        "Result — DB connection usage limited to a single Consumer, structurally preventing pool exhaustion. Processing order guaranteed with first-come-first-served logic and zero overselling.",
-      ] },
-
-      { type: "text", heading: "6. Real-time Ranking Design", body: [
-        "Problem — Querying sales-based real-time ranking via DB (SELECT COUNT(*) ... GROUP BY product_id ORDER BY count DESC) causes linearly increasing response times as data grows.",
-        "Consideration — (1) DB aggregate query: even with indexes, GROUP BY + ORDER BY creates temp tables causing degradation. (2) Redis Sorted Set: O(log N) insert, O(log N + M) range query — consistent performance regardless of data scale. (3) Cache + batch refresh: insufficient real-time capability.",
-        "Decision — On each sales event from Kafka Consumer, increment score with ZINCRBY ranking:daily {productId} 1, query Top-10 instantly with ZREVRANGE ranking:daily 0 9. Accurate daily aggregation handled separately by Spring Batch in a hybrid structure.",
-        "Result — Real-time ranking query response maintained at O(log N) level, with Spring Batch complementing daily accuracy. Real-time responsiveness and accuracy tradeoff resolved at the design stage.",
-      ] },
-
-      // ── 06 ── Code Review & Testing
-      { type: "section-heading", title: "06 — Code Review & Testing Strategy" },
-      { type: "text", heading: "Mentor Code Review Integration", body: [
-        "Submitted PRs weekly and received mentor code reviews. Key feedback: (1) Separate domain logic from service layer — refactored OrderService's price calculation, discount application, and stock check into Order entity and StockService. (2) Specific exception handling — defined domain exceptions like InsufficientStockException and DuplicateCouponException instead of RuntimeException. (3) Testability — abstracted external dependencies (Redis, Kafka) behind interfaces for Mock injection in unit tests.",
-      ] },
-      { type: "text", heading: "Testing Strategy", body: [
-        "Unit tests: Domain logic (price calculation, discount application, state transitions) verified with pure JUnit without external dependencies. Consistent given-when-then pattern applied.",
-        "Integration tests: @SpringBootTest + Testcontainers with actual Redis/MySQL for concurrency scenario verification. ExecutorService with 100 threads for concurrent oversell and duplicate usage tests.",
-        "API tests: MockMvc for Controller layer request/response structure, HTTP status codes, and error response format verification.",
-      ] },
-      { type: "code", title: "Concurrency Test — Oversell Verification", language: "java", code: "@Test\nvoid concurrent_100_orders_should_not_oversell() throws Exception {\n    // given\n    stockService.setStock(productId, 10);  // 10 in stock\n    int threadCount = 100;\n    ExecutorService executor = Executors.newFixedThreadPool(32);\n    CountDownLatch latch = new CountDownLatch(threadCount);\n\n    // when\n    for (int i = 0; i < threadCount; i++) {\n        executor.submit(() -> {\n            try {\n                orderFacade.placeOrder(new OrderCommand(productId, 1));\n            } catch (InsufficientStockException ignored) {\n            } finally {\n                latch.countDown();\n            }\n        });\n    }\n    latch.await();\n\n    // then\n    long successCount = orderRepository.countByProductId(productId);\n    assertThat(successCount).isEqualTo(10);\n    assertThat(stockService.getStock(productId)).isZero();\n}" },
-
-      // ── 07 ── Key Achievements
-      { type: "section-heading", title: "07 — Key Achievements" },
-      { type: "text", heading: "Concurrency Control Design Competency", body: [
-        "Achieved 0 oversells in 100 concurrent requests using Redis Lua scripts, with hands-on comparison and selection among DB pessimistic lock / Redisson distributed lock / Lua script tradeoffs (consistency, performance, connection holding) based on actual measurements.",
-      ] },
-      { type: "text", heading: "Event Architecture and Data Consistency", body: [
-        "Designed Transactional Outbox pattern guaranteeing atomicity of 'transaction commit + event publishing,' enabling lossless event re-publishing even during Kafka outages. Gained understanding of @TransactionalEventListener vs Outbox vs CDC pros/cons for project-appropriate selection.",
-      ] },
-      { type: "text", heading: "Failure-Scenario-Driven Design", body: [
-        "Applied 'design assuming failure' across all external calls: PG timeout → PENDING → scheduler re-query → compensating transaction, Kafka down → Outbox preservation → re-publish after recovery. Internalized the mindset of designing failure/duplication/latency scenarios before success cases.",
-      ] },
-      { type: "text", heading: "Real-time + Batch Hybrid Architecture", body: [
-        "Combined Redis Sorted Set (real-time ranking) + Spring Batch (accurate daily aggregation) to resolve the real-time vs accuracy tradeoff at the design level.",
-      ] },
-
-      // ── 08 ── Learning Journey
-      { type: "section-heading", title: "08 — 10-Week Learning Journey" },
+      { type: "code", title: "Stock concurrency test (excerpt)", language: "java", code: "@DisplayName(\"10 simultaneous orders for 5 items: only 5 succeed and stock ends at 0\")\n@Test\nvoid concurrentOrders_stockNeverGoesNegative() throws InterruptedException {\n    int stockQuantity = 5;\n    int threadCount = 10;\n    // line up 10 threads, then call orderFacade.createOrder(...) at once\n    ...\n    assertThat(successCount.get()).isEqualTo(stockQuantity);\n    assertThat(failCount.get()).isEqualTo(threadCount - stockQuantity);\n    assertThat(updatedProduct.getStockQuantity().value()).isEqualTo(0);\n}" },
+      { type: "section-heading", title: "05 — 10-Week Learning Journey" },
       { type: "text", body: [
         "Deep-dived into one core topic each week for 10 weeks, repeating the cycle of requirements analysis → design documentation → implementation → PR submission → mentor code review → technical blog documentation.",
       ] },
@@ -399,7 +306,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
 
       { type: "text", heading: "Week 4 — Likes / Coupons", body: [
         "Scope — Worked on order transactions, like/coupon concurrency control, and stock consistency. `LikeFacade` locks the product row, then updates likeCount and Like state in one transaction so `likes_desc` sorting stays consistent with the actual like state.",
-        "Coupon design — Duplicate coupon usage cannot rely only on application-level read-then-write checks. The important design point was preventing duplicates at insertion time through Redis Set or DB unique constraints.",
+        "Coupon handling — Two requests could both read the same coupon as unused, so the coupon row is locked before its status is checked and changed. Of five simultaneous orders with one coupon, only one succeeds.",
         "Verification — Tested like count not going negative or double-incrementing under concurrent requests, coupon double-use prevention, and cleanup of stock/coupon state on order failure.",
         "[Pull Request #164](https://github.com/Loopers-dev-lab/loop-pack-be-l2-vol3-java/pull/164)",
         "[Technical Blog — Likes·Coupons](https://joodev-sandy.vercel.app/blog/like)",
@@ -428,7 +335,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
 
       { type: "text", heading: "Week 7 — Kafka / Transactional Outbox", body: [
         "Scope — Converted synchronous order-coupon-aggregation flow into event-driven architecture. Implementation progressed from ApplicationEvent boundaries to Outbox storage, Relay, Kafka Producer/Consumer, and EventHandled idempotency storage.",
-        "Core decision — The business transaction does not directly publish Kafka. It stores an Outbox event in the same DB transaction, preventing the dangerous case where order commit succeeds but Kafka publish fails.",
+        "Key decision — Instead of sending to Kafka directly, the coupon request and its event are saved in one transaction. This prevents a saved request from losing its event.",
         "Consumer reliability — Assumed Kafka at-least-once delivery and guarded duplicate consumption with EventHandled. Added producer `acks=all`, `enable.idempotence=true`, and consumer manual ack so offset commits happen after successful processing.",
         "Extension — First-come-first-served coupon issue was moved to request storage → Outbox → Kafka → CouponConsumer → polling result, concentrating concurrency control in one consumer flow.",
         "[Pull Request #293](https://github.com/Loopers-dev-lab/loop-pack-be-l2-vol3-java/pull/293)",
@@ -439,7 +346,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "text", heading: "Week 8 — Redis Queue / Lua", body: [
         "Scope — Implemented a Redis Sorted Set order queue to protect the order API during burst traffic. `ZADD NX` prevents duplicate entry, timestamp scores preserve FIFO, and `ZRANK` provides O(log N) position lookup.",
         "API flow — Users enter with `POST /queue/enter`, poll `GET /queue/position`, and receive either WAITING or READY + token. `POST /orders` requires the entry token, while cancel endpoints are excluded from token validation.",
-        "Throughput control — OrderQueueScheduler runs every second with fixedDelay and dequeues only BATCH_SIZE users. This separates traffic intake from DB order execution and prevents HikariCP exhaustion.",
+        "Throughput control — QueueScheduler runs every second with fixedDelay and dequeues only BATCH_SIZE users. This separates traffic intake from DB order execution and prevents HikariCP exhaustion.",
         "Lua improvement — A Java loop with `ZPOPMIN` then `SET token` can lose a user if the server crashes between commands. Lua executes `ZPOPMIN N + SET token EX` atomically inside Redis, removing that structural failure mode.",
         "Verification — Tested 100 to 2,000 concurrent entries, BATCH_SIZE throughput limits, token TTL expiry returning 403, and validate/consume split where order failure keeps the token for retry.",
         "[Pull Request #335](https://github.com/Loopers-dev-lab/loop-pack-be-l2-vol3-java/pull/335)",
@@ -461,13 +368,13 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "text", heading: "Week 10 — Spring Batch / Metrics / Ranking Aggregation", body: [
         "Scope — Extended the Redis real-time ranking system into a full ranking data pipeline: daily snapshots, weekly/monthly aggregation, materialized read tables, and period-based API lookup.",
         "Daily metrics snapshot — Stores product metrics by date. Same-date re-execution deletes existing metric_date rows and saves fresh rows, making the job rerunnable.",
-        "Rank aggregation job — Spring Batch Reader → Processor → Writer reads daily metrics, calculates weekly/monthly scores, and stores TOP-N rows into read-model tables such as `mv_product_rank_weekly` and `mv_product_rank_monthly`.",
+        "Rank Aggregation Job — Sums daily scores over 7 and 30 days, takes the top 100, and saves them to the `mv_product_rank_weekly` and `mv_product_rank_monthly` tables.",
         "Operational learning — PR review surfaced chunk writer rank-offset duplication risk when each chunk starts from rank 0, requiring a cumulative counter. It also highlighted persistence-context issues after bulk DELETE, where `@Modifying(clearAutomatically = true, flushAutomatically = true)` may be needed for rerun safety.",
-        "API — TODAY rankings can come from Redis, while WEEK/MONTH rankings come from batch-built read models under the same period-based API contract.",
+        "API — DAILY reads the daily score table, while WEEKLY and MONTHLY read the ranking tables built by the batch.",
         "[Pull Request #420](https://github.com/Loopers-dev-lab/loop-pack-be-l2-vol3-java/pull/420)",
         "[Technical Blog — Spring Batch·Metrics](https://joodev-sandy.vercel.app/blog/post-mo8jxik7)",
       ] },
-      { type: "image", url: "/images/projects/ecommerce-backend/ranking-batch-flow.svg", caption: "Week 10 ranking batch — real-time Redis ranking and daily/weekly/monthly read models are selected by API period" },
+      { type: "image", url: "/images/projects/ecommerce-backend/ranking-batch-flow.svg", caption: "Week 10 ranking batch — daily scores are saved to the database, then built into weekly and monthly ranking tables" },
     ],
   },
 
