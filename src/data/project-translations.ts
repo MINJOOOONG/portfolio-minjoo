@@ -92,7 +92,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       ] },
       { type: "code", title: "How the Pen Wobble Works", language: "typescript", code: "// The same seed always gives the same wobble\nconst random = seededRandom(seed);\nconst bumps = points.map(() => (random() * 2 - 1) * wobble);\n\nconst observer = new ResizeObserver(() => redraw(element));" },
       { type: "text", heading: "Handwriting Fonts and Four Languages", body: [
-        "Handwriting is used only for titles and short text. Long text stays in Pretendard, which is easier to read.",
+        "Titles and body text share one handwriting font, so every screen looks consistent. Body text is shown larger to keep it easy to read.",
         "The font is split by character range so the browser downloads only the pieces a screen needs. The Chinese and Japanese handwriting fonts load only when that language is selected.",
       ] },
       { type: "section-heading", title: "05 — RAG AI Assistant" },

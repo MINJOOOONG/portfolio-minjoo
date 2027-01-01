@@ -674,7 +674,7 @@ a:hover > .pen-link,
 }
 
 /* 한국어는 낱말 가운데에서 줄을 바꾸지 않는다 */
-.railway:lang(ko) {
+:is(.section-page, .about__page):lang(ko) {
   word-break: keep-all;
 }
 
@@ -783,8 +783,8 @@ a:hover > .pen-link,
 .station__details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 34px;
-  margin: 18px 0 16px;
+  gap: 13px 34px;
+  margin: 15px 0 13px;
 }
 
 .station__details li {
@@ -792,7 +792,7 @@ a:hover > .pen-link,
   border-top: 1.5px solid #e4e4e4;
   color: #333;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .sound-button {

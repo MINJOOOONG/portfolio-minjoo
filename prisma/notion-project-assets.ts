@@ -85,7 +85,7 @@ export const notionProjectAssets = {
       { type: "code", title: "펜 선의 떨림 만들기", language: "typescript", code: "// 같은 seed면 항상 같은 떨림\nconst random = seededRandom(seed);\nconst bumps = points.map(() => (random() * 2 - 1) * wobble);\n\nconst observer = new ResizeObserver(() => redraw(element));" },
 
       { type: "text", heading: "손글씨 글꼴과 4개 언어", body: [
-        "손글씨는 제목과 짧은 글에만 쓰고, 긴 본문은 읽기 쉬운 Pretendard를 씁니다.",
+        "제목과 본문에 같은 손글씨 글꼴을 써서 모든 화면의 느낌을 맞췄습니다. 본문은 읽기 쉽도록 더 크게 보여줍니다.",
         "글꼴 파일을 글자 범위별로 나눠 화면에 필요한 조각만 내려받습니다. 중국어와 일본어 손글씨 글꼴은 해당 언어를 선택할 때만 불러옵니다.",
       ] },
 

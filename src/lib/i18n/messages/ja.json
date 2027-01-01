@@ -663,7 +663,7 @@
   "The first version used a 3D background built with Three.js and React Three Fiber, plus a custom cursor. I later redesigned every screen to bring over the hand-drawn style of the apps I build.": "最初はThree.jsとReact Three Fiberで作った3D背景とカスタムカーソルを使っていました。その後、自作アプリの手描きスタイルをポートフォリオにも取り入れ、全画面をデザインし直しました。",
   "Frames and underlines are SVG paths, not images. A ResizeObserver measures each element and redraws the line, so the stroke width stays the same at any screen size. The wobble comes from seeded random numbers, so a redraw gives the same shape.": "枠線や下線は画像ではなくSVGのpathで描いています。ResizeObserverで要素の大きさを測って描き直すため、画面サイズが変わっても線の太さは一定です。揺れはシード付きの乱数で作るので、描き直しても同じ形になります。",
   "Handwriting Fonts and Four Languages": "手書きフォントと4言語",
-  "Handwriting is used only for titles and short text. Long text stays in Pretendard, which is easier to read.": "手書きフォントは見出しと短い文だけに使い、長い本文は読みやすいPretendardを使っています。",
+  "Titles and body text share one handwriting font, so every screen looks consistent. Body text is shown larger to keep it easy to read.": "見出しと本文に同じ手書きフォントを使い、どの画面も統一感が出るようにしました。本文は読みやすいよう大きめに表示しています。",
   "The font is split by character range so the browser downloads only the pieces a screen needs. The Chinese and Japanese handwriting fonts load only when that language is selected.": "フォントファイルを文字の範囲ごとに分け、画面に必要な部分だけをダウンロードします。中国語と日本語の手書きフォントは、その言語を選んだときだけ読み込みます。",
   "How the Pen Wobble Works": "ペン線の揺れの作り方",
   "SVG": "SVG",
