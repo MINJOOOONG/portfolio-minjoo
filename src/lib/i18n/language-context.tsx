@@ -20,11 +20,11 @@ const STORAGE_KEY = "portfolio-lang";
 /** 중국어·일본어 사전과 손글씨 글꼴은 선택했을 때만 내려받는다. */
 const messageLoaders: Partial<Record<Lang, () => Promise<{ default: Messages }>>> = {
   zh: async () => {
-    const [messages] = await Promise.all([import("./messages/zh.json"), import("@fontsource/long-cang/index.css")]);
+    const [messages] = await Promise.all([import("./messages/zh.json"), import("lxgw-wenkai-webfont/lxgwwenkai-regular.css")]);
     return messages;
   },
   ja: async () => {
-    const [messages] = await Promise.all([import("./messages/ja.json"), import("@fontsource/yomogi/index.css")]);
+    const [messages] = await Promise.all([import("./messages/ja.json"), import("@fontsource/zen-kurenaido/index.css")]);
     return messages;
   },
 };

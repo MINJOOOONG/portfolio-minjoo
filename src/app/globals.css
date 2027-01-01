@@ -1003,17 +1003,17 @@
 /* ── 중국어·일본어: 해당 언어 글꼴을 쓰고, 띄어쓰기가 없으므로 글자 단위로 줄을 바꾼다 ── */
 :lang(zh) {
   --font-cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC";
-  --font-hand-cjk: "Long Cang";
+  --font-hand-cjk: "LXGW WenKai";
 }
 
 :lang(ja) {
   --font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP";
-  --font-hand-cjk: "Yomogi";
+  --font-hand-cjk: "Zen Kurenaido";
 }
 
 :lang(zh),
 :lang(ja) {
-  --site-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--font-cjk), sans-serif;
+  --site-font-sans: "Maclog Hand Text", var(--font-hand-cjk), var(--font-cjk), sans-serif;
   --site-font-display: "Maclog Hand", var(--font-hand-cjk), var(--font-cjk), sans-serif;
 }
 
