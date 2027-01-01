@@ -1,5 +1,5 @@
-import { EntryPage } from "@/components/shared/entry-loader";
+import { HomePage } from "@/components/shared/home-page";
 
-export default function HomePage() {
-  return <EntryPage />;
+export default function Page() {
+  return <HomePage />;
 }

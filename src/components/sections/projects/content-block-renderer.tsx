@@ -105,17 +105,9 @@ export function ContentBlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
                   </h4>
                 )}
                 {block.heading ? (
-                  <ul className="space-y-2">
+                  <ul className="dash-list">
                     {block.body.map((line, j) => (
-                      <li
-                        key={j}
-                        className="text-[14px] text-foreground/80 leading-[1.75] flex gap-2.5"
-                      >
-                        {block.body.length > 1 && (
-                          <span className="text-foreground/15 shrink-0 mt-0.5">▸</span>
-                        )}
-                        <span>{parseInlineLinks(line)}</span>
-                      </li>
+                      <li key={j}>{parseInlineLinks(line)}</li>
                     ))}
                   </ul>
                 ) : (

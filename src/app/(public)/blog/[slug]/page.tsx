@@ -50,13 +50,13 @@ export default async function BlogPostPage({
           {post.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
               {post.tags.map((t) => (
-                <span key={t} className="tech-badge">{t}</span>
+                <span key={t} className="text-xs text-muted-foreground">{t}</span>
               ))}
             </div>
           )}
         </header>
 
-        <div className="section-divider" />
+        <div className="border-t border-border" />
 
         <div className="mt-8">
           <MarkdownRenderer content={post.content} />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import "./hand-font.css";
 import "./globals.css";
-import { MagneticCursor } from "@/components/shared/magnetic-cursor";
+import "./sketch.css";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" style={{ backgroundColor: "#FFFFFF" }}>
       <head>
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/maclog-hand/latin.woff2" />
         <link
           rel="stylesheet"
           as="style"
@@ -37,7 +39,6 @@ export default function RootLayout({
         style={{ backgroundColor: "#FFFFFF" }}
       >
         <LanguageProvider>
-          <MagneticCursor />
           {children}
         </LanguageProvider>
       </body>

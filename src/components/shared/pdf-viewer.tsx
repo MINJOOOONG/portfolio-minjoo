@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
+import { Doodle } from "@/components/doodle";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -61,7 +62,7 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full flex flex-col items-center justify-center bg-[var(--notion-surface)] overflow-hidden"
+      className="relative w-full h-full flex flex-col items-center justify-center bg-white overflow-hidden"
     >
       {/* PDF document */}
       <div className="absolute inset-0 overflow-hidden flex items-center justify-center pdf-page-fit">
@@ -108,29 +109,16 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
         </Document>
       </div>
 
-      {/* Navigation controls */}
       {!loading && numPages > 0 && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-1.5 shadow-sm z-10">
-          <button
-            onClick={prev}
-            disabled={page <= 1}
-            className="flex items-center justify-center w-7 h-7 rounded-md text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-            type="button"
-            aria-label={locale["pdf.prevPage"][lang]}
-          >
-            ‹
+        <div className="pdf-controls">
+          <button type="button" onClick={prev} disabled={page <= 1} aria-label={locale["pdf.prevPage"][lang]}>
+            <Doodle name="left" width={11} height={17} />
           </button>
-          <span className="text-xs text-muted-foreground tabular-nums min-w-[4rem] text-center">
+          <span>
             {page} / {numPages}
           </span>
-          <button
-            onClick={next}
-            disabled={page >= numPages}
-            className="flex items-center justify-center w-7 h-7 rounded-md text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-            type="button"
-            aria-label={locale["pdf.nextPage"][lang]}
-          >
-            ›
+          <button type="button" onClick={next} disabled={page >= numPages} aria-label={locale["pdf.nextPage"][lang]}>
+            <Doodle name="right" width={11} height={17} />
           </button>
         </div>
       )}

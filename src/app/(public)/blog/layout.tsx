@@ -24,7 +24,7 @@ export default function BlogLayout({
       <main className="min-h-screen">{children}</main>
       <footer className="py-6">
         <div className="max-w-[880px] mx-auto px-5 sm:px-8">
-          <div className="section-divider" />
+          <div className="border-t border-border" />
           <p className="text-center text-[11px] text-muted-foreground/50 pt-4">
             &copy; {new Date().getFullYear()} joodev
           </p>

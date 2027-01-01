@@ -53,8 +53,16 @@ const locale = {
   "articles.heading": { ko: "논문 / 연구", en: "Papers / Research", zh: "论文 / 研究", ja: "論文 / 研究" },
   "articles.copyPageLink": { ko: "페이지 링크 복사", en: "Copy Page Link", zh: "复制页面链接", ja: "ページのリンクをコピー" },
 
-  // ── entry-loader.tsx ──
+  // ── home-page.tsx ──
   "entry.ariaLabel": { ko: "포트폴리오로 들어가기", en: "Enter portfolio", zh: "进入作品集", ja: "ポートフォリオに入る" },
+
+  "home.hello": { ko: "안녕하세요,\n서민주예요!", en: "Hi,\nI'm Minjoo!", zh: "你好，\n我是 Minjoo！", ja: "こんにちは、\nMinjooです！" },
+  "home.role": { ko: "AI 기반 엔지니어", en: "AI driven engineer", zh: "AI 驱动型工程师", ja: "AI駆動型エンジニア" },
+  "home.motto": { ko: "생산성과 효율을 추구합니다", en: "Pursues productivity and efficiency", zh: "追求生产力与效率", ja: "生産性と効率を追求します" },
+
+  // ── scene-layout.tsx ──
+  "nav.previous": { ko: "이전 화면", en: "Previous section", zh: "上一部分", ja: "前のセクション" },
+  "nav.next": { ko: "다음 화면", en: "Next section", zh: "下一部分", ja: "次のセクション" },
 
   // ── portfolio-ask-bar.tsx ──
   "ask.openSearch": { ko: "AI 검색 열기", en: "Open AI Search", zh: "打开 AI 搜索", ja: "AI検索を開く" },

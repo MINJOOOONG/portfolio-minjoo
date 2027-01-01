@@ -24,12 +24,12 @@ export default async function BlogPage() {
       {posts.length === 0 ? (
         <p className="text-sm text-muted-foreground">No posts yet.</p>
       ) : (
-        <div className="resume-card rounded-lg overflow-hidden divide-y divide-border">
+        <div className="divide-y divide-border">
           {posts.map((post) => (
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="flex items-start justify-between gap-4 px-5 py-4 hover:bg-[rgba(167,139,250,0.04)] transition-colors"
+              className="flex items-start justify-between gap-4 px-5 py-4 hover:bg-muted transition-colors"
             >
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold mb-1 truncate">{post.title}</h2>
@@ -37,7 +37,7 @@ export default async function BlogPage() {
                 {post.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {post.tags.map((t) => (
-                      <span key={t} className="tech-badge">{t}</span>
+                      <span key={t} className="text-xs text-muted-foreground">{t}</span>
                     ))}
                   </div>
                 )}

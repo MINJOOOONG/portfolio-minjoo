@@ -17,10 +17,16 @@ export type { Lang } from "./languages";
 
 const STORAGE_KEY = "portfolio-lang";
 
-/** 중국어·일본어 사전은 선택했을 때만 내려받는다. */
+/** 중국어·일본어 사전과 손글씨 글꼴은 선택했을 때만 내려받는다. */
 const messageLoaders: Partial<Record<Lang, () => Promise<{ default: Messages }>>> = {
-  zh: () => import("./messages/zh.json"),
-  ja: () => import("./messages/ja.json"),
+  zh: async () => {
+    const [messages] = await Promise.all([import("./messages/zh.json"), import("@fontsource/long-cang/index.css")]);
+    return messages;
+  },
+  ja: async () => {
+    const [messages] = await Promise.all([import("./messages/ja.json"), import("@fontsource/yomogi/index.css")]);
+    return messages;
+  },
 };
 
 /** 한국어면 ko, 그 외에는 en(없으면 ko)을 현재 언어로 번역해 돌려준다. */

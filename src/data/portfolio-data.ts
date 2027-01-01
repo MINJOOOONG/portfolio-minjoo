@@ -46,7 +46,7 @@ export const experienceData: ExperienceItem[] = [
     company: "CURI AI",
     role: "AI Developer & Forward Deployed Engineer (FDE)",
     period: "2026.08 - 2026.09",
-    companyIconUrl: "/images/companies/curi-ai.png",
+    companyIconUrl: "/images/companies/curi-ai.svg",
     companyIconFallback: "C",
     summary: "고객 인터뷰와 설문에서 반복되는 문제를 분석하고, 개발팀과 구현 범위와 우선순위를 정했습니다.",
     summaryEn: "Analyzed customer interviews and surveys to identify recurring problems and worked with engineers to define scope and implementation priorities.",
