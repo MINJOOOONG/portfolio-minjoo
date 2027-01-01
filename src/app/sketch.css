@@ -11,6 +11,15 @@
   }
 }
 
+/* 모바일 본문 크기. 한국어·영어 손글씨는 같은 크기라도 커 보여서 한 단계 작게 쓴다. */
+:root {
+  --mobile-text: 14px;
+}
+
+:root:is(:lang(zh), :lang(ja)) {
+  --mobile-text: 15px;
+}
+
 /* 손글씨는 굵기가 하나뿐이라 가짜 굵은 글씨를 만들지 않는다 */
 body {
   font-synthesis: none;
@@ -610,8 +619,8 @@ a:hover > .pen-link,
 @media (max-width: 700px) {
   .section-page {
     padding: calc(var(--nav-height) + 12px) 18px 56px;
-    font-size: 17px;
-    line-height: 1.65;
+    font-size: var(--mobile-text);
+    line-height: 1.7;
   }
 
   .section-page__head {
@@ -621,15 +630,15 @@ a:hover > .pen-link,
   }
 
   .section-page__head h2 {
-    font-size: 34px;
+    font-size: 30px;
   }
 
   .section-page h3 {
-    font-size: 24px;
+    font-size: 21px;
   }
 
   .byline {
-    font-size: 19px;
+    font-size: 16px;
   }
 
   .byline span {
@@ -638,7 +647,7 @@ a:hover > .pen-link,
   }
 
   .tag-line {
-    font-size: 18px;
+    font-size: 15px;
   }
 
   .tag-line li:not(:last-child)::after {
@@ -710,7 +719,7 @@ a:hover > .pen-link,
 /* 위에는 고양이 기차가 달리는 기찻길, 아래에는 기차가 선 역의 경력.
    휴대폰에서는 왼쪽 기찻길로 기차가 내려오고 오른쪽에 경력을 놓는다. */
 .section-page:has(.railway) {
-  padding-bottom: 32px;
+  padding-bottom: 24px;
 }
 
 .section-page:has(.railway) .section-page__inner {
@@ -845,20 +854,32 @@ a:hover > .pen-link,
   line-height: 1.6;
 }
 
-/* 한 줄이 길지 않도록 두 칸으로 나눈다 */
 .station__details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px 34px;
-  margin: 15px 0 13px;
+  margin: 10px 0 11px;
+  padding-top: 12px;
+  border-top: 1.5px solid #e4e4e4;
 }
 
 .station__details li {
-  padding-top: 11px;
-  border-top: 1.5px solid #e4e4e4;
-  color: #333;
-  font-size: 15px;
-  line-height: 1.55;
+  position: relative;
+  padding-left: 20px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.station__details li + li {
+  margin-top: 5px;
+}
+
+.station__details li::before {
+  position: absolute;
+  top: calc(0.75em - 2.5px);
+  left: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
 }
 
 .sound-button {
@@ -915,7 +936,7 @@ a:hover > .pen-link,
   .station h3 {
     gap: 2px 9px;
     min-height: 30px;
-    font-size: 27px;
+    font-size: 24px;
   }
 
   .station__logo {
@@ -929,30 +950,23 @@ a:hover > .pen-link,
   }
 
   .station__summary {
-    margin-top: 12px;
-    font-size: 19px;
-    line-height: 1.55;
-  }
-
-  .station__details {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    margin: 20px 0 18px;
-  }
-
-  .station__details li {
-    padding-top: 16px;
-    color: var(--ink);
-    font-size: 17px;
+    margin-top: 10px;
+    font-size: calc(var(--mobile-text) + 1px);
     line-height: 1.65;
   }
 
-  .station__details span {
-    display: block;
+  .station__details li {
+    padding-left: 16px;
+    font-size: var(--mobile-text);
+    line-height: 1.6;
   }
 
-  .station__details span + span {
-    margin-top: 10px;
+  .station__details li + li {
+    margin-top: 9px;
+  }
+
+  .station__details li::before {
+    top: calc(0.8em - 2.5px);
   }
 }
 
@@ -990,11 +1004,7 @@ a:hover > .pen-link,
   }
 
   .station h3 {
-    font-size: 25px;
-  }
-
-  .station__summary {
-    font-size: 18px;
+    font-size: 21px;
   }
 }
 
@@ -1093,8 +1103,12 @@ a:hover > .pen-link,
   }
 
   .project-card {
-    font-size: 17px;
-    line-height: 1.6;
+    font-size: var(--mobile-text);
+    line-height: 1.65;
+  }
+
+  .project-card > .byline {
+    font-size: 15px;
   }
 
   .project-card > p {
@@ -1171,7 +1185,7 @@ a:hover > .pen-link,
 
 @media (max-width: 700px) {
   .project-body {
-    font-size: 17px;
+    font-size: var(--mobile-text);
   }
 
   .project-body__title {
@@ -1673,7 +1687,7 @@ a:hover > .pen-link,
 }
 
 /* ── 모바일 본문 ── */
-/* 손글씨 선이 가늘어서, 작은 화면에서는 본문을 더 크고 진하게 보여준다 */
+/* 손글씨 선이 가늘어서, 작은 화면에서는 본문을 회색 대신 잉크색으로 보여준다 */
 @media (max-width: 700px) {
   .pj-content-flow :is(p, li),
   .pj-callout__body li,
@@ -1686,11 +1700,10 @@ a:hover > .pen-link,
   .dash-list li,
   .skills .with-doodle p {
     color: var(--ink);
-    font-size: 17px;
+    font-size: var(--mobile-text);
   }
 
-  .contact__note,
-  .rag-answer {
-    font-size: 17px;
+  .contact__note {
+    font-size: var(--mobile-text);
   }
 }

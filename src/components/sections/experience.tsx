@@ -38,9 +38,6 @@ function CompanyLogo({ item }: { item: ExperienceItem }) {
 
 function Station({ item, hidden }: { item: ExperienceItem; hidden: boolean }) {
   const { t } = useLanguage();
-  const achievements = t(item.achievements, item.achievementsEn) ?? [];
-  // 토스는 업무 설명 전체를, 나머지는 주요 내용 세 가지를 보여준다.
-  const details = item.company.includes("Toss") ? achievements : achievements.slice(0, 3);
 
   return (
     <article className="station" hidden={hidden}>
@@ -55,22 +52,13 @@ function Station({ item, hidden }: { item: ExperienceItem; hidden: boolean }) {
       </p>
       <p className="station__summary">{t(item.summary, item.summaryEn)}</p>
       <ul className="station__details">
-        {details.map((text) => (
-          <li key={text}>
-            {sentences(text).map((sentence) => (
-              <span key={sentence}>{sentence}</span>
-            ))}
-          </li>
+        {(t(item.achievements, item.achievementsEn) ?? []).map((text) => (
+          <li key={text}>{text}</li>
         ))}
       </ul>
       <TagLine items={item.techStack ?? []} />
     </article>
   );
-}
-
-/** 긴 설명은 모바일에서 문장마다 줄을 바꿔 보여준다. */
-function sentences(text: string) {
-  return text.match(/.+?(?:[.!?]\s+|。|$)/g) ?? [text];
 }
 
 function SoundButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
