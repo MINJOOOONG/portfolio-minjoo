@@ -75,6 +75,16 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
     return () => observer.disconnect();
   }, [sectionIds]);
 
+  /* ── 창 크기나 휴대폰 방향이 바뀌면 섹션 높이도 바뀌므로 보던 섹션에 다시 맞춘다 ── */
+  useEffect(() => {
+    const keepSection = () => {
+      const el = document.getElementById(sectionIds[currentIndexRef.current]);
+      if (el) window.scrollTo({ top: el.offsetTop, behavior: "instant" });
+    };
+    window.addEventListener("resize", keepSection);
+    return () => window.removeEventListener("resize", keepSection);
+  }, [sectionIds]);
+
   /* ── Navigate to section ── */
   const goTo = useCallback(
     (index: number) => {
