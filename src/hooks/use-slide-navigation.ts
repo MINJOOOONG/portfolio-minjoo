@@ -192,12 +192,14 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
       }
     };
 
-    let touchStartY = 0;
     let touchStartX = 0;
+    let touchStartY = 0;
+    let lastTouchY = 0;
     let touchMoved = false;
     const handleTouchStart = (e: TouchEvent) => {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      lastTouchY = touchStartY;
       touchMoved = false;
     };
     const blockTouchMove = (e: TouchEvent) => {
@@ -210,8 +212,8 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
       e.preventDefault();
       const scroller = getScroller();
       if (scroller) {
-        const deltaY = touchStartY - e.touches[0].clientY;
-        touchStartY = e.touches[0].clientY;
+        const deltaY = lastTouchY - e.touches[0].clientY;
+        lastTouchY = e.touches[0].clientY;
         scroller.scrollBy({ top: deltaY, behavior: "instant" });
       }
     };

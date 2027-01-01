@@ -657,16 +657,91 @@ a:hover > .pen-link,
 }
 
 /* ── Experience: 기찻길 ── */
+/* 화면은 멈춰 있고, 스크롤하면 기차가 내려가며 회사가 하나씩 바뀐다 */
+.section-page--pinned {
+  padding: 0;
+}
+
+.section-page--pinned .section-page__inner {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1060px;
+  height: 100%;
+  padding: calc(var(--nav-height) + 26px) 30px 0;
+}
+
 .railway {
+  flex: 1;
+  min-height: 0;
   container-type: inline-size;
 }
 
+.railway__stage {
+  height: 100%;
+}
+
+.railway__train {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.railway__stop {
+  position: absolute;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+}
+
 .railway__stations {
-  padding-left: 140px;
+  position: relative;
+  height: 100%;
+  margin-left: 140px;
+  overflow: hidden;
 }
 
 .station {
+  position: absolute;
+  inset: 0;
+}
+
+.station__sheet {
   padding-bottom: 50px;
+}
+
+.station:not([data-state="here"]) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .station {
+    transition:
+      opacity 0.3s ease-out 0.12s,
+      transform 0.4s ease-out 0.12s;
+  }
+
+  .station:not([data-state="here"]) {
+    transition:
+      opacity 0.12s,
+      transform 0.12s,
+      visibility 0s 0.12s;
+  }
+
+  .station[data-state="passed"] {
+    transform: translateY(-36px);
+  }
+
+  .station[data-state="ahead"] {
+    transform: translateY(36px);
+  }
 }
 
 .station h3 {
@@ -691,12 +766,18 @@ a:hover > .pen-link,
   font-size: 18px;
 }
 
+@media (max-width: 700px) {
+  .section-page--pinned .section-page__inner {
+    padding: calc(var(--nav-height) + 12px) 18px 0;
+  }
+}
+
 @container (max-width: 499.9px) {
   .railway__stations {
-    padding-left: 54px;
+    margin-left: 54px;
   }
 
-  .station {
+  .station__sheet {
     padding-bottom: 32px;
   }
 
