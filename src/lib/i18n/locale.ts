@@ -28,7 +28,7 @@ const locale = {
   "projects.logFiles": { ko: "개발일지 파일", en: "Development log files", zh: "开发日志文件", ja: "開発日誌のファイル" },
   "projects.logMore": { ko: "다른 프로젝트 {n}개", en: "{n} more projects", zh: "其他 {n} 个项目", ja: "ほかのプロジェクト {n}件" },
   "projects.logLess": { ko: "접기", en: "Show less", zh: "收起", ja: "閉じる" },
-  "projects.logOpen": { ko: "자세히 보기", en: "See details", zh: "查看详情", ja: "詳しく見る" },
+  "projects.logTop": { ko: "맨 위로", en: "Back to top", zh: "回到顶部", ja: "一番上へ" },
   "projects.overview": { ko: "프로젝트 개요", en: "Project Overview", zh: "项目概述", ja: "プロジェクト概要" },
   "projects.implementation": { ko: "주요 구현", en: "Key Implementation", zh: "主要实现", ja: "主な実装" },
   "projects.technicalChallenges": { ko: "기술적 고민", en: "Technical Challenges", zh: "技术挑战", ja: "技術的な課題" },

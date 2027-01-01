@@ -124,7 +124,7 @@ export const Projects = memo(function Projects({ items }: ProjectsProps) {
         {tab === "activity" ? (
           <Clothesline items={activityItems} onOpen={(item) => handleSelect("activity", activityItems.indexOf(item))} />
         ) : (
-          <DevLog items={projectItems} onOpen={(item) => handleSelect("project", projectItems.indexOf(item))} />
+          <DevLog items={projectItems} />
         )}
       </SectionPage>
 

@@ -130,6 +130,8 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
     (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      // 영상과 소리에서는 화살표로 앞뒤를 넘긴다
+      if (tag === "VIDEO" || tag === "AUDIO") return;
       // 프로젝트 창이 열려 있으면 화살표는 창 안의 프로젝트를 넘긴다
       if (document.querySelector("[role='dialog']")) return;
 
