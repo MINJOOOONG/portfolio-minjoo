@@ -1,12 +1,13 @@
 "use client";
 
-import { memo, useEffect, useRef } from "react";
+import { memo, type ReactNode } from "react";
 import Link from "next/link";
 import { Doodle, Loop } from "@/components/doodle";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { PortfolioAskBar } from "@/components/shared/portfolio-ask-bar";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
+import { cn } from "@/lib/utils";
 import { SECTIONS, type SectionId } from "@/lib/sections";
 
 interface SiteNavbarProps {
@@ -15,20 +16,17 @@ interface SiteNavbarProps {
   onSelect?: (id: SectionId) => void;
 }
 
+/** 지금 화면이면 동그라미를 두른다 */
+function Mark({ current, className, children }: { current: boolean; className: string; children: ReactNode }) {
+  return current ? <Loop className={className}>{children}</Loop> : <span className={className}>{children}</span>;
+}
+
+/** 넓은 화면에서는 위쪽 메뉴, 휴대폰에서는 아래쪽 그림 메뉴가 되고, 동그라미는 글자 대신 그림에 두른다. */
 export const SiteNavbar = memo(function SiteNavbar({ active, onSelect }: SiteNavbarProps) {
   const { lang } = useLanguage();
-  const tabsRef = useRef<HTMLElement>(null);
-
-  // 좁은 화면에서 지금 화면의 이름이 보이도록 메뉴를 옆으로 민다
-  useEffect(() => {
-    const tabs = tabsRef.current;
-    const tab = tabs?.querySelector<HTMLElement>("[aria-current]");
-    if (!tabs || !tab) return;
-    tabs.scrollTo({ left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
-  }, [active]);
 
   return (
-    <header className="site-nav">
+    <header className={cn("site-nav", active && "site-nav--sections")}>
       <div className="site-nav__ask">
         <div className="site-nav__ask-bar">
           <PortfolioAskBar />
@@ -38,8 +36,8 @@ export const SiteNavbar = memo(function SiteNavbar({ active, onSelect }: SiteNav
         </Link>
       </div>
 
-      <nav ref={tabsRef} className="site-nav__tabs scrollbar-hide" data-no-section-nav aria-label="Sections">
-        {SECTIONS.map(({ id, label }) => (
+      <nav className="site-nav__tabs" data-no-section-nav aria-label="Sections">
+        {SECTIONS.map(({ id, label, doodle }) => (
           <Link
             key={id}
             href={`/portfolio#${id}`}
@@ -50,7 +48,12 @@ export const SiteNavbar = memo(function SiteNavbar({ active, onSelect }: SiteNav
               onSelect(id);
             }}
           >
-            {active === id ? <Loop className="site-nav__tab">{label}</Loop> : <span className="site-nav__tab">{label}</span>}
+            <Mark current={active === id} className="site-nav__tab-icon">
+              <Doodle name={doodle} width={30} height={28} line={1.5} />
+            </Mark>
+            <Mark current={active === id} className="site-nav__tab">
+              {label}
+            </Mark>
           </Link>
         ))}
       </nav>

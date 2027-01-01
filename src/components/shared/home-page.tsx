@@ -3,21 +3,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Doodle, Loop, MacBook, NotebookPaper, Wave, type DoodleName } from "@/components/doodle";
+import { Doodle, Loop, MacBook, NotebookPaper, Wave } from "@/components/doodle";
 import { SiteNavbar } from "@/components/shared/site-navbar";
 import { contactProfile } from "@/data/profile-data";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
 import { SECTIONS, type SectionId } from "@/lib/sections";
-
-const MENU_DOODLES: Record<SectionId, DoodleName> = {
-  about: "effect-none",
-  experience: "train",
-  projects: "filter-none",
-  articles: "save",
-  skills: "sticker-flower",
-  contact: "mail",
-};
 
 export function HomePage() {
   const { lang } = useLanguage();
@@ -52,14 +43,14 @@ export function HomePage() {
             {locale["home.motto"][lang]}
           </p>
           <nav className="home__items" aria-label="Portfolio">
-            {SECTIONS.map(({ id, label }) => (
+            {SECTIONS.map(({ id, label, doodle }) => (
               <Link
                 key={id}
                 href={`/portfolio#${id}`}
                 onPointerEnter={() => setPointed(id)}
                 onFocus={() => setPointed(id)}
               >
-                <Doodle name={MENU_DOODLES[id]} width={34} height={32} line={1.5} />
+                <Doodle name={doodle} width={34} height={32} line={1.5} />
                 {pointed === id ? <Loop>{label}</Loop> : <span>{label}</span>}
               </Link>
             ))}

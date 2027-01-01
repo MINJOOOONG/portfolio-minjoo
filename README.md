@@ -426,7 +426,7 @@ python -m evaluation.run_retrieval_eval
 
 - **테마**: Clean Document — 에디토리얼·미니멀·라이트 모드 전용
 - **배경**: 노트 느낌의 미세 그리드 패턴 (20px × 28px)
-- **폰트**: Pretendard Variable(한국어 최적화) + Geist Mono
+- **폰트**: 나눔손글씨 엄마사랑(제목·본문), 없는 글자는 Pretendard
 - **컬러**: 그레이 베이스(`#37352F` / `#F7F6F3` / `#FFFFFF`) + `#6C5CE7` 퍼플 액센트
 
 ---

@@ -17,6 +17,11 @@ const locale = {
   // ── about.tsx ──
 
 
+  // ── experience.tsx ──
+  "experience.toot": { ko: "뿌뿌!", en: "Toot toot!", zh: "呜呜！", ja: "ポッポー！" },
+  "experience.soundOn": { ko: "기차 소리 켜기", en: "Turn train sound on", zh: "打开火车声音", ja: "汽車の音をオンにする" },
+  "experience.soundOff": { ko: "기차 소리 끄기", en: "Turn train sound off", zh: "关闭火车声音", ja: "汽車の音をオフにする" },
+
   // ── projects.tsx ──
   "projects.imageFallback": { ko: "이미지를 불러올 수 없습니다", en: "Unable to load image", zh: "无法加载图片", ja: "画像を読み込めません" },
   "projects.overview": { ko: "프로젝트 개요", en: "Project Overview", zh: "项目概述", ja: "プロジェクト概要" },

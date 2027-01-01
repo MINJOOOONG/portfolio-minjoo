@@ -167,13 +167,14 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
     };
 
     /** Check if the event target is inside a modal overlay (z-index ≥ 50) */
+    // 버튼 속 그림(SVG)을 눌러도 알아보도록 HTMLElement가 아니라 Element로 확인한다
     const isInsideModal = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false;
+      if (!(target instanceof Element)) return false;
       return target.closest("[role='dialog'], [data-modal-overlay]") !== null;
     };
 
     const isInsideInteractiveElement = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false;
+      if (!(target instanceof Element)) return false;
       return target.closest(INTERACTIVE_SELECTOR) !== null;
     };
 
@@ -230,7 +231,7 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
       if (cooldownRef.current) return true;
       if (isInsideModal(target)) return true;
       if (
-        target instanceof HTMLElement &&
+        target instanceof Element &&
         // data-tap: 누르면 반응하지만, 그 위에서 시작한 스크롤은 막지 않는 요소
         target.closest(`${INTERACTIVE_SELECTOR}, [data-tap]`)
       ) {

@@ -45,7 +45,7 @@
         "loopers-backend.md"
       ],
       "status": "pass",
-      "top_score": 0.6082
+      "top_score": 0.6076
     },
     {
       "category": "answerable",
@@ -136,7 +136,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.9409
+      "top_score": 0.9392
     },
     {
       "category": "answerable",
@@ -156,7 +156,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.9808
+      "top_score": 0.9803
     },
     {
       "category": "korean_paraphrase",
@@ -413,7 +413,7 @@
         "about.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.57
+      "top_score": 0.5712
     },
     {
       "category": "cross_project_confusion",

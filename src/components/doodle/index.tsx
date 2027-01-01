@@ -24,12 +24,14 @@ interface DoodleProps {
   width: number;
   height?: number;
   line?: number;
+  /** 그림에서 "tint"로 비워 둔 곳에 칠할 색 */
+  tint?: string;
   x?: number;
   y?: number;
   className?: string;
 }
 
-export function Doodle({ name, width, height = width, line = 1.6, x, y, className }: DoodleProps) {
+export function Doodle({ name, width, height = width, line = 1.6, tint = "none", x, y, className }: DoodleProps) {
   const { size, marks } = DRAWINGS[name];
   return (
     <svg
@@ -47,7 +49,7 @@ export function Doodle({ name, width, height = width, line = 1.6, x, y, classNam
           key={i}
           {...pen}
           d={mark.d}
-          fill={mark.fill ?? "none"}
+          fill={mark.fill === "tint" ? tint : (mark.fill ?? "none")}
           stroke={mark.line === false ? "none" : INK}
           strokeWidth={mark.width ?? line}
           vectorEffect="non-scaling-stroke"
@@ -235,77 +237,122 @@ export function NotebookPaper({ lines }: { /** 줄 간격과 첫 줄 위치 */ l
   );
 }
 
-/* ── 경력 옆으로 지나가는 기찻길 ── */
-/** 기찻길의 치수. 기차를 움직이는 쪽과 그리는 쪽이 같이 쓴다. */
-export function railGeometry(width: number) {
-  const small = width < 500;
-  const center = small ? 25 : 62;
-  const swing = small ? 7 : 25;
-  const period = small ? 230 : 330;
-  const scale = small ? 0.62 : 0.95;
+/* ── 기찻길 ── */
+/** 기찻길은 왼쪽에서 오른쪽으로 난 낮은 언덕이다. 기차와 역을 같은 식으로 놓는다. */
+export function railGeometry(width: number, count: number) {
+  const column = width / count;
+  const scale = Math.min(1, Math.max(0.64, column / 230));
+  const top = Math.round(100 * scale + 4);
+  const swing = 5 * scale;
   return {
-    small,
-    gauge: small ? 7 : 11,
-    trainW: 64 * scale,
-    trainH: 74 * scale,
-    /** 높이 y에서 기찻길 한가운데의 x */
-    at: (y: number) => center + swing * Math.sin((y / period) * 2 * Math.PI),
+    scale,
+    stop: (i: number) => column * (i + 0.5),
+    /** 가로 위치 x에서 기찻길의 높이 */
+    at: (x: number) => top + swing * (1 - Math.cos((x / width) * 6 * Math.PI)),
   };
 }
 
-/** 기찻길. stops는 역이 있는 높이다. */
-export function Railway({ stops }: { stops: number[] }) {
-  return <PenLayer draw={(w, h) => drawRailway(w, h, stops)} />;
+/** 세로 기찻길에서 높이 y의 가로 위치 */
+const downRailAt = (y: number) => 28 + 3 * Math.sin(y / 42);
+
+/** 모바일의 세로 기찻길. 기차는 앞모습으로 위에서 아래로 내려온다. */
+export function downRailGeometry(height: number, count: number) {
+  const train = { width: 72 * 0.8, height: 154 * 0.8, center: 34 * 0.8 };
+  const first = train.height + 4;
+  return {
+    train,
+    /** 기차 앞바퀴가 서는 높이 */
+    stop: (i: number) => first + ((height - 6 - first) * i) / Math.max(1, count - 1),
+    at: downRailAt,
+  };
 }
 
-function drawRailway(W: number, H: number, stops: number[]) {
-  const { small, gauge, at } = railGeometry(W);
-  const { loop } = DRAWINGS;
-  const dot = 2 * gauge + 8;
-  const start = stops[0] ?? 0;
+const SIGN_TINTS = ["#E8776B", "#6BA4C9", "#67B69B", "#9B8AC9"];
+const ROOF_TINTS = ["#6BA4C9", "#E8776B", "#9B8AC9"];
+
+/** 역이 count개 있는 기찻길. 자리가 세로로 길면 세로로 그린다. */
+export function Railway({ count, active }: { count: number; active: number }) {
+  return <PenLayer draw={(w, h) => (h > w ? drawDownRailway(h) : drawRailway(w, count, active))} />;
+}
+
+function drawDownRailway(H: number) {
   const random = seededRandom(5);
-  const jitter = (a: number) => (random() - 0.5) * 2 * a;
-  const normal = (y: number) => {
-    const slope = (at(y + 1) - at(y - 1)) / 2;
-    const length = Math.hypot(1, slope);
-    return [1 / length, -slope / length];
+  const rail = (side: number) => {
+    const n = Math.round(H / 14);
+    return smooth(
+      Array.from({ length: n + 1 }, (_, i) => {
+        const y = (i * H) / n;
+        return [downRailAt(y) + side + (random() - 0.5) * 0.8, y];
+      }),
+    );
   };
-
-  const left: [number, number][] = [];
-  const right: [number, number][] = [];
-  for (let y = start; y <= H; y += 9) {
-    const [a, b] = normal(y);
-    left.push([at(y) - a * gauge + jitter(0.45), y - b * gauge]);
-    right.push([at(y) + a * gauge + jitter(0.45), y + b * gauge]);
+  let sleepers = "";
+  for (let y = 4; y < H - 8; y += 15) {
+    const tilt = (random() - 0.5) * 1.6;
+    sleepers += `M${(downRailAt(y) - 12).toFixed(1)} ${y}l24 ${tilt.toFixed(1)}q2.5 0 2.5 3t-2.5 3l-24 ${(-tilt).toFixed(1)}q-2.5 0 -2.5 -3t2.5 -3Z`;
   }
-  if (left.length < 2) return null;
 
-  let ties = "";
-  const reach = gauge + (small ? 4 : 6);
-  for (let y = start + 9; y < H - 3; y += small ? 11 : 14) {
-    const [a, b] = normal(y);
-    const tilt = jitter(1.2);
-    ties += `M${(at(y) - a * reach).toFixed(1)} ${(y - b * reach + tilt).toFixed(1)}L${(at(y) + a * reach).toFixed(1)} ${(y + b * reach - tilt).toFixed(1)}`;
-  }
   return (
     <>
-      <path {...pen} d={ties} strokeWidth={small ? 1.4 : 1.7} />
-      {[smooth(left), smooth(right)].map((d, i) => (
-        <g key={i}>
-          <path {...pen} d={d} stroke="#fff" strokeWidth={small ? 4.4 : 5.6} />
-          <path {...pen} d={d} strokeWidth={small ? 1.5 : 1.8} />
-        </g>
-      ))}
-      {stops.map((y) => (
-        <path
-          key={y}
-          {...pen}
-          d={stretch(loop.marks[0].d, dot / loop.size[0], dot / loop.size[1])}
-          transform={`translate(${at(y) - dot / 2} ${y - dot / 2})`}
-          fill="#fff"
-          strokeWidth={small ? 1.5 : 1.8}
-        />
-      ))}
+      <path {...pen} d={sleepers} fill="#C99A6B" strokeWidth={1.4} />
+      <path {...pen} d={rail(-8)} strokeWidth={1.7} />
+      <path {...pen} d={rail(8)} strokeWidth={1.7} />
+    </>
+  );
+}
+
+/** 기차가 선 역 둘레의 팻말과 집은 기차에 가리므로 감춘다. */
+function drawRailway(W: number, count: number, active: number) {
+  const { scale, stop, at } = railGeometry(W, count);
+  const small = scale < 0.8;
+  const random = seededRandom(5);
+  const gap = 5 * scale;
+
+  const rail = (drop: number) => {
+    const n = Math.round(W / 14);
+    return smooth(
+      Array.from({ length: n + 1 }, (_, i) => {
+        const x = (i * W) / n;
+        return [x, at(x) + drop + (random() - 0.5) * 0.8];
+      }),
+    );
+  };
+  let sleepers = "";
+  for (let x = 2; x < W - 13; x += small ? 17 : 24) {
+    sleepers += penBox(x, at(x) + gap, small ? 9 : 13, small ? 5 : 6, x, [2, 2, 2, 2], 0.5);
+  }
+
+  const props: { name: "house" | "tree" | "pawSign"; x: number; size: number; tint?: string }[] = [];
+  for (let i = 0; i < count; i++) {
+    props.push({ name: "pawSign", x: stop(i), size: 1, tint: SIGN_TINTS[i % SIGN_TINTS.length] });
+  }
+  // 역과 역 사이에 마을을 둔다
+  for (let i = 0; i <= count; i++) {
+    const middle = (W / count) * i;
+    const tint = ROOF_TINTS[i % ROOF_TINTS.length];
+    if (i === 0) props.push({ name: "tree", x: 16 * scale, size: 1 });
+    else if (i === count) props.push({ name: "tree", x: W - 16 * scale, size: 1 });
+    else if (small) props.push({ name: "house", x: middle, size: 0.9, tint });
+    else {
+      props.push({ name: "house", x: middle - 18, size: 1, tint });
+      props.push({ name: "tree", x: middle + 16, size: i % 2 ? 1 : 1.15 });
+    }
+  }
+
+  return (
+    <>
+      {props.map(({ name, x, size, tint }) => {
+        const [w, h] = DRAWINGS[name].size.map((n) => n * scale * size);
+        const hidden = Math.abs(x - stop(active)) < 80 * scale + w / 2;
+        return (
+          <g key={`${name}-${x}`} className="railway__prop" opacity={hidden ? 0 : 1}>
+            <Doodle name={name} x={x - w / 2} y={at(x) - h + 1} width={w} height={h} tint={tint} line={small ? 1.4 : 1.8} />
+          </g>
+        );
+      })}
+      <path {...pen} d={sleepers} fill="#C99A6B" strokeWidth={small ? 1.4 : 1.7} />
+      <path {...pen} d={rail(0)} strokeWidth={small ? 1.7 : 2.1} />
+      <path {...pen} d={rail(gap)} strokeWidth={small ? 1.3 : 1.6} />
     </>
   );
 }

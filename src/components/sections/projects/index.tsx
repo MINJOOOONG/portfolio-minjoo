@@ -3,7 +3,7 @@
 import { useState, useEffect, memo, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { Loop } from "@/components/doodle";
+import { Loop, Wave } from "@/components/doodle";
 import { SectionPage } from "@/components/shared/section-page";
 import { isArticleProject } from "@/lib/project-groups";
 import { projectSlug } from "@/lib/portfolio-project-content";
@@ -101,7 +101,13 @@ export const Projects = memo(function Projects({ items }: ProjectsProps) {
     <div className="tabs">
       {TABS.map(({ source, label }) => (
         <button key={source} type="button" aria-pressed={tab === source} onClick={() => setTab(source)}>
-          {tab === source ? <Loop>{label}</Loop> : <span>{label}</span>}
+          {tab === source ? (
+            <Loop>
+              <Wave>{label}</Wave>
+            </Loop>
+          ) : (
+            <span>{label}</span>
+          )}
         </button>
       ))}
     </div>
