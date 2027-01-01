@@ -3,6 +3,7 @@
   --ink: #171717;
   --ink-soft: #616161;
   --nav-height: 64px;
+  --tab-bar-height: calc(68px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 960px) {
@@ -208,6 +209,7 @@ a:hover > .pen-link,
   padding: 5px 17px;
 }
 
+.site-nav__tab-icon,
 .site-nav__ask-link {
   display: none;
 }
@@ -358,18 +360,8 @@ a:hover > .pen-link,
   }
 
   .site-nav__tabs {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+    justify-content: center;
     gap: 0;
-    touch-action: pan-x;
-  }
-
-  .site-nav__tabs a:first-child {
-    margin-left: auto;
-  }
-
-  .site-nav__tabs a:last-child {
-    margin-right: auto;
   }
 
   .site-nav__tab {
@@ -394,6 +386,58 @@ a:hover > .pen-link,
   /* 좁은 화면에서는 국기만 보여 메뉴 자리를 넓힌다 */
   .language-toggle__label {
     display: none;
+  }
+}
+
+/* 휴대폰: 화면 제목이 맨 윗줄에 오고, 메뉴는 화면 아래에 그림과 이름으로 놓는다 */
+@media (max-width: 700px) {
+  .site-nav__tabs {
+    display: none;
+  }
+
+  /* 윗줄은 비워 두어 그 아래 제목이 보이고 눌리게 한다 */
+  .site-nav--sections {
+    display: flex;
+    gap: 0;
+    justify-content: flex-end;
+    padding: 0 12px;
+    background: none;
+    pointer-events: none;
+  }
+
+  .site-nav--sections > * {
+    pointer-events: auto;
+  }
+
+  .site-nav--sections .site-nav__tabs {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    height: var(--tab-bar-height);
+    padding: 0 3px;
+    border-top: 1.7px solid var(--ink);
+    background: #fff;
+    font-size: 13px;
+  }
+
+  .site-nav__tabs a {
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.2;
+  }
+
+  .site-nav__tab {
+    padding: 0;
+  }
+
+  .site-nav__tab > .pen-layer {
+    display: none;
+  }
+
+  .site-nav__tab-icon {
+    display: block;
+    padding: 5px 11px;
   }
 }
 
@@ -616,21 +660,50 @@ a:hover > .pen-link,
   padding: 5px 20px;
 }
 
+/* 고른 탭: 넓은 화면에서는 동그라미, 휴대폰에서는 물결 밑줄 */
+.tabs .wave {
+  padding: 0;
+}
+
+.tabs .wave > .pen-layer {
+  display: none;
+}
+
 @media (max-width: 700px) {
   .section-page {
-    padding: calc(var(--nav-height) + 12px) 18px 56px;
+    padding: 0 18px calc(var(--tab-bar-height) + 32px);
     font-size: var(--mobile-text);
     line-height: 1.7;
   }
 
+  /* 오른쪽 여백은 검색과 국기 자리 */
   .section-page__head {
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    align-items: center;
+    height: var(--nav-height);
+    margin: 0 -18px 12px;
+    padding: 0 108px 0 18px;
+    background: #fff;
+    white-space: nowrap;
   }
 
-  .section-page__head h2 {
-    font-size: 30px;
+  .section-page__head h2,
+  .tabs {
+    padding-top: 6px;
+    font-size: clamp(23px, 7.2vw, 29px);
+    line-height: 1.15;
+  }
+
+  /* 탭이 제목을 대신한다 */
+  .section-page__head:has(.tabs) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .section-page h3 {
@@ -654,8 +727,33 @@ a:hover > .pen-link,
     margin: 0 6px;
   }
 
+  .tabs {
+    gap: 18px;
+  }
+
+  .tabs button {
+    color: var(--ink-soft);
+  }
+
+  .tabs button[aria-pressed="true"] {
+    color: inherit;
+  }
+
   .tabs button > span {
-    padding: 4px 16px;
+    padding: 0;
+  }
+
+  .tabs button > span:not(.pen-host),
+  .tabs .wave {
+    padding-bottom: 11px;
+  }
+
+  .tabs .pen-host > .pen-layer {
+    display: none;
+  }
+
+  .tabs .wave > .pen-layer {
+    display: block;
   }
 }
 
@@ -718,8 +816,10 @@ a:hover > .pen-link,
 /* ── Experience: 기찻길 ── */
 /* 위에는 고양이 기차가 달리는 기찻길, 아래에는 기차가 선 역의 경력.
    휴대폰에서는 왼쪽 기찻길로 기차가 내려오고 오른쪽에 경력을 놓는다. */
-.section-page:has(.railway) {
-  padding-bottom: 24px;
+@media (min-width: 701px) {
+  .section-page:has(.railway) {
+    padding-bottom: 24px;
+  }
 }
 
 .section-page:has(.railway) .section-page__inner {
@@ -980,8 +1080,8 @@ a:hover > .pen-link,
   /* 긴 경력을 읽는 동안에도 기찻길은 화면에 남는다 */
   .railway__map {
     position: sticky;
-    top: 8px;
-    height: clamp(380px, calc(100svh - var(--nav-height) - 128px), 540px);
+    top: calc(var(--nav-height) + 8px);
+    height: clamp(360px, calc(100svh - var(--nav-height) - var(--tab-bar-height) - 40px), 540px);
     margin: 0 0 0 -4px;
   }
 
