@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FEATURED_LOGS, projectLogs, type ProjectLog } from "@/data/project-logs";
+import { PenFrame } from "@/components/doodle";
 import locale from "@/lib/i18n/locale";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { SafeImage } from "./safe-image";
@@ -52,7 +53,8 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
   };
 
   return (
-    <div className="devlog" style={{ "--tint": log?.color ?? "#F6D98B" } as CSSProperties}>
+    <div className="devlog pen-host" style={{ "--tint": log?.color ?? "#F6D98B" } as CSSProperties}>
+      <PenFrame seed={41} fill="#fff" />
       <div className="devlog__bar" aria-hidden="true">
         <i />
         <i />
@@ -70,7 +72,7 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
               aria-label={t(file.item.title, file.item.titleEn)}
               onClick={() => select(index)}
             >
-              {fileName(index)}
+              <span>{fileName(index)}</span>
             </button>
           ))}
           {hidden > 0 && (
@@ -96,11 +98,12 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
           {summary && <p className="devlog__summary">{summary}</p>}
 
           {log?.flow ? (
-            <Flow key={`${log.file}-${lang}`} flow={log.flow} />
+            <Flow key={`${log.file}-${lang}`} flow={log.flow} color={log.color} />
           ) : (
             image && (
-              <div className="devlog__shot">
+              <div className="devlog__shot pen-host">
                 <SafeImage key={image} src={image} alt="" fill sizes="(max-width: 700px) 100vw, 760px" style={{ objectPosition: SHOT_POSITIONS[item.title] }} />
+                <PenFrame seed={42} front />
               </div>
             )
           )}
@@ -135,7 +138,7 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
 }
 
 /** 만든 구조를 상자와 화살표로 보여주는 그림. 휴대폰에서는 위에서 아래로 흐른다. */
-function Flow({ flow }: { flow: NonNullable<ProjectLog["flow"]> }) {
+function Flow({ flow, color }: { flow: NonNullable<ProjectLog["flow"]>; color: string }) {
   const { t } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const [arrows, setArrows] = useState<string[]>([]);
@@ -164,9 +167,10 @@ function Flow({ flow }: { flow: NonNullable<ProjectLog["flow"]> }) {
           <span
             key={i}
             data-step
-            data-key={step.key || undefined}
+            className="pen-host"
             style={{ "--step": step.step + 1, "--lane": step.lane + 1 } as CSSProperties}
           >
+            <PenFrame seed={44 + i} fill={step.key ? color : "#fff"} />
             {t(step.label.ko, step.label.en)}
           </span>
         ))}
