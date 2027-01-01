@@ -1,9 +1,7 @@
 "use client";
 
 import { Doodle, PenFrame, type DoodleName } from "@/components/doodle";
-import { CopyLinkButton } from "@/components/shared/copy-link-button";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { projectSlug } from "@/lib/portfolio-project-content";
 import { SafeImage } from "./safe-image";
 import type { ProjectItem } from "./types";
 
@@ -24,12 +22,6 @@ export function ProjectCard({ item, onSelect }: { item: ProjectItem; onSelect: (
   const image = item.media?.type === "image" ? item.media.url : undefined;
   const summary = t(item.summary, item.summaryEn);
   const achievement = t(item.achievement, item.achievementEn);
-  const teamSize = t(item.teamSize, item.teamSizeEn);
-  const links = [
-    ["Live", item.liveUrl],
-    ["GitHub", item.githubUrl],
-    ["Blog", item.blogUrl],
-  ] as const;
 
   return (
     <article className="project-card">
@@ -55,21 +47,6 @@ export function ProjectCard({ item, onSelect }: { item: ProjectItem; onSelect: (
       </h3>
       {summary && <p>{summary}</p>}
       {achievement && <p className="project-card__achievement">{achievement}</p>}
-      <p className="byline">
-        {t(item.period, item.periodEn)}
-        {teamSize && <span>{teamSize}</span>}
-      </p>
-      <p className="link-row">
-        {links.map(
-          ([label, url]) =>
-            url && (
-              <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="pen-link">
-                {label}
-              </a>
-            ),
-        )}
-        <CopyLinkButton path={`/projects/${projectSlug(item)}`} />
-      </p>
     </article>
   );
 }
