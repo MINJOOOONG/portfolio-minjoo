@@ -6,7 +6,7 @@
 
 :root {
   --site-font-sans: "Maclog Hand Text", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --site-font-display: "Maclog Hand", var(--font-hand-cjk, "Maclog Hand"), "Pretendard Variable", "Pretendard", sans-serif;
+  --site-font-display: "Maclog Hand", var(--font-hand-cjk-title, "Maclog Hand"), "Pretendard Variable", "Pretendard", sans-serif;
 }
 
 @theme inline {
@@ -1004,17 +1004,19 @@
 :lang(zh) {
   --font-cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC";
   --font-hand-cjk: "LXGW WenKai";
+  --font-hand-cjk-title: "LXGW WenKai Title";
 }
 
 :lang(ja) {
   --font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP";
   --font-hand-cjk: "Zen Kurenaido";
+  --font-hand-cjk-title: "Zen Kurenaido Title";
 }
 
 :lang(zh),
 :lang(ja) {
   --site-font-sans: "Maclog Hand Text", var(--font-hand-cjk), var(--font-cjk), sans-serif;
-  --site-font-display: "Maclog Hand", var(--font-hand-cjk), var(--font-cjk), sans-serif;
+  --site-font-display: "Maclog Hand", var(--font-hand-cjk-title), var(--font-cjk), sans-serif;
 }
 
 :lang(zh) .rag-answer,
