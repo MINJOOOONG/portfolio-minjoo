@@ -157,7 +157,7 @@ export const projectData = [
   {
     title: "개인 기술 블로그 joodev",
     teamSize: "개인",
-    period: "2025.04 - 진행중",
+    period: "2026.03 - 진행중",
     summary: "기술 글 작성과 관리를 직접 운영하는 CMS형 개인 블로그입니다.",
     description: [
       "Next.js App Router와 TypeScript 기반으로 SSR과 React Server Component를 적용해 페이지별 데이터 흐름을 분리하고 불필요한 클라이언트 상태를 축소",
@@ -176,7 +176,7 @@ export const projectData = [
   {
     title: "E-commerce Backend Engineering",
     teamSize: "부트캠프 프로젝트",
-    period: "2025.01 - 2025.03",
+    period: "2026.02 - 2026.04",
     summary: "동시성 제어, 이벤트 기반 아키텍처, 데이터 정합성을 설계하고 구현한 이커머스 백엔드 프로젝트입니다.",
     description: [
       "Clean Architecture 기반 4-Layer 구조(Interfaces → Application → Domain → Infrastructure)로 도메인 로직과 인프라를 분리하고, 서비스 간 책임 경계를 명확히 설계",
