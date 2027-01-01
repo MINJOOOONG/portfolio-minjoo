@@ -236,24 +236,35 @@ export function NotebookPaper({ lines }: { /** 줄 간격과 첫 줄 위치 */ l
 }
 
 /* ── 경력 옆으로 지나가는 기찻길 ── */
-export function Railway() {
-  return <PenLayer draw={drawRailway} />;
-}
-
-function drawRailway(W: number, H: number) {
-  const small = W < 500;
+/** 기찻길의 치수. 기차를 움직이는 쪽과 그리는 쪽이 같이 쓴다. */
+export function railGeometry(width: number) {
+  const small = width < 500;
   const center = small ? 25 : 62;
   const swing = small ? 7 : 25;
   const period = small ? 230 : 330;
-  const gauge = small ? 7 : 11;
   const scale = small ? 0.62 : 0.95;
-  const trainTop = small ? 2 : 0;
-  const trainW = 64 * scale;
-  const trainH = 74 * scale;
-  const start = trainTop + trainH - 6;
+  return {
+    small,
+    gauge: small ? 7 : 11,
+    trainW: 64 * scale,
+    trainH: 74 * scale,
+    /** 높이 y에서 기찻길 한가운데의 x */
+    at: (y: number) => center + swing * Math.sin((y / period) * 2 * Math.PI),
+  };
+}
+
+/** 기찻길. stops는 역이 있는 높이다. */
+export function Railway({ stops }: { stops: number[] }) {
+  return <PenLayer draw={(w, h) => drawRailway(w, h, stops)} />;
+}
+
+function drawRailway(W: number, H: number, stops: number[]) {
+  const { small, gauge, at } = railGeometry(W);
+  const { loop } = DRAWINGS;
+  const dot = 2 * gauge + 8;
+  const start = stops[0] ?? 0;
   const random = seededRandom(5);
   const jitter = (a: number) => (random() - 0.5) * 2 * a;
-  const at = (y: number) => center + swing * Math.sin((y / period) * 2 * Math.PI);
   const normal = (y: number) => {
     const slope = (at(y + 1) - at(y - 1)) / 2;
     const length = Math.hypot(1, slope);
@@ -285,16 +296,16 @@ function drawRailway(W: number, H: number) {
           <path {...pen} d={d} strokeWidth={small ? 1.5 : 1.8} />
         </g>
       ))}
-      <g className="train">
-        <Doodle
-          name="train"
-          x={at(trainTop + trainH * 0.6) - trainW / 2}
-          y={trainTop}
-          width={trainW}
-          height={trainH}
-          line={1.7}
+      {stops.map((y) => (
+        <path
+          key={y}
+          {...pen}
+          d={stretch(loop.marks[0].d, dot / loop.size[0], dot / loop.size[1])}
+          transform={`translate(${at(y) - dot / 2} ${y - dot / 2})`}
+          fill="#fff"
+          strokeWidth={small ? 1.5 : 1.8}
         />
-      </g>
+      ))}
     </>
   );
 }

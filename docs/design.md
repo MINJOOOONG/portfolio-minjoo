@@ -43,7 +43,7 @@
 
 - Home: 사진이 든 맥북과 공책 메뉴
 - About: 줄 공책
-- Experience: 기찻길을 따라 회사를 최신순으로 나열
+- Experience: 회사를 최신순으로 하나씩 표시. 스크롤하면 기차가 내려가며 다음 회사로 바뀌고, 역을 눌러도 이동
 - Projects: 펜 테두리 카드, Projects와 Activities 탭
 - Skills: 분야별 그림과 글자 목록
 - Contact: 사진, 링크, 학력과 자격증
