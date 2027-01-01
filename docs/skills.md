@@ -131,7 +131,7 @@ Photoshop, Illustrator, Premiere Pro, Figma, Adobe XD
 |----------|-----------|
 | 포트폴리오 웹사이트 | Next.js, TypeScript, Three.js, Prisma, Neon, Python, FastAPI, TF-IDF, Groq API |
 | 개인 기술 블로그 joodev | Next.js, TypeScript, Prisma, PostgreSQL, TipTap, Vercel Blob |
-| E-commerce Backend | Java, Spring Boot, Kafka, Redis, PostgreSQL, REST API |
+| E-commerce Backend | Java, Spring Boot, Kafka, Redis, MySQL, REST API |
 | 아두이노 사회적 제품 | Arduino, Python, OpenCV, Hardware Prototype |
 | FSM/BT 게임 AI 분석 | Unity, C#, FSM, Behavior Tree, Profiler |
 | UNIST 해상 물류 창업 | Unity, Arduino, PM, UI/UX, Product Validation |

@@ -93,12 +93,14 @@ export const projectLogs: ProjectLog[] = [
       steps: [
         { label: { ko: "주문 대기열 (Redis)", en: "Order queue (Redis)" }, step: 0, lane: 0, key: true },
         { label: { ko: "주문 / 결제", en: "Order / payment" }, step: 1, lane: 0 },
+        { label: { ko: "쿠폰 요청", en: "Coupon request" }, step: 0, lane: 2 },
         { label: { ko: "Outbox", en: "Outbox" }, step: 1, lane: 2, key: true },
         { label: { ko: "Kafka", en: "Kafka" }, step: 2, lane: 2 },
-        { label: { ko: "실시간 랭킹 (Redis)", en: "Live ranking (Redis)" }, step: 3, lane: 2, key: true },
+        { label: { ko: "쿠폰 발급", en: "Coupon issued" }, step: 3, lane: 2 },
+        { label: { ko: "실시간 랭킹 (Redis)", en: "Live ranking (Redis)" }, step: 2, lane: 0, key: true },
         { label: { ko: "주간 / 월간 집계", en: "Weekly / monthly" }, step: 3, lane: 0 },
       ],
-      links: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
+      links: [[0, 1], [2, 3], [3, 4], [4, 5], [4, 6], [6, 7]],
     },
     entries: [
       {
@@ -113,22 +115,22 @@ export const projectLogs: ProjectLog[] = [
         title: { ko: "동시에 눌러도 어긋나지 않게", en: "Staying correct under simultaneous requests" },
         notes: [
           { ko: "쿠폰만 쓰이고 재고 차감은 실패할 수 있어서, 둘을 한 트랜잭션으로 묶었다", en: "A coupon could be used while the stock update failed, so I put both in one transaction" },
-          { ko: "좋아요는 충돌이 드물어서 낙관적 락과 재시도를 골랐다", en: "Likes rarely collide, so I chose optimistic locking with retries" },
+          { ko: "같은 사람이 좋아요를 동시에 여러 번 눌러도 하나만 저장되게 막았다", en: "Made repeated simultaneous likes from one person save only once" },
         ],
       },
       {
         date: { ko: "6주차", en: "Week 6" },
         title: { ko: "결제가 중간에 끊긴다면", en: "When a payment is cut off" },
         notes: [
-          { ko: "5분 넘게 멈춘 결제는 스케줄러가 결제사에 다시 물어보고, 실패면 재고까지 되돌린다", en: "A scheduler asks the payment provider about payments stuck for five minutes and restores stock if they failed" },
+          { ko: "1분 넘게 결과가 없는 결제는 스케줄러가 결제사에 다시 물어보고, 실패면 재고까지 되돌린다", en: "A scheduler asks the payment provider about payments with no result after a minute and restores stock if they failed" },
         ],
       },
       {
         date: { ko: "7주차", en: "Week 7" },
         title: { ko: "이벤트를 잃어버리지 않기", en: "Never losing an event" },
         notes: [
-          { ko: "저장은 됐는데 Kafka 전송이 실패하면 이벤트가 사라졌다", en: "If saving succeeded but sending to Kafka failed, the event was lost" },
-          { ko: "이벤트를 주문과 같은 DB에 먼저 적어 두고, 나중에 보내는 Outbox로 바꿨다", en: "Switched to an outbox: write the event to the database with the order, then send it" },
+          { ko: "쿠폰 요청은 저장됐는데 Kafka로 보내기 전에 서버가 꺼지면 이벤트가 사라진다", en: "If the server stops after saving a coupon request but before sending it to Kafka, the event is lost" },
+          { ko: "요청과 이벤트를 DB에 함께 적어 두고, 나중에 보내는 Outbox를 넣었다", en: "Added an outbox: save the request and event together in the database, then send later" },
         ],
       },
       {
@@ -142,7 +144,7 @@ export const projectLogs: ProjectLog[] = [
         date: { ko: "9주차", en: "Week 9" },
         title: { ko: "자정마다 비는 랭킹", en: "The ranking that emptied at midnight" },
         notes: [
-          { ko: "날짜가 바뀌면 랭킹이 텅 비어서, 전날 점수를 절반만 넘겨 시작하게 했다", en: "The ranking was empty after midnight, so each day starts with half of yesterday's scores" },
+          { ko: "날짜가 바뀌면 랭킹이 텅 비어서, 전날 점수의 10%를 넘겨 시작하게 했다", en: "The ranking was empty after midnight, so each day starts with 10% of yesterday's scores" },
         ],
       },
     ],
