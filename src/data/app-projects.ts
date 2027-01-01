@@ -225,7 +225,7 @@ export const appProjects: ProjectItem[] = [
     description: [
       "테스트 관리, 케이스 작성, 자동화 결과 확인이 서로 다른 도구에 나뉘는 불편을 해결",
       "사이트 주소나 공개 GitHub 저장소를 넣으면 화면, 입력칸, API를 읽어 케이스 초안을 작성",
-      "AI가 만든 케이스는 승인하기 전까지 테스트 런에 넣을 수 없음",
+      "AI가 쓴 자동 테스트 코드는 사람이 승인해야 실행됨",
     ],
     techStack: ["Next.js", "TypeScript", "Playwright", "Supabase", "PostgreSQL", "Anthropic SDK", "GitHub Actions", "Claude Code"],
     media: { type: "image", url: "/images/projects/qa-joo/01-overview.webp" },
@@ -239,7 +239,7 @@ export const appProjects: ProjectItem[] = [
       { type: "video", url: "/images/projects/qa-joo/demo.mp4", caption: "케이스 목록에서 테스트 런을 열고 결과를 기록하는 과정 (예시 데이터)" },
       { type: "section-heading", title: "02 — 주요 기능" },
       { type: "text", heading: "사람이 확인하는 AI 초안", body: [
-        "AI가 만든 케이스는 승인하기 전까지 테스트 런에 넣을 수 없음",
+        "AI가 쓴 자동 테스트 코드는 사람이 승인해야 실행됨",
         "부정, 경계값, 보안, 오류 처리 케이스를 40% 이상 포함하고 중복은 자동으로 제외",
       ] },
       { type: "image", url: "/images/projects/qa-joo/02-cases.webp", caption: "유형, 우선순위, 자동화 상태로 거르는 케이스 목록" },
@@ -268,7 +268,7 @@ export const appProjects: ProjectItem[] = [
       { type: "video", url: "/images/projects/qa-joo/demo.mp4", caption: "Opening a test run from the case list and recording a result (sample data)" },
       { type: "section-heading", title: "02 — Key features" },
       { type: "text", heading: "AI drafts, reviewed by people", body: [
-        "AI-written cases cannot enter a test run until someone approves them",
+        "AI-written automation code runs only after someone approves it",
         "At least 40% of drafts cover negative, boundary, security, or error cases, and duplicates are dropped",
       ] },
       { type: "image", url: "/images/projects/qa-joo/02-cases.webp", caption: "Cases filtered by type, priority, and automation status" },

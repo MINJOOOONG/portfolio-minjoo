@@ -1126,89 +1126,463 @@ a:hover > .pen-link,
 }
 
 /* ── Projects ── */
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 38px 34px;
+/* 코드 편집기에 펼친 개발일지 */
+.devlog {
+  --panel: #1d2127;
+  --panel-soft: #2c323b;
+  --panel-line: #3a414b;
+  --panel-text: #e9ecef;
+  --panel-muted: #a3adb8;
+  overflow: clip;
+  border: 1.8px solid var(--ink);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--panel-text);
 }
 
-.project-card {
-  position: relative;
+.devlog :focus-visible {
+  outline-color: var(--tint);
+  outline-offset: -3px;
+}
+
+.devlog__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--panel-line);
+  color: var(--panel-muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.devlog__bar i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e87a6e;
+}
+
+.devlog__bar i:nth-child(2) {
+  background: #f6c94c;
+}
+
+.devlog__bar i:nth-child(3) {
+  background: #7db98f;
+}
+
+.devlog__bar span {
+  margin-left: 8px;
+}
+
+.devlog__body {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+}
+
+.devlog__files {
   display: flex;
   flex-direction: column;
-  font-size: 15px;
-  line-height: 1.55;
+  padding: 14px 0;
+  border-right: 1px solid var(--panel-line);
 }
 
-.project-card__poster {
+.devlog__files button {
+  min-height: 44px;
+  padding: 6px 18px 6px 20px;
+  border-left: 3px solid transparent;
+  font-size: 17px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.devlog__files button:hover,
+.devlog__files [aria-current] {
+  background: var(--panel-soft);
+}
+
+.devlog__files [aria-current] {
+  border-left-color: var(--tint);
+  color: var(--tint);
+}
+
+.devlog__files .devlog__more {
+  margin-top: 8px;
+  border-top: 1px solid var(--panel-line);
+  color: var(--panel-muted);
+}
+
+.devlog__page {
+  min-width: 0;
+  padding: 26px 40px 34px;
+}
+
+.devlog__page > h3 {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.devlog__page > h3 span,
+.devlog h4 > span {
+  color: var(--panel-muted);
+}
+
+.devlog__summary {
+  margin-top: 4px;
+  color: #cdd4db;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.devlog__flow,
+.devlog__shot {
+  margin: 20px 0 26px;
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  background: #232830;
+}
+
+.devlog__flow {
+  padding: 24px 26px;
+}
+
+.devlog__steps {
+  position: relative;
   display: grid;
-  height: 176px;
-  margin-bottom: 11px;
-  place-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 58px);
+  gap: 14px 38px;
 }
 
-.project-card__poster img {
-  padding: 1px;
+.devlog__steps svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.devlog__steps path {
+  fill: none;
+  stroke: #dde2e8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.devlog__steps [data-step] {
+  display: grid;
+  grid-column: var(--step);
+  grid-row: var(--lane);
+  padding: 4px 8px;
+  border: 1.7px solid #dde2e8;
   border-radius: 7px;
+  background: var(--panel-soft);
+  font-size: 16px;
+  line-height: 1.25;
+  place-items: center;
+  text-align: center;
+}
+
+.devlog__steps [data-key] {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.devlog__shot {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+}
+
+.devlog__shot img {
   object-fit: cover;
   object-position: top;
 }
 
-.project-card h3 button {
+.devlog__entries {
+  display: grid;
+  gap: 20px;
+}
+
+.devlog h4 {
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.devlog time {
+  margin-right: 12px;
+  color: var(--tint);
+}
+
+.devlog__entries ul {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.devlog__entries ul li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.devlog__entries ul li::before {
+  position: absolute;
+  left: 3px;
+  color: var(--panel-muted);
+  content: "*";
+}
+
+.devlog__stack {
+  margin-top: 26px;
+  color: var(--panel-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.devlog__open {
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--tint);
+  font-size: 18px;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 960px) {
+  .devlog__body {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .devlog__page {
+    padding: 22px 24px 28px;
+  }
+
+  .devlog__steps {
+    column-gap: 26px;
+  }
+}
+
+@media (max-width: 700px) {
+  .devlog__body {
+    display: block;
+  }
+
+  .devlog__bar {
+    font-size: 14px;
+  }
+
+  .devlog__files {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-line);
+  }
+
+  .devlog__files button {
+    padding: 6px 8px 6px 12px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .devlog__files .devlog__more {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .devlog__page {
+    padding: 18px 16px 22px;
+  }
+
+  .devlog__page > h3 {
+    font-size: 25px;
+  }
+
+  .devlog__summary,
+  .devlog__entries ul,
+  .devlog__stack {
+    color: var(--panel-text);
+    font-size: var(--mobile-text);
+    line-height: 1.65;
+  }
+
+  .devlog__flow {
+    padding: 16px 12px;
+  }
+
+  /* 위에서 아래로 흐르게 줄과 칸을 바꾼다 */
+  .devlog__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 52px);
+    gap: 26px 10px;
+  }
+
+  .devlog__steps [data-step] {
+    grid-column: var(--lane);
+    grid-row: var(--step);
+    padding: 3px 4px;
+    font-size: 14px;
+  }
+
+  .devlog__shot {
+    height: 180px;
+  }
+
+  .devlog h4 {
+    font-size: 18px;
+  }
+
+  .devlog time {
+    display: block;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .devlog h4 > span {
+    display: none;
+  }
+
+  .devlog__open {
+    font-size: 16px;
+  }
+}
+
+/* ── Activities ── */
+.clothesline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 30px;
+}
+
+/* 줄은 칸마다 이어 그려서 한 줄로 보인다 */
+.clothesline > li {
+  position: relative;
+  isolation: isolate;
+  padding: 18px 16px 0;
+}
+
+.clothesline__card {
+  padding: 13px 13px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  rotate: -1.6deg;
+  transform-origin: top;
+  transition: rotate 0.25s;
+}
+
+.clothesline > li:nth-child(3n + 2) .clothesline__card {
+  rotate: 1.1deg;
+}
+
+.clothesline > li:nth-child(3n) .clothesline__card {
+  rotate: -0.8deg;
+}
+
+.clothesline > li .clothesline__card:hover {
+  rotate: 0deg;
+}
+
+.clothesline__clip {
+  position: absolute;
+  top: -15px;
+  left: calc(50% - 6px);
+  z-index: 2;
+  width: 12px;
+  height: 30px;
+}
+
+.clothesline__photo {
+  position: relative;
+  display: grid;
+  height: 196px;
+  overflow: hidden;
+  place-items: center;
+}
+
+.clothesline__photo img {
+  object-fit: cover;
+}
+
+.clothesline h3 {
+  margin-top: 10px;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.clothesline h3 button {
   text-align: left;
 }
 
-/* 카드 어디를 눌러도 열린다 */
-.project-card h3 button::after {
+/* 사진 어디를 눌러도 열린다 */
+.clothesline h3 button::after {
   position: absolute;
   inset: 0;
   z-index: 1;
   content: "";
 }
 
-.project-card h3 button:focus-visible {
+.clothesline h3 button:focus-visible {
   outline: none;
 }
 
-.project-card h3 button:focus-visible::after {
+.clothesline h3 button:focus-visible::after {
   outline: 2px solid var(--ink);
-  outline-offset: 6px;
+  outline-offset: 4px;
 }
 
-.project-card:hover h3 span {
+.clothesline__card:hover h3 span {
   text-decoration: underline;
   text-decoration-thickness: 1.6px;
   text-underline-offset: 5px;
 }
 
-.project-card > p {
+.clothesline p {
   color: #333;
 }
 
-.project-card > .project-card__achievement {
-  margin-top: 5px;
-  color: var(--ink-soft);
-}
-
-@media (max-width: 960px) {
-  .project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 700px) {
-  .project-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
+  .clothesline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 -10px;
+    row-gap: 24px;
   }
 
-  .project-card {
+  .clothesline > li {
+    padding: 18px 7px 0;
+  }
+
+  .clothesline > li:nth-child(n) .clothesline__card {
+    rotate: -1.2deg;
+  }
+
+  .clothesline > li:nth-child(even) .clothesline__card {
+    rotate: 1deg;
+  }
+
+  .clothesline__card {
+    padding: 9px 9px 11px;
     font-size: var(--mobile-text);
-    line-height: 1.65;
   }
 
-  .project-card > p {
+  .clothesline__photo {
+    height: 112px;
+  }
+
+  .clothesline h3 {
+    font-size: 17px;
+  }
+
+  .clothesline p {
     color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clothesline__card {
+    transition: none;
   }
 }
 

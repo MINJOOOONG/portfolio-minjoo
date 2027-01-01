@@ -7,7 +7,8 @@ import { Loop, Wave } from "@/components/doodle";
 import { SectionPage } from "@/components/shared/section-page";
 import { isArticleProject } from "@/lib/project-groups";
 import { projectSlug } from "@/lib/portfolio-project-content";
-import { ProjectCard } from "./project-card";
+import { Clothesline } from "./clothesline";
+import { DevLog } from "./dev-log";
 import { ProjectModal } from "./project-modal";
 import type { ProjectsProps } from "./types";
 
@@ -100,7 +101,11 @@ export const Projects = memo(function Projects({ items }: ProjectsProps) {
   const tabs = (
     <div className="tabs">
       {TABS.map(({ source, label }) => (
-        <button key={source} type="button" aria-pressed={tab === source} onClick={() => setTab(source)}>
+        <button key={source} type="button" aria-pressed={tab === source} onClick={(event) => {
+          setTab(source);
+          const scroller = event.currentTarget.closest("[data-scroller]");
+          if (scroller) scroller.scrollTop = 0;
+        }}>
           {tab === source ? (
             <Loop>
               <Wave>{label}</Wave>
@@ -116,11 +121,11 @@ export const Projects = memo(function Projects({ items }: ProjectsProps) {
   return (
     <>
       <SectionPage title="Projects" aside={tabs}>
-        <div className="project-grid">
-          {(tab === "activity" ? activityItems : projectItems).map((item, i) => (
-            <ProjectCard key={item.title} item={item} onSelect={() => handleSelect(tab, i)} />
-          ))}
-        </div>
+        {tab === "activity" ? (
+          <Clothesline items={activityItems} onOpen={(item) => handleSelect("activity", activityItems.indexOf(item))} />
+        ) : (
+          <DevLog items={projectItems} onOpen={(item) => handleSelect("project", projectItems.indexOf(item))} />
+        )}
       </SectionPage>
 
       <AnimatePresence>

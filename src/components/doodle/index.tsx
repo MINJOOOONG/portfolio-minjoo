@@ -60,7 +60,7 @@ export function Doodle({ name, width, height = width, line = 1.6, tint = "none",
 }
 
 /* ── 부모 요소 크기에 맞춰 그리는 층 ── */
-function PenLayer({
+export function PenLayer({
   draw,
   front = false,
 }: {
