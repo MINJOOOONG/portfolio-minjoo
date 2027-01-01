@@ -18,12 +18,17 @@ const locale = {
 
 
   // ── experience.tsx ──
+  "experience.say": { ko: "인생은 여행이야!", en: "Life is a journey!", zh: "人生就是旅行！", ja: "人生は旅だよ！" },
   "experience.toot": { ko: "뿌뿌!", en: "Toot toot!", zh: "呜呜！", ja: "ポッポー！" },
   "experience.soundOn": { ko: "기차 소리 켜기", en: "Turn train sound on", zh: "打开火车声音", ja: "汽車の音をオンにする" },
   "experience.soundOff": { ko: "기차 소리 끄기", en: "Turn train sound off", zh: "关闭火车声音", ja: "汽車の音をオフにする" },
 
   // ── projects.tsx ──
   "projects.imageFallback": { ko: "이미지를 불러올 수 없습니다", en: "Unable to load image", zh: "无法加载图片", ja: "画像を読み込めません" },
+  "projects.logFiles": { ko: "개발일지 파일", en: "Development log files", zh: "开发日志文件", ja: "開発日誌のファイル" },
+  "projects.logMore": { ko: "다른 프로젝트 {n}개", en: "{n} more projects", zh: "其他 {n} 个项目", ja: "ほかのプロジェクト {n}件" },
+  "projects.logLess": { ko: "접기", en: "Show less", zh: "收起", ja: "閉じる" },
+  "projects.logOpen": { ko: "자세히 보기", en: "See details", zh: "查看详情", ja: "詳しく見る" },
   "projects.overview": { ko: "프로젝트 개요", en: "Project Overview", zh: "项目概述", ja: "プロジェクト概要" },
   "projects.implementation": { ko: "주요 구현", en: "Key Implementation", zh: "主要实现", ja: "主な実装" },
   "projects.technicalChallenges": { ko: "기술적 고민", en: "Technical Challenges", zh: "技术挑战", ja: "技術的な課題" },

@@ -57,7 +57,7 @@ test("request byte limit cannot be bypassed by missing Content-Length", async ()
 
 test("portfolio content is complete and every project address is unique", () => {
   const projects = getProjects();
-  assert.equal(projects.length, 13);
+  assert.equal(projects.length, 20);
   assert.equal(new Set(projects.map(project => projectSlug(project))).size, projects.length);
   for (const project of projects) {
     assert.ok(project.summary && project.description.length && project.period, project.title);

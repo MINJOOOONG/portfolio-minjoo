@@ -156,10 +156,13 @@ export function ContentBlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
                 transition={{ duration: 0.3, delay: 0.1 + i * 0.04 }}
               >
                 <video
-                  src={block.url}
+                  // 첫 화면이 비어 보이지 않도록 조금 지난 장면을 먼저 보여준다.
+                  src={`${block.url}#t=0.5`}
                   controls
+                  playsInline
                   preload="metadata"
-                  className="w-full rounded-lg border border-[var(--notion-hairline)]"
+                  aria-label={block.caption || locale["projects.media"][lang]}
+                  className="pj-content-video"
                 />
                 {block.caption && (
                   <figcaption className="pj-content-caption">{block.caption}</figcaption>

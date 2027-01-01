@@ -1,6 +1,7 @@
 import type { ExperienceItem } from "@/components/sections/experience";
 import type { CertificationItem, EducationItem } from "@/components/sections/education";
 import type { ProjectItem } from "@/components/sections/projects/types";
+import { appProjects } from "./app-projects";
 import { notionProjectAssets } from "../../prisma/notion-project-assets";
 
 // 포트폴리오 본문의 단일 원천. 내용을 바꾸려면 이 파일을 수정하고 배포한다.
@@ -152,6 +153,7 @@ export const projectData = [
     liveUrl: "https://portfolio-minjoo.vercel.app",
     ...notionProjectAssets.portfolioWebsite,
   },
+  ...appProjects,
   {
     title: "개인 기술 블로그 joodev",
     teamSize: "개인",
@@ -187,7 +189,7 @@ export const projectData = [
     techStack: ["Java", "Spring Boot", "Kafka", "Redis", "PostgreSQL", "REST API"],
     achievement: "동시 100건 오버셀 0건, Outbox 기반 이벤트 무손실, O(log N) 실시간 랭킹",
     role: "백엔드 구조 설계 및 기능 구현",
-    githubUrl: "https://github.com/MINJOOOONG",
+    githubUrl: "https://github.com/MINJOOOONG/E-commerce-Backend-",
     ...notionProjectAssets.ecommerceBackend,
   },
   {
@@ -360,16 +362,16 @@ export const projectData = [
   {
     title: "ReviewForge",
     teamSize: "개인 / 해커톤",
-    period: "2026.08",
+    period: "2026.08 - 2026.09",
     summary: "블로거 체험단 신청부터 리뷰 작성, 미션 준수 검증까지 자동화하는 AI 크리에이터 에이전트입니다.",
     description: [
-      "캠페인 URL을 입력하면 Bright Data로 페이지를 크롤링하고 Qwen Cloud로 캠페인 요구사항을 분석해 3가지 맞춤 신청 메시지를 자동 생성",
-      "방문 사진과 개인 메모를 업로드하면 Nosana GPU 추론으로 미디어를 분석하고, 캠페인 요구사항·사진·메모를 결합해 실체험 기반 리뷰 초안을 생성",
-      "Daytona 샌드박스에서 사진/영상 수, 글 길이, 키워드, 해시태그, 링크, 조건부 미션을 결정론적으로 검증하는 Mission Compliance QA 구현",
-      "Bright Data → Qwen Cloud(Apply), Bright Data → Nosana → Qwen Cloud → Daytona(Write Review) 순서의 스폰서 통합 파이프라인 설계",
-      "API 키 없이도 전체 흐름을 체험할 수 있는 Demo Mode를 제공해 심사위원과 사용자가 바로 테스트 가능하도록 구현",
+      "캠페인 주소를 넣으면 모집 글을 직접 읽어 요구사항을 정리하고, 내 강점을 담은 신청 문구를 작성",
+      "방문 사진과 메모를 캠페인 요구사항과 합쳐, 지어내지 않은 실제 경험으로 리뷰 초안을 작성",
+      "사진·영상 수, 글 길이, 키워드, 해시태그, 링크, 조건부 미션을 코드로 하나씩 확인하는 검사 기능 구현",
+      "해커톤에서는 Bright Data, Qwen Cloud, Nosana, Daytona를 연결한 파이프라인으로 출품",
+      "해커톤 뒤에는 신청과 후기 작성을 앱 안의 엔진으로 옮겨, 외부 API 키 없이도 안정적으로 동작하게 개선",
     ],
-    techStack: ["Next.js", "TypeScript", "Bright Data", "Qwen Cloud", "Nosana", "Daytona", "Python", "CSS"],
+    techStack: ["Next.js", "TypeScript", "CSS", "Bright Data", "Qwen Cloud", "Nosana", "Daytona"],
     achievement: "AgentForge Seoul 해커톤 출품, 4개 스폰서 API 통합 파이프라인 구현",
     role: "기획, 풀스택 구현, 스폰서 API 통합",
     githubUrl: "https://github.com/MINJOOOONG/reviewforge-agentforge-seoul",

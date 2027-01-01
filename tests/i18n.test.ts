@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aboutContentEn, educationData, experienceData, skillNamesEn } from "../src/data/portfolio-data";
+import { activityPhotos } from "../src/data/activity-photos";
+import { appProjects } from "../src/data/app-projects";
+import { aboutContentEn, educationData, experienceData, projectData, skillNamesEn } from "../src/data/portfolio-data";
+import { projectLogs } from "../src/data/project-logs";
 import { projectTranslations } from "../src/data/project-translations";
 import { DEFAULT_LANG, LANGUAGES } from "../src/lib/i18n/languages";
 import locale from "../src/lib/i18n/locale";
@@ -25,11 +28,19 @@ function collectText(value: unknown, found = new Set<string>()): Set<string> {
 const english = collectText([
   aboutContentEn,
   Object.values(projectTranslations),
+  appProjects.map((project) => Object.entries(project).flatMap(([key, value]) => (key.endsWith("En") ? [value] : []))),
   experienceData.map(({ summaryEn, achievementsEn, role, statusEn, period }) => [
     summaryEn, achievementsEn, role, statusEn, /[A-Za-z]/.test(period) ? period : [],
   ]),
   educationData.map(({ schoolEn, majorEn }) => [schoolEn, majorEn]),
   Object.values(skillNamesEn),
+  activityPhotos.map(({ line }) => line.en),
+  projectLogs.map(({ flow, entries }) => [
+    flow?.steps.map(({ label }) => label.en),
+    entries.map(({ date, title, notes }) => [
+      date && /[A-Za-z]/.test(date.en) ? date.en : [], title.en, notes.map(({ en }) => en),
+    ]),
+  ]),
 ]);
 
 test("English is the default of the four site languages", () => {
@@ -48,6 +59,11 @@ for (const [lang, messages] of Object.entries({ zh, ja } as Record<string, Messa
     assert.deepEqual(Object.values(messages).filter((text) => /[가-힣]/.test(text)), []);
   });
 }
+
+test("every log and photo belongs to a project on the site", () => {
+  const titles = new Set(projectData.map(({ title }) => title));
+  assert.deepEqual([...projectLogs, ...activityPhotos].filter(({ title }) => !titles.has(title)).map(({ title }) => title), []);
+});
 
 test("localize translates nested text and leaves addresses and code alone", () => {
   const block = { type: "code", title: "Hello", code: "const a = 1;", links: [{ url: "https://a.invalid" }] };

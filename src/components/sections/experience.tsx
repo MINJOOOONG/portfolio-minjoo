@@ -6,6 +6,7 @@ import { SectionPage, TagLine } from "@/components/shared/section-page";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
 import { tootHorn } from "@/lib/train-horn";
+import { cn } from "@/lib/utils";
 
 export interface ExperienceItem {
   company: string;
@@ -77,7 +78,7 @@ function SoundButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 /** 글 길이에 맞춰 역에 머무는 시간(ms) */
 function stayTime(station: Element | undefined) {
   const length = station?.textContent?.length ?? 0;
-  return Math.min(14_000, Math.max(6_000, length * 16));
+  return Math.min(9_000, Math.max(5_000, length * 14));
 }
 
 export const Experience = memo(function Experience({ items: latestFirst }: ExperienceProps) {
@@ -89,7 +90,9 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
   const [active, setActive] = useState(0);
   const [moving, setMoving] = useState(false);
   const [sound, setSound] = useState(true);
-  /** 방문자가 직접 누르기 전까지는 기차가 알아서 다음 역으로 간다 */
+  /** 경력 화면에 들어와 있는지 */
+  const [here, setHere] = useState(false);
+  /** 방문자가 직접 누르거나 글을 내려 읽기 전까지는 기차가 알아서 다음 역으로 간다 */
   const [auto, setAuto] = useState(true);
   // 기차가 앞으로 달리도록 예전 회사부터 놓는다
   const items = [...latestFirst].reverse();
@@ -108,7 +111,8 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
         train.style.height = `${size.height}px`;
         train.style.transform = `translate(${at(y) - size.center}px, ${y - size.height}px)`;
         train.style.setProperty("--tilt", `${Math.atan((at(y - 1) - at(y + 1)) / 2)}rad`);
-        train.dataset.side = "down";
+        // 말풍선은 글을 가리지 않게 기찻길 위에, 자리가 남는 쪽으로 띄운다
+        train.dataset.side = y < line.offsetHeight / 2 ? "below" : "above";
         return;
       }
       const width = line.offsetWidth;
@@ -148,10 +152,47 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     return () => observer.disconnect();
   }, [place]);
 
+  // 화면에 들어올 때마다 기차가 첫 역으로 들어오며 출발한다
+  const enterRef = useRef(() => {});
+  useEffect(() => {
+    enterRef.current = () => {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        place(-0.45);
+        setMoving(true);
+      }
+      setAuto(true);
+      setHere(true);
+      depart(0);
+    };
+  }, [depart, place]);
+
+  useEffect(() => {
+    const page = rootRef.current?.closest(".section-page");
+    if (!page) return;
+    let arriving: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(arriving);
+        // 다른 화면으로 가는 길에 지나치기만 할 때는 출발하지 않는다
+        if (entry.intersectionRatio >= 0.5) arriving = setTimeout(() => enterRef.current(), 350);
+        else if (!entry.isIntersecting) {
+          setHere(false);
+          page.scrollTo({ top: 0 });
+        }
+      },
+      { threshold: [0, 0.5] },
+    );
+    observer.observe(page);
+    return () => {
+      clearTimeout(arriving);
+      observer.disconnect();
+    };
+  }, []);
+
   // 고른 역까지 기차가 달린다
   useEffect(() => {
     const from = positionRef.current;
-    if (from === active) return;
+    if (!here || from === active) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       place(active);
       return;
@@ -169,41 +210,30 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       else setMoving(false);
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, place]);
+  }, [active, here, place]);
 
-  // 화면에 보이는 동안만 시간을 재고, 글을 읽느라 움직이면 조금 더 기다린다
+  // 역마다 잠시 머물다가 다음 역으로 떠난다
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !auto || active >= count - 1) return;
+    if (!root || !here || !auto || active >= count - 1) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const stay = stayTime(root.querySelectorAll(".station")[active]);
     let waited = 0;
-    let visible = false;
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
-    const wait = () => {
-      waited = Math.min(waited, stay - 3_000);
-    };
     const timer = setInterval(() => {
-      if (!visible || document.hidden) return;
+      if (document.hidden) return;
       waited += 250;
       if (waited >= stay) depart(active + 1);
     }, 250);
-    observer.observe(root);
-    root.addEventListener("pointermove", wait);
     // 글을 읽으려고 화면을 내리면 그 역에 머문다
     const scroller = root.closest(".section-page");
     const stayHere = () => setAuto(false);
     scroller?.addEventListener("scroll", stayHere);
     return () => {
       clearInterval(timer);
-      observer.disconnect();
       scroller?.removeEventListener("scroll", stayHere);
-      root.removeEventListener("pointermove", wait);
     };
-  }, [active, auto, count, depart]);
+  }, [active, auto, count, depart, here]);
 
   if (count === 0) return null;
 
@@ -218,10 +248,10 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
                 <Doodle name="catTrain" width={158} height={104} line={1.8} className="railway__train-body railway__train-body--side" />
                 <Doodle name="catTrainDown" width={72} height={154} line={1.5} className="railway__train-body railway__train-body--down" />
               </div>
-              {moving && (
-                <span className="railway__toot pen-host" aria-hidden="true">
+              {here && (
+                <span key={moving ? "toot" : "say"} className={cn("railway__bubble pen-host", moving && "railway__bubble--toot")} aria-hidden="true">
                   <PenFrame fill="#fff" />
-                  {locale["experience.toot"][lang]}
+                  {locale[moving ? "experience.toot" : "experience.say"][lang]}
                 </span>
               )}
             </div>
