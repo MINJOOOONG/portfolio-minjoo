@@ -229,7 +229,8 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
       if (isInsideModal(target)) return true;
       if (
         target instanceof HTMLElement &&
-        target.closest(INTERACTIVE_SELECTOR)
+        // data-tap: 누르면 반응하지만, 그 위에서 시작한 스크롤은 막지 않는 요소
+        target.closest(`${INTERACTIVE_SELECTOR}, [data-tap]`)
       ) {
         return true;
       }
