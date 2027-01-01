@@ -657,7 +657,8 @@ a:hover > .pen-link,
 }
 
 /* ── Experience: 기찻길 ── */
-/* 위에는 고양이 기차가 달리는 기찻길, 아래에는 기차가 선 역의 경력 */
+/* 위에는 고양이 기차가 달리는 기찻길, 아래에는 기차가 선 역의 경력.
+   휴대폰에서는 왼쪽 기찻길로 기차가 내려오고 오른쪽에 경력을 놓는다. */
 .section-page:has(.railway) {
   padding-bottom: 32px;
 }
@@ -706,6 +707,10 @@ a:hover > .pen-link,
   transform-origin: 50% 100%;
 }
 
+.railway__train-body--down {
+  display: none;
+}
+
 .railway__toot {
   position: absolute;
   top: -8px;
@@ -713,6 +718,7 @@ a:hover > .pen-link,
   padding: 2px 12px;
   font-family: var(--font-display);
   font-size: 20px;
+  width: max-content;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -726,6 +732,8 @@ a:hover > .pen-link,
   position: relative;
   z-index: 3;
   display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   height: 100%;
 }
 
@@ -898,9 +906,45 @@ a:hover > .pen-link,
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 700px) {
+  .railway {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  /* 긴 경력을 읽는 동안에도 기찻길은 화면에 남는다 */
   .railway__map {
-    height: 92px;
+    position: sticky;
+    top: 8px;
+    height: clamp(380px, calc(100svh - var(--nav-height) - 128px), 540px);
+    margin: 0 0 0 -4px;
+  }
+
+  .railway__stops {
+    grid-auto-rows: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+
+  .railway__train-body--side {
+    display: none;
+  }
+
+  .railway__train-body--down {
+    display: block;
+  }
+
+  .railway__train[data-side="down"] .railway__toot {
+    top: -4px;
+    left: calc(100% - 10px);
+  }
+
+  .station h3 {
+    font-size: 25px;
+  }
+
+  .station__summary {
+    font-size: 18px;
   }
 }
 

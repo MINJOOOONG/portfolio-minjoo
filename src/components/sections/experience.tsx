@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Doodle, Loop, PenFrame, railGeometry, Railway } from "@/components/doodle";
+import { Doodle, Loop, PenFrame, railGeometry, downRailGeometry, Railway } from "@/components/doodle";
 import { SectionPage, TagLine } from "@/components/shared/section-page";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
@@ -112,11 +112,21 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       const line = lineRef.current;
       const train = trainRef.current;
       if (!line || !train || line.offsetWidth === 0) return;
+      positionRef.current = position;
+      if (line.offsetHeight > line.offsetWidth) {
+        const { train: size, stop, at } = downRailGeometry(line.offsetHeight, count);
+        const y = stop(position);
+        train.style.width = `${size.width}px`;
+        train.style.height = `${size.height}px`;
+        train.style.transform = `translate(${at(y) - size.center}px, ${y - size.height}px)`;
+        train.style.setProperty("--tilt", `${Math.atan((at(y - 1) - at(y + 1)) / 2)}rad`);
+        train.dataset.side = "down";
+        return;
+      }
       const width = line.offsetWidth;
       const { scale, stop, at } = railGeometry(width, count);
       const x = stop(position);
       const [trainW, trainH] = [158 * scale, 104 * scale];
-      positionRef.current = position;
       train.style.width = `${trainW}px`;
       train.style.height = `${trainH}px`;
       train.style.transform = `translate(${x - trainW / 2}px, ${at(x) - trainH}px)`;
@@ -134,6 +144,12 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     },
     [sound],
   );
+
+  /** 직접 고른 역은 경력을 처음부터 읽을 수 있게 위로 올려 보여준다 */
+  const visit = (next: number) => {
+    rootRef.current?.closest(".section-page")?.scrollTo({ top: 0 });
+    depart(next);
+  };
 
   // 기찻길 크기가 바뀌면 기차를 다시 올려놓는다
   useEffect(() => {
@@ -206,7 +222,8 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
             <Railway count={count} active={active} />
             <div className="railway__train" ref={trainRef}>
               <div className="train">
-                <Doodle name="catTrain" width={158} height={104} line={1.8} className="railway__train-body" />
+                <Doodle name="catTrain" width={158} height={104} line={1.8} className="railway__train-body railway__train-body--side" />
+                <Doodle name="catTrainDown" width={72} height={154} line={1.5} className="railway__train-body railway__train-body--down" />
               </div>
               {moving && (
                 <span className="railway__toot pen-host" aria-hidden="true">
@@ -216,10 +233,10 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
               )}
             </div>
           </div>
-          <ol className="railway__stops" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
+          <ol className="railway__stops">
             {items.map((item, i) => (
               <li key={`${item.company}-${item.period}`}>
-                <button type="button" aria-current={i === active ? "step" : undefined} onClick={() => depart(i)}>
+                <button type="button" aria-current={i === active ? "step" : undefined} onClick={() => visit(i)}>
                   <span className="railway__name">{item.company}</span>
                   <span className="railway__period">{t(item.period, item.period)}</span>
                 </button>

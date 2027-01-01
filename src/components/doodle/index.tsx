@@ -252,14 +252,56 @@ export function railGeometry(width: number, count: number) {
   };
 }
 
+/** 세로 기찻길에서 높이 y의 가로 위치 */
+const downRailAt = (y: number) => 28 + 3 * Math.sin(y / 42);
+
+/** 모바일의 세로 기찻길. 기차는 앞모습으로 위에서 아래로 내려온다. */
+export function downRailGeometry(height: number, count: number) {
+  const train = { width: 72 * 0.8, height: 154 * 0.8, center: 34 * 0.8 };
+  const first = train.height + 4;
+  return {
+    train,
+    /** 기차 앞바퀴가 서는 높이 */
+    stop: (i: number) => first + ((height - 6 - first) * i) / Math.max(1, count - 1),
+    at: downRailAt,
+  };
+}
+
 const SIGN_TINTS = ["#E8776B", "#6BA4C9", "#67B69B", "#9B8AC9"];
 const ROOF_TINTS = ["#6BA4C9", "#E8776B", "#9B8AC9"];
 
-/** 역이 count개 있는 기찻길. 기차가 선 역 둘레의 팻말과 집은 기차에 가리므로 감춘다. */
+/** 역이 count개 있는 기찻길. 자리가 세로로 길면 세로로 그린다. */
 export function Railway({ count, active }: { count: number; active: number }) {
-  return <PenLayer draw={(w) => drawRailway(w, count, active)} />;
+  return <PenLayer draw={(w, h) => (h > w ? drawDownRailway(h) : drawRailway(w, count, active))} />;
 }
 
+function drawDownRailway(H: number) {
+  const random = seededRandom(5);
+  const rail = (side: number) => {
+    const n = Math.round(H / 14);
+    return smooth(
+      Array.from({ length: n + 1 }, (_, i) => {
+        const y = (i * H) / n;
+        return [downRailAt(y) + side + (random() - 0.5) * 0.8, y];
+      }),
+    );
+  };
+  let sleepers = "";
+  for (let y = 4; y < H - 8; y += 15) {
+    const tilt = (random() - 0.5) * 1.6;
+    sleepers += `M${(downRailAt(y) - 12).toFixed(1)} ${y}l24 ${tilt.toFixed(1)}q2.5 0 2.5 3t-2.5 3l-24 ${(-tilt).toFixed(1)}q-2.5 0 -2.5 -3t2.5 -3Z`;
+  }
+
+  return (
+    <>
+      <path {...pen} d={sleepers} fill="#C99A6B" strokeWidth={1.4} />
+      <path {...pen} d={rail(-8)} strokeWidth={1.7} />
+      <path {...pen} d={rail(8)} strokeWidth={1.7} />
+    </>
+  );
+}
+
+/** 기차가 선 역 둘레의 팻말과 집은 기차에 가리므로 감춘다. */
 function drawRailway(W: number, count: number, active: number) {
   const { scale, stop, at } = railGeometry(W, count);
   const small = scale < 0.8;
