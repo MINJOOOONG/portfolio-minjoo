@@ -11,7 +11,7 @@
         "about.md"
       ],
       "status": "pass",
-      "top_score": 0.8617
+      "top_score": 0.8603
     },
     {
       "category": "answerable",
@@ -23,7 +23,7 @@
         "qa-minjoo-helper.md"
       ],
       "status": "pass",
-      "top_score": 0.6537
+      "top_score": 0.6538
     },
     {
       "category": "answerable",
@@ -45,7 +45,7 @@
         "loopers-backend.md"
       ],
       "status": "pass",
-      "top_score": 0.6057
+      "top_score": 0.6082
     },
     {
       "category": "answerable",
@@ -66,7 +66,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.8669
+      "top_score": 0.8668
     },
     {
       "category": "answerable",
@@ -78,7 +78,7 @@
         "ai-lab.md"
       ],
       "status": "pass",
-      "top_score": 0.9228
+      "top_score": 1.0
     },
     {
       "category": "answerable",
@@ -88,7 +88,7 @@
         "experience.md"
       ],
       "status": "pass",
-      "top_score": 0.5403
+      "top_score": 0.5406
     },
     {
       "category": "answerable",
@@ -113,7 +113,7 @@
         "portfolio-site.md"
       ],
       "status": "pass",
-      "top_score": 0.9392
+      "top_score": 0.939
     },
     {
       "category": "answerable",
@@ -136,7 +136,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.9376
+      "top_score": 0.9409
     },
     {
       "category": "answerable",
@@ -146,7 +146,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.6847
+      "top_score": 0.6783
     },
     {
       "category": "answerable",
@@ -156,7 +156,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.9799
+      "top_score": 0.9808
     },
     {
       "category": "korean_paraphrase",
@@ -168,7 +168,7 @@
         "qa-minjoo-helper.md"
       ],
       "status": "pass",
-      "top_score": 0.972
+      "top_score": 0.9721
     },
     {
       "category": "korean_paraphrase",
@@ -178,7 +178,7 @@
         "loopers-backend.md"
       ],
       "status": "pass",
-      "top_score": 0.5656
+      "top_score": 0.5674
     },
     {
       "category": "korean_paraphrase",
@@ -189,7 +189,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.7459
+      "top_score": 0.7481
     },
     {
       "category": "korean_paraphrase",
@@ -199,7 +199,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.4568
+      "top_score": 0.4573
     },
     {
       "category": "korean_paraphrase",
@@ -209,7 +209,7 @@
         "experience.md"
       ],
       "status": "pass",
-      "top_score": 0.5441
+      "top_score": 0.5439
     },
     {
       "category": "korean_paraphrase",
@@ -220,7 +220,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.5039
+      "top_score": 0.6135
     },
     {
       "category": "korean_paraphrase",
@@ -230,7 +230,7 @@
         "experience.md"
       ],
       "status": "pass",
-      "top_score": 0.4329
+      "top_score": 0.4333
     },
     {
       "category": "english",
@@ -252,7 +252,7 @@
         "experience.md"
       ],
       "status": "pass",
-      "top_score": 0.9389
+      "top_score": 0.9392
     },
     {
       "category": "english",
@@ -262,7 +262,7 @@
         "loopers-backend.md"
       ],
       "status": "pass",
-      "top_score": 0.6185
+      "top_score": 0.6187
     },
     {
       "category": "english",
@@ -272,7 +272,7 @@
         "projects.md"
       ],
       "status": "pass",
-      "top_score": 0.5639
+      "top_score": 0.5637
     },
     {
       "category": "english",
@@ -354,7 +354,7 @@
         "resume.md"
       ],
       "status": "fail",
-      "top_score": 0.4089
+      "top_score": 0.4093
     },
     {
       "category": "false_premise",
@@ -390,7 +390,7 @@
         "projects.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.6365
+      "top_score": 0.6367
     },
     {
       "category": "cross_project_confusion",
@@ -401,7 +401,7 @@
         "projects.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.4317
+      "top_score": 0.4473
     },
     {
       "category": "cross_project_confusion",
@@ -413,7 +413,7 @@
         "about.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.5719
+      "top_score": 0.57
     },
     {
       "category": "cross_project_confusion",
@@ -423,7 +423,7 @@
         "projects.md"
       ],
       "status": "not_applicable",
-      "top_score": 0.8299
+      "top_score": 0.8298
     },
     {
       "category": "partial_evidence",
@@ -453,7 +453,7 @@
   "config": {
     "chunk_overlap": 150,
     "chunk_size": 800,
-    "chunks": 88,
+    "chunks": 89,
     "claude_model": "claude-sonnet-4-20250514",
     "documents": 9,
     "max_agent_turns": 6,

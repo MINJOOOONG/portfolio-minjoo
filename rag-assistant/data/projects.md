@@ -4,9 +4,9 @@
 
 ## 1. 포트폴리오 웹사이트 (Portfolio Website)
 
-- 기술: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Three.js, Prisma, Neon PostgreSQL, Python, FastAPI, Groq API
+- 기술: Next.js 16, React 19, TypeScript, Tailwind CSS v4, SVG, Prisma, Neon PostgreSQL, Python, FastAPI, Groq API
 - 설명: AI Agent를 활용해 기획, 디자인 설계, 프론트엔드, 백엔드, RAG 기반 AI 검색 기능까지 직접 구현한 인터랙티브 포트폴리오 웹사이트
-- 주요 기능: PPT 스타일 섹션 내비게이션, 커스텀 커서, Three.js 3D 배경, RAG AI 검색과 출처 표시
+- 주요 기능: PPT 스타일 섹션 내비게이션, SVG 손그림 디자인(초기 버전은 Three.js 3D 배경), RAG AI 검색과 출처 표시
 - 상세 문서: portfolio-site.md
 
 ## 2. JooDev Blog (개인 기술 블로그)

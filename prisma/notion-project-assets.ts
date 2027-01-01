@@ -33,9 +33,9 @@ export const notionProjectAssets = {
         { url: "/images/projects/portfolio-website/05-skills.png", title: "Skills 섹션" },
       ], rules: [
         { title: "전체 디자인 기준은 design.md에 먼저 정의한다", body: "포트폴리오의 색상, 여백, 타이포그래피, 버튼, 카드, 모션 규칙을 코드로 바로 만들기 전에 design.md에 먼저 정리했습니다. Claude Code와 협업할 때도 이 문서를 기준으로 수정 범위를 맞춰, 섹션마다 디자인이 따로 노는 문제를 줄였습니다." },
-        { title: "섹션별 디자인 문서를 분리한다", body: "About, Experience, Projects, Articles, Skills, Contact처럼 성격이 다른 섹션은 하나의 규칙으로만 처리하지 않고, 각 섹션별 md 파일을 만들어 목적과 레이아웃을 따로 정리했습니다. 이를 통해 About은 자기소개 중심, Projects는 성과와 구현 중심, AI Lab은 실험과 기록 중심으로 다른 읽기 흐름을 갖도록 설계했습니다." },
-        { title: "공통 컴포넌트는 유지하되 표현 방식은 섹션마다 다르게 둔다", body: "버튼, 뱃지, 제목, 구분선, 모달 같은 기본 UI 요소는 공통 스타일을 유지하지만, 각 섹션의 목적에 따라 배치와 강조 방식은 다르게 적용했습니다. 같은 디자인 시스템 안에서도 모든 화면이 똑같이 보이지 않도록 조정했습니다." },
-        { title: "인터랙션은 디자인 문서의 규칙 안에서만 확장한다", body: "커스텀 커서, PPT식 섹션 이동, hover 효과, 모달 전환은 단순 장식이 아니라 탐색을 돕는 기능으로 정의했습니다. 새로운 인터랙션을 추가할 때도 design.md의 모션 강도, 속도, 사용 조건을 기준으로 과한 효과가 되지 않게 조절했습니다." },
+        { title: "섹션별 디자인 문서를 분리한다", body: "About, Experience, Projects, Articles, Skills, Contact처럼 성격이 다른 섹션은 하나의 규칙으로만 처리하지 않고, 각 섹션별 md 파일을 만들어 목적과 레이아웃을 따로 정리했습니다. 이를 통해 About은 자기소개 중심, Projects는 성과와 구현 중심, Articles는 연구 중심으로 다른 읽기 흐름을 갖도록 설계했습니다." },
+        { title: "공통 컴포넌트는 유지하되 표현 방식은 섹션마다 다르게 둔다", body: "펜 선, 물결 밑줄, 동그라미 표시, 손글씨 제목은 모든 화면에서 똑같이 쓰고, 배치는 섹션의 목적에 맞췄습니다. About은 줄 공책, Experience는 기찻길, Projects는 펜 테두리 카드로 보여줍니다." },
+        { title: "인터랙션은 디자인 문서의 규칙 안에서만 확장한다", body: "PPT식 섹션 이동, 선택한 메뉴에 그려지는 동그라미, 모달 전환은 단순 장식이 아니라 탐색을 돕는 기능으로 정의했습니다. 초기에 쓰던 커스텀 커서와 3D 배경은 손그림 디자인으로 바꾸면서 제거했습니다." },
         { title: "수정은 감각이 아니라 기준으로 반복한다", body: "화면을 보며 마음에 들지 않는 부분을 즉흥적으로 고치는 대신, 디자인 문서와 섹션별 md를 기준으로 원인을 나눠 수정했습니다. 예를 들어 글 간격, 제목 위계, 뱃지 정렬, 내부 스크롤, 모달 레이아웃처럼 문제를 작은 단위로 분리해 반복 개선했습니다." },
       ] },
 
@@ -46,12 +46,12 @@ export const notionProjectAssets = {
       ] },
       { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-레이어 아키텍처: Frontend → Data → AI/RAG" },
       { type: "text", heading: "Frontend — Next.js App Router", body: [
-        "서버 컴포넌트(RSC)에서 프로젝트·경력 데이터를 준비하고, Three.js 배경·커서·애니메이션은 Client Component로 분리했습니다. 초기 로딩 성능과 인터랙션을 동시에 확보하는 구조입니다.",
+        "서버 컴포넌트(RSC)에서 프로젝트·경력 데이터를 준비하고, 펜 선·모달·섹션 이동처럼 브라우저에서 움직이는 부분은 Client Component로 분리했습니다. 초기 로딩 성능과 인터랙션을 동시에 확보하는 구조입니다.",
       ] },
-      { type: "code", title: "RSC와 Client Component 분리 예시", language: "tsx", code: "// 서버 컴포넌트 — 콘텐츠 데이터 준비\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// 클라이언트 컴포넌트 — Three.js는 dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
-      { type: "text", heading: "인터랙션 — 라이브러리 역할 분리", body: [
-        "Three.js(R3F): 3D 배경 렌더링. 섹션 전환에 따라 도형 밀도·회전 속도가 React 상태와 연동됩니다.",
-        "Framer Motion: 모달 열기/닫기, 섹션 등장 같은 상태 기반 전환 애니메이션과 스프링 기반 커서 추적을 처리합니다.",
+      { type: "code", title: "RSC와 Client Component 분리 예시", language: "tsx", code: "// 서버 컴포넌트 — 콘텐츠 데이터 준비\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// 클라이언트 컴포넌트 — 펜 선과 모달\n'use client';\nimport { PenFrame } from '@/components/doodle';" },
+      { type: "text", heading: "화면 — 펜 선과 모션의 역할 분리", body: [
+        "SVG 펜 선: 카드 테두리, 공책, 기찻길, 메뉴 동그라미를 그립니다. 별도 그래픽 라이브러리 없이 직접 만든 함수를 씁니다.",
+        "Framer Motion: 프로젝트 모달 열기/닫기 같은 상태 기반 전환 애니메이션을 처리합니다.",
       ] },
       { type: "text", heading: "Data — 관리자 CMS에서 코드 관리로", body: [
         "초기에는 콘텐츠를 DB로 분리하고, Admin 페이지에서 재배포 없이 수정하는 CMS를 직접 구현해 운영했습니다. 하지만 혼자 관리하는 사이트에서는 관리자 인증과 편집 화면을 유지하는 부담이 더 커서, 콘텐츠를 타입이 있는 코드 데이터로 옮기고 관리자 페이지를 제거했습니다. 지금은 변경 이력이 Git에 남고, 테스트와 CI를 통과해야 배포됩니다. Prisma와 Neon PostgreSQL은 블로그 글과 AI 요청 제한에 사용합니다.",
@@ -67,7 +67,7 @@ export const notionProjectAssets = {
       { type: "section-heading", title: "04 — 주요 기능 구현" },
 
       { type: "text", heading: "섹션 단위 내비게이션", body: [
-        "6개 섹션(About, Experience, Projects, Articles, Skills, Contact)을 각각 독립된 화면 단위로 구성했습니다. 상단 메뉴, 좌우 버튼, 슬라이드 인디케이터로 현재 위치를 명확히 표시하고 이동할 수 있습니다.",
+        "6개 섹션(About, Experience, Projects, Articles, Skills, Contact)을 각각 독립된 화면 단위로 구성했습니다. 상단 메뉴와 좌우 화살표로 이동하고, 현재 섹션은 메뉴에 펜으로 그린 동그라미로 표시합니다.",
         "Projects처럼 내용이 긴 섹션은 내부 스크롤 영역으로 분리해, 전체 섹션 이동과 콘텐츠 스크롤이 충돌하지 않도록 스크롤과 이벤트 전파를 제어했습니다.",
       ] },
       { type: "code", title: "섹션 이동 이벤트 처리", language: "typescript", code: "// CustomEvent로 섹션 간 이동 트리거\nwindow.dispatchEvent(\n  new CustomEvent('slide-nav-goto', { detail: sectionId })\n);" },
@@ -78,18 +78,15 @@ export const notionProjectAssets = {
       ] },
       { type: "code", title: "contentBlocks 렌더링 구조", language: "tsx", code: "// 블록 타입별 분기 렌더링\n{blocks.map((block) => {\n  switch (block.type) {\n    case 'text':    return <TextBlock ... />;\n    case 'image':   return <SafeImage ... />;\n    case 'code':    return <CodeBlock ... />;\n    case 'tech-grid': return <TechGrid ... />;\n    // ... 14가지 타입 지원\n  }\n})}" },
 
-      { type: "text", heading: "Three.js 3D 배경", body: [
-        "React Three Fiber로 포트폴리오 배경에 와이어프레임 도형 + 파티클 + 연결선을 렌더링합니다. 현재 활성 섹션에 따라 도형 밀도, 회전 속도, 파티클 투명도가 달라지도록 React 상태와 연동했습니다.",
-        "Three.js는 브라우저 객체(WebGL)에 의존하므로 dynamic import + ssr: false를 적용해 서버 렌더링 시 에러를 방지했습니다.",
+      { type: "text", heading: "손그림 펜 선", body: [
+        "처음에는 Three.js와 React Three Fiber로 만든 3D 배경과 커스텀 커서를 썼습니다. 이후 직접 만든 앱들의 손그림 스타일을 포트폴리오에도 적용하면서 화면 전체를 다시 디자인했습니다.",
+        "테두리와 밑줄은 이미지가 아니라 SVG path로 그립니다. ResizeObserver로 요소 크기를 재서 다시 그리기 때문에 화면 크기가 달라져도 선 굵기가 일정합니다. 떨림은 seed로 만든 난수를 써서, 다시 그려도 같은 모양이 나옵니다.",
       ] },
+      { type: "code", title: "펜 선의 떨림 만들기", language: "typescript", code: "// 같은 seed면 항상 같은 떨림\nconst random = seededRandom(seed);\nconst bumps = points.map(() => (random() * 2 - 1) * wobble);\n\nconst observer = new ResizeObserver(() => redraw(element));" },
 
-      { type: "text", heading: "커스텀 커서", body: [
-        "data-cursor 속성으로 요소별 커서 모드를 전환합니다. 버튼, 네비게이션, 프로젝트 카드 등 역할에 따라 다른 시각 피드백을 제공합니다.",
-        "모바일 터치 환경과 prefers-reduced-motion 설정에서는 자동 비활성화합니다.",
-      ] },
-
-      { type: "text", heading: "About 키워드 인터랙션", body: [
-        "핵심 문장과 키워드를 먼저 보여주고, hover/click/focus 시 보조 설명이 나타나는 방식으로 정보를 계층화했습니다. 툴팁은 뷰포트 위치에 따라 방향이 자동 조정되고, Enter/Space/Escape 키보드 조작도 지원합니다.",
+      { type: "text", heading: "손글씨 글꼴과 4개 언어", body: [
+        "손글씨는 제목과 짧은 글에만 쓰고, 긴 본문은 읽기 쉬운 Pretendard를 씁니다.",
+        "글꼴 파일을 글자 범위별로 나눠 화면에 필요한 조각만 내려받습니다. 중국어와 일본어 손글씨 글꼴은 해당 언어를 선택할 때만 불러옵니다.",
       ] },
 
       // ── 섹션 5: RAG AI Assistant (독립 섹션) ──
@@ -116,7 +113,7 @@ export const notionProjectAssets = {
       { type: "section-heading", title: "06 — 기술 선택 이유" },
       { type: "tech-grid", items: [
         { name: "Next.js App Router", reason: "RSC로 서버 데이터 페칭, 클라이언트 번들 최소화" },
-        { name: "Three.js + R3F", reason: "React 생태계 안에서 3D 렌더링. useFrame 기반 애니메이션 루프" },
+        { name: "SVG", reason: "이미지 없이 펜 선을 그림. 어떤 화면 크기에서도 선명함" },
         { name: "Prisma + Neon", reason: "타입 안전 ORM + 서버리스 PostgreSQL. cold start 빠름" },
         { name: "Framer Motion", reason: "선언적 애니메이션 API. spring physics 기반 자연스러운 모션" },
         { name: "Groq API", reason: "gpt-oss-20b 모델 사용. 응답 속도 빠르고 무료 티어 제공" },

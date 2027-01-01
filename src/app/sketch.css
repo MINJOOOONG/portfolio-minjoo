@@ -1061,6 +1061,45 @@ a:hover > .pen-link,
   color: #333;
 }
 
+.skill-name {
+  position: relative;
+  display: inline-block;
+  outline: none;
+}
+
+.skill-name__icon {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  border-radius: 12px;
+  background: #fff;
+  place-items: center;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-name__icon {
+    transform-origin: 50% 100%;
+    animation: skill-pop 0.22s ease-out;
+  }
+}
+
+@keyframes skill-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.06) rotate(4deg);
+  }
+}
+
 @media (max-width: 800px) {
   .skills {
     grid-template-columns: 1fr;

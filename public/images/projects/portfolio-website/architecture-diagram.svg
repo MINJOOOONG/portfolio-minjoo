@@ -39,10 +39,10 @@
   <text x="520" y="129" text-anchor="middle" class="label">Project Detail Modal</text>
 
   <rect x="70" y="158" width="140" height="32" class="box-filled"/>
-  <text x="140" y="179" text-anchor="middle" class="label">Custom Cursor</text>
+  <text x="140" y="179" text-anchor="middle" class="label">SVG Pen Lines</text>
 
   <rect x="230" y="158" width="140" height="32" class="box-filled"/>
-  <text x="300" y="179" text-anchor="middle" class="label">Three.js 3D BG</text>
+  <text x="300" y="179" text-anchor="middle" class="label">4 Languages</text>
 
   <rect x="390" y="158" width="160" height="32" class="box-filled"/>
   <text x="470" y="179" text-anchor="middle" class="label">PortfolioAskBar</text>

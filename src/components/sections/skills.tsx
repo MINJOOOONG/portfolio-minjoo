@@ -1,10 +1,9 @@
 "use client";
 
-import { memo } from "react";
+import { Fragment, memo } from "react";
 import { Doodle, type DoodleName } from "@/components/doodle";
 import { SectionPage } from "@/components/shared/section-page";
-import { skillNamesEn } from "@/data/portfolio-data";
-import { useLanguage } from "@/lib/i18n/language-context";
+import { SkillName } from "./skill-name";
 
 const CATEGORY_DOODLES: Record<string, DoodleName> = {
   Frontend: "whole",
@@ -21,8 +20,6 @@ interface SkillsProps {
 }
 
 export const Skills = memo(function Skills({ data }: SkillsProps) {
-  const { t } = useLanguage();
-
   return (
     <SectionPage title="Skills">
       <div className="skills">
@@ -31,7 +28,14 @@ export const Skills = memo(function Skills({ data }: SkillsProps) {
             <Doodle name={CATEGORY_DOODLES[category] ?? "save"} width={62} height={58} line={1.7} />
             <div>
               <h3>{category}</h3>
-              <p>{names.map((name) => t(name, skillNamesEn[name] ?? name)).join(", ")}</p>
+              <p>
+                {names.map((name, i) => (
+                  <Fragment key={name}>
+                    {i > 0 && ", "}
+                    <SkillName name={name} />
+                  </Fragment>
+                ))}
+              </p>
             </div>
           </section>
         ))}
