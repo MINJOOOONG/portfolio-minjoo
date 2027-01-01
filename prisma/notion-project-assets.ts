@@ -26,7 +26,7 @@ export const notionProjectAssets = {
       // ── 섹션 2: 디자인 규칙 ──
       { type: "section-heading", title: "02 — 디자인 규칙" },
       { type: "design-rules", images: [
-        { url: "/images/projects/portfolio-website/00-fullpage.png", title: "전체 페이지 구조" },
+        { url: "/images/projects/portfolio-website/00-fullpage.png", title: "Contact 섹션" },
         { url: "/images/projects/portfolio-website/02-about.png", title: "About 섹션" },
         { url: "/images/projects/portfolio-website/04-projects.png", title: "Projects 섹션" },
         { url: "/images/projects/portfolio-website/03-experience.png", title: "Experience 섹션" },
@@ -38,6 +38,8 @@ export const notionProjectAssets = {
         { title: "인터랙션은 디자인 문서의 규칙 안에서만 확장한다", body: "PPT식 섹션 이동, 선택한 메뉴에 그려지는 동그라미, 모달 전환은 단순 장식이 아니라 탐색을 돕는 기능으로 정의했습니다. 초기에 쓰던 커스텀 커서와 3D 배경은 손그림 디자인으로 바꾸면서 제거했습니다." },
         { title: "수정은 감각이 아니라 기준으로 반복한다", body: "화면을 보며 마음에 들지 않는 부분을 즉흥적으로 고치는 대신, 디자인 문서와 섹션별 md를 기준으로 원인을 나눠 수정했습니다. 예를 들어 글 간격, 제목 위계, 뱃지 정렬, 내부 스크롤, 모달 레이아웃처럼 문제를 작은 단위로 분리해 반복 개선했습니다." },
       ] },
+
+      { type: "video", url: "/images/projects/portfolio-website/train.mp4", caption: "Experience — 고양이 기관사가 경력 역을 차례로 지나갑니다" },
 
       // ── 섹션 3: 설계 목표와 아키텍처 ──
       { type: "section-heading", title: "03 — 설계 목표와 아키텍처" },
@@ -1074,6 +1076,7 @@ export const notionProjectAssets = {
         "▸ 확장 — 웹 앱 외에도 Swift 기반 iOS 앱 구조를 함께 관리할 수 있도록 repo 구성",
       ] },
       { type: "image", url: "/images/projects/istqb/02-home.png", caption: "ISTQB Quick Study 메인 화면" },
+      { type: "video", url: "/images/projects/istqb/demo.mp4", caption: "문제를 풀고 해설을 확인하는 과정" },
 
       // ── 섹션 2: 주요 기능 ──
       { type: "section-heading", title: "02 — 주요 기능" },
@@ -1082,6 +1085,7 @@ export const notionProjectAssets = {
         "일반 퀴즈 모드에서는 문제마다 정답과 해설을 바로 확인하고, 시험 모드에서는 문제 간 이동과 최종 제출 후 리뷰 흐름을 분리했습니다.",
       ] },
       { type: "image", url: "/images/projects/istqb/03-practice.png", caption: "문제 풀기 — 빠른 10문제, 모의고사(A/B/C/D), 챕터별 문제 선택" },
+      { type: "image", url: "/images/projects/istqb/06-answer.webp", caption: "정답과 해설을 바로 보여 주는 퀴즈 화면" },
       { type: "text", heading: "오답 노트와 이어풀기", body: [
         "틀린 문제는 LocalStorage에 자동 기록하고, 오답 횟수와 재풀이 결과를 함께 추적했습니다. 전체/미해결/챕터별 필터와 최근 틀린 순, 자주 틀린 순, 챕터 순 정렬을 제공해 약점 영역을 빠르게 찾을 수 있게 했습니다.",
         "챕터별 퀴즈 진행 상태를 저장해 페이지를 벗어나도 이어서 풀 수 있도록 만들었습니다.",
@@ -1147,23 +1151,26 @@ export const notionProjectAssets = {
         "▸ AgentForge Seoul 해커톤 — Bright Data, Qwen Cloud, Nosana, Daytona 스폰서 통합을 활용한 프로젝트입니다.",
       ] },
       { type: "image", url: "/images/projects/reviewforge/02-hero.png", caption: "ReviewForge 메인 화면 — 누구나 인플루언서로" },
+      { type: "video", url: "/images/projects/reviewforge/demo.mp4", caption: "신청 문구를 만들고 리뷰 초안까지 작성하는 과정" },
 
       // ── 섹션 2: 주요 기능 ──
       { type: "section-heading", title: "02 — 주요 기능" },
       { type: "text", heading: "Apply — 체험단 신청", body: [
-        "캠페인 URL과 신청자 정보를 입력하면, Bright Data로 캠페인 페이지를 크롤링하고 Qwen Cloud로 캠페인을 분석해 3가지 맞춤 신청 메시지를 생성합니다.",
+        "캠페인 URL과 신청자 정보를 입력하면 모집 글을 읽고 분석해 맞춤 신청 메시지를 생성합니다.",
         "나이, 지역, 관심사, 콘텐츠 강점 같은 개인 정보는 제공할 때만 활용됩니다.",
       ] },
       { type: "image", url: "/images/projects/reviewforge/03-features.png", caption: "Apply 신청 폼 — 캠페인 URL 입력과 나의 강점 설정" },
-      { type: "image", url: "/images/projects/reviewforge/04-section.png", caption: "Apply 파이프라인 — Bright Data → Qwen Cloud로 신청 문구 자동 생성" },
+      { type: "image", url: "/images/projects/reviewforge/08-apply-result.webp", caption: "지금 버전의 신청 문구 결과" },
+      { type: "image", url: "/images/projects/reviewforge/04-section.png", caption: "해커톤 버전의 Apply 파이프라인 — Bright Data → Qwen Cloud로 신청 문구 생성" },
       { type: "text", heading: "Write Review — 리뷰 작성 & 미션 검증", body: [
         "캠페인 URL, 방문 사진, 개인 메모를 입력하면 미디어 분석 → 초안 생성 → 미션 준수 QA 순서로 처리됩니다.",
         "초안은 캠페인 요구사항, 업로드한 방문 미디어, 작성자의 실제 메모를 기반으로 생성됩니다. 결정론적 검증기가 사진/영상 수, 글 길이, 키워드, 해시태그, 링크, 조건부 미션을 코드로 확인합니다.",
       ] },
       { type: "image", url: "/images/projects/reviewforge/06-review-form.png", caption: "Write Review — 캠페인 URL, 사진 업로드, 방문 메모 입력 폼" },
+      { type: "image", url: "/images/projects/reviewforge/09-form.webp", caption: "지금 버전의 리뷰 작성 화면" },
 
       // ── 섹션 3: 스폰서 통합 아키텍처 ──
-      { type: "section-heading", title: "03 — 스폰서 통합 아키텍처" },
+      { type: "section-heading", title: "03 — 해커톤 버전의 스폰서 통합 구조" },
       { type: "tech-grid", items: [
         { name: "Bright Data", reason: "캠페인 페이지를 크롤링하여 요구사항 추출을 위한 소스 콘텐츠 제공" },
         { name: "Qwen Cloud", reason: "캠페인 분석, 신청 메시지, 제목, 사진 순서, 리뷰 초안 생성" },
@@ -1179,7 +1186,7 @@ export const notionProjectAssets = {
       // ── 섹션 4: 기술 구현 ──
       { type: "section-heading", title: "04 — 기술 구현" },
       { type: "text", body: [
-        "Next.js와 TypeScript 기반으로 프론트엔드와 API 라우트를 구현하고, 각 스폰서 API를 통합했습니다.",
+        "Next.js와 TypeScript로 화면과 API 라우트를 구현하고, 해커톤 이후 스폰서 API 대신 내장 웹 리더와 글 작성 엔진으로 바꿨습니다.",
         "Demo Mode를 제공하여 API 키 없이도 Apply와 Write Review 전체 흐름을 체험할 수 있도록 설계했습니다.",
       ] },
     ],

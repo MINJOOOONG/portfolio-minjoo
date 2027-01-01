@@ -473,6 +473,14 @@
   object-fit: contain;
 }
 
+/* 세로로 찍은 휴대폰 영상이 화면을 다 차지하지 않도록 높이를 막는다 */
+.pj-content-video {
+  display: block;
+  max-width: min(100%, 640px);
+  max-height: min(600px, 72vh);
+  margin: 0 auto;
+}
+
 .pj-content-image__img--diagram {
   max-width: 760px;
   padding: 18px;

@@ -1340,6 +1340,7 @@ a:hover > .pen-link,
 .pj-code-toggle,
 .pj-content-audio,
 .pj-content-image__img,
+.pj-content-video,
 .pj-design-rules__image,
 .pj-media-item__asset {
   border: 1.5px solid var(--ink);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { appProjects } from "../src/data/app-projects";
 import { aboutContentEn, educationData, experienceData, skillNamesEn } from "../src/data/portfolio-data";
 import { projectTranslations } from "../src/data/project-translations";
 import { DEFAULT_LANG, LANGUAGES } from "../src/lib/i18n/languages";
@@ -25,6 +26,7 @@ function collectText(value: unknown, found = new Set<string>()): Set<string> {
 const english = collectText([
   aboutContentEn,
   Object.values(projectTranslations),
+  appProjects.map((project) => Object.entries(project).flatMap(([key, value]) => (key.endsWith("En") ? [value] : []))),
   experienceData.map(({ summaryEn, achievementsEn, role, statusEn, period }) => [
     summaryEn, achievementsEn, role, statusEn, /[A-Za-z]/.test(period) ? period : [],
   ]),
