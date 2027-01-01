@@ -205,22 +205,67 @@ a:hover > .pen-link,
 
 .language-toggle {
   position: relative;
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
   justify-self: end;
+}
+
+.language-toggle__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.language-toggle__button {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 9px;
   min-width: 44px;
   min-height: 44px;
-  justify-content: flex-end;
 }
 
-.language-toggle:focus-within {
-  outline: 2px solid var(--ink);
+.language-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: -6px;
+  z-index: 2;
+  padding: 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
 }
 
-.language-toggle select {
-  font-family: var(--font-sans);
+.language-menu:not([hidden]) {
+  display: block;
+}
+
+.language-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 6px 0 8px;
+  white-space: nowrap;
+}
+
+.language-menu__name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 2px 16px;
+  line-height: 1.2;
+}
+
+.language-menu button:hover .language-menu__flag {
+  transform: rotate(-5deg) scale(1.06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .language-menu__flag {
+    transition: transform 0.15s;
+  }
 }
 
 .ask {
@@ -333,8 +378,13 @@ a:hover > .pen-link,
     place-items: center;
   }
 
-  .language-toggle {
-    gap: 5px;
+  .language-toggle__button {
+    gap: 6px;
+  }
+
+  /* 좁은 화면에서는 국기만 보여 메뉴 자리를 넓힌다 */
+  .language-toggle__label {
+    display: none;
   }
 }
 

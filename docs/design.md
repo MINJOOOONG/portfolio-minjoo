@@ -38,6 +38,7 @@
 | `NotebookPaper` 공책 | 홈 메뉴, About, 프로젝트 창, 학력 |
 | `Railway` 기찻길 | Experience |
 | `MacBook` | 홈 |
+| 국기 `flagKo` 등 | 언어 선택 |
 
 선은 SVG path로 그리고, 요소 크기가 바뀌면 다시 그린다. 같은 seed는 항상 같은 떨림을 만든다.
 
