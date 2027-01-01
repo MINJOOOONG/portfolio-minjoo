@@ -2,18 +2,9 @@
 
 import { FormEvent, memo, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle,
-  FileText,
-  Loader2,
-  Send,
-  Sparkles,
-  Wrench,
-  XCircle,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
+import { Doodle, PenFrame, Wave } from "@/components/doodle";
+import { LanguageToggle } from "@/components/shared/language-toggle";
 import { useLanguage, type Lang } from "@/lib/i18n/language-context";
 import locale, { assistantError, isLocaleKey } from "@/lib/i18n/locale";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
@@ -53,6 +44,14 @@ const DATE_LOCALES: Record<Lang, string> = { en: "en-US", ko: "ko-KR", zh: "zh-C
 function toolLabel(name: string, lang: Lang): string {
   const key = `assistant.tool.${name}`;
   return isLocaleKey(key) ? locale[key][lang] : name;
+}
+
+function verificationLabel({ status, is_accurate, confidence }: Verification, lang: Lang): string {
+  if (!status || status === "unavailable") return locale["assistant.unavailable"][lang];
+  if (status === "verified" && is_accurate === true) {
+    return `${locale["assistant.verified"][lang]} ${Math.round(confidence * 100)}%`;
+  }
+  return locale["assistant.unverified"][lang];
 }
 
 export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
@@ -146,161 +145,82 @@ export const PortfolioAssistantPage = memo(function PortfolioAssistantPage() {
   };
 
   return (
-    <main className="min-h-[100svh] bg-white text-foreground">
-      <header className="sticky top-0 z-20 border-b border-[var(--notion-hairline)] bg-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[720px] items-center justify-between px-5">
-          <Link
-            href="/portfolio#about"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
-            aria-label={locale["assistant.back"][lang]}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <h1 className="text-base font-semibold tracking-normal">{locale["assistant.title"][lang]}</h1>
-          <div className="w-10" />
-        </div>
+    <>
+      <header className="page-bar">
+        <Link href="/portfolio#about" className="page-bar__back" aria-label={locale["assistant.back"][lang]}>
+          <Doodle name="left" width={14} height={22} line={1.8} />
+          <h1>{locale["assistant.title"][lang]}</h1>
+        </Link>
+        <LanguageToggle />
       </header>
 
-      <section className="mx-auto max-w-[720px] px-5 pb-32 pt-3">
-        <div className="mb-8 flex items-center gap-3 text-xs font-semibold text-muted-foreground">
-          <span className="h-px flex-1 bg-[var(--notion-hairline)]" />
-          <span>{today}</span>
-          <span className="h-px flex-1 bg-[var(--notion-hairline)]" />
-        </div>
+      <main className="chat">
+        <p className="chat__date">
+          {today}
+          <span>{locale["assistant.connected"][lang]}</span>
+        </p>
 
-        <div className="mb-8 flex justify-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-foreground" />
-            {locale["assistant.connected"][lang]}
-          </span>
-        </div>
-
-        <div className="space-y-5">
-          <div className="max-w-[92%]">
-            <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground shadow-sm">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <p className="text-2xl font-bold leading-snug tracking-normal whitespace-pre-line">
-              {locale["assistant.greeting"][lang]}
+        <div className="chat__greeting">
+          <Doodle name="whole" width={110} height={96} line={1.9} />
+          <div>
+            <p className="chat__hello">
+              <Wave>{locale["assistant.greeting"][lang]}</Wave>
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {locale["assistant.description"][lang]}
-            </p>
+            <p>{locale["assistant.description"][lang]}</p>
           </div>
+        </div>
 
-          {messages.map((message) => (
-            <article
-              key={message.id}
-              className={cn(
-                "rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm",
-                message.role === "user"
-                  ? "ml-auto max-w-[82%] bg-foreground text-white"
-                  : "mr-auto max-w-[92%] bg-white text-foreground"
-              )}
-            >
-              {message.role === "assistant" ? (
-                <MarkdownRenderer content={message.content} className="rag-answer" />
-              ) : (
-                <p className="whitespace-pre-wrap">{message.content}</p>
-              )}
-
-              {/* 도구 사용 표시 */}
-              {message.tools_used && message.tools_used.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--notion-hairline)] pt-3">
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <Wrench className="h-3 w-3" />
-                    {locale["assistant.toolsUsed"][lang]}:
-                  </span>
-                  {message.tools_used.map((tool, i) => (
-                    <span
-                      key={`${tool.name}-${i}`}
-                      className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] text-blue-700"
-                    >
-                      {toolLabel(tool.name, lang)}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* 검증 배지 */}
-              {message.verification && (
-                <div className="mt-2 flex items-center gap-1.5">
-                  {message.verification.status === "unavailable" || !message.verification.status ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                      <AlertTriangle className="h-3 w-3" />
-                      {locale["assistant.unavailable"][lang]}
-                    </span>
-                  ) : message.verification.status === "verified" && message.verification.is_accurate === true ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[11px] text-green-700">
-                      <CheckCircle className="h-3 w-3" />
-                      {locale["assistant.verified"][lang]}
-                      <span className="text-green-500">
-                        {Math.round(message.verification.confidence * 100)}%
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] text-red-700">
-                      <XCircle className="h-3 w-3" />
-                      {locale["assistant.unverified"][lang]}
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* 소스 표시 */}
-              {message.sources && message.sources.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--notion-hairline)] pt-2">
-                  {message.sources.map((source) => (
-                    <span
-                      key={source}
-                      className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[11px] text-muted-foreground"
-                    >
-                      <FileText className="h-3 w-3" />
-                      {source}
-                    </span>
-                  ))}
-                </div>
-              )}
+        {messages.map((message) =>
+          message.role === "user" ? (
+            <p key={message.id} className="chat__question pen-host">
+              <PenFrame seed={21} />
+              {message.content}
+            </p>
+          ) : (
+            <article key={message.id} className="chat__answer">
+              <MarkdownRenderer content={message.content} className="rag-answer" />
+              <div className="chat__notes">
+                {message.tools_used && message.tools_used.length > 0 && (
+                  <p>
+                    {locale["assistant.toolsUsed"][lang]}:{" "}
+                    {message.tools_used.map((tool) => toolLabel(tool.name, lang)).join(", ")}
+                  </p>
+                )}
+                {message.verification && <p>{verificationLabel(message.verification, lang)}</p>}
+                {message.sources && message.sources.length > 0 && <p>{message.sources.join(", ")}</p>}
+              </div>
             </article>
-          ))}
+          )
+        )}
 
-          {loading && (
-            <div className="mr-auto inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm text-muted-foreground shadow-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {locale["assistant.analyzing"][lang]}
-            </div>
-          )}
+        {loading && (
+          <p className="chat__loading" role="status">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {locale["assistant.analyzing"][lang]}
+          </p>
+        )}
+        <div ref={scrollRef} className="chat__end" />
+      </main>
 
-          <div ref={scrollRef} />
-        </div>
-      </section>
-
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--notion-hairline)] bg-white/96 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl">
-        <div className="mx-auto max-w-[720px]">
-          <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#F7F6F3] px-4 py-3 text-sm leading-snug text-muted-foreground">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" />
-            <p>{locale["assistant.privacyWarning"][lang]}</p>
-          </div>
-          <form onSubmit={handleSubmit} className="flex items-center gap-3">
+      <div className="chat__composer">
+        <div>
+          <p>{locale["assistant.privacyWarning"][lang]}</p>
+          <form onSubmit={handleSubmit} className="pen-host">
+            <PenFrame seed={33} fill="#fff" />
             <input
               maxLength={2000}
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={locale["assistant.placeholder"][lang]}
-              className="min-w-0 flex-1 rounded-2xl bg-[#F1F3F5] px-4 py-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:ring-2 focus:ring-ring/35"
+              aria-label={locale["assistant.placeholder"][lang]}
             />
-            <button
-              type="submit"
-              disabled={!query.trim() || loading}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground text-white transition-opacity disabled:opacity-35"
-              aria-label={locale["assistant.send"][lang]}
-            >
-              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+            <button type="submit" disabled={!query.trim() || loading} aria-label={locale["assistant.send"][lang]}>
+              <Doodle name="right" width={14} height={22} line={2} />
             </button>
           </form>
         </div>
       </div>
-    </main>
+    </>
   );
 });

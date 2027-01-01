@@ -17,7 +17,7 @@ const INTERACTIVE_SELECTOR = [
   "[role='dialog']",
   "[role='tooltip']",
   "video",
-  ".pdf-viewer",
+  ".pdf-controls",
   "[contenteditable]",
   "[data-no-section-nav]",
   "[data-annotation-area]",
@@ -120,6 +120,8 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
     (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      // 프로젝트 창이 열려 있으면 화살표는 창 안의 프로젝트를 넘긴다
+      if (document.querySelector("[role='dialog']")) return;
 
       switch (e.key) {
         case "ArrowRight":
@@ -167,7 +169,7 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
     /** Check if the event target is inside a modal overlay (z-index ≥ 50) */
     const isInsideModal = (target: EventTarget | null): boolean => {
       if (!(target instanceof HTMLElement)) return false;
-      return target.closest(".pj-modal, [role='dialog'], [data-modal-overlay]") !== null;
+      return target.closest("[role='dialog'], [data-modal-overlay]") !== null;
     };
 
     const isInsideInteractiveElement = (target: EventTarget | null): boolean => {

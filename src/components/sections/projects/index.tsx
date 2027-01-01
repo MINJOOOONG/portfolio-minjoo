@@ -3,20 +3,29 @@
 import { useState, useEffect, memo, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { Loop } from "@/components/doodle";
+import { SectionPage } from "@/components/shared/section-page";
 import { isArticleProject } from "@/lib/project-groups";
 import { projectSlug } from "@/lib/portfolio-project-content";
 import { ProjectCard } from "./project-card";
 import { ProjectModal } from "./project-modal";
 import type { ProjectsProps } from "./types";
 
+type Source = "project" | "activity";
+
+const TABS: { source: Source; label: string }[] = [
+  { source: "project", label: "Projects" },
+  { source: "activity", label: "Activities" },
+];
+
 export type { ProjectItem, ContentBlock, ProjectMedia, ProjectAttachment, CaseStudyBlock, ProjectsProps } from "./types";
 export { ProjectDetailPageContent } from "./project-detail-page";
 
 export const Projects = memo(function Projects({ items }: ProjectsProps) {
   const router = useRouter();
+  const [tab, setTab] = useState<Source>("project");
   const [selectedModal, setSelectedModal] = useState<{
-    source: "project" | "activity";
+    source: Source;
     index: number;
   } | null>(null);
   const displayItems = items;
@@ -60,14 +69,11 @@ export const Projects = memo(function Projects({ items }: ProjectsProps) {
     }
   }, [selectedModal, projectItems, activityItems]);
 
-  const headingRef = useScrollReveal<HTMLDivElement>({ y: 40, duration: 1.0 });
-  const activitiesHeadingRef = useScrollReveal<HTMLDivElement>({ y: 40, duration: 1.0 });
-
   const currentList = selectedModal?.source === "activity" ? activityItems : projectItems;
   const selectedProject = selectedModal ? currentList[selectedModal.index] : null;
 
   const handleSelect = useCallback(
-    (source: "project" | "activity", index: number) => {
+    (source: Source, index: number) => {
       const list = source === "activity" ? activityItems : projectItems;
       const item = list[index];
       if (!item) return;
@@ -91,108 +97,39 @@ export const Projects = memo(function Projects({ items }: ProjectsProps) {
 
   if (viewItems.length === 0) return null;
 
+  const tabs = (
+    <div className="tabs">
+      {TABS.map(({ source, label }) => (
+        <button key={source} type="button" aria-pressed={tab === source} onClick={() => setTab(source)}>
+          {tab === source ? <Loop>{label}</Loop> : <span>{label}</span>}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div
-      className="pj-section"
-      data-allow-scroll
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100vh",
-        overflow: "hidden",
-      }}
-    >
-      <div
-        className="pj-section__scroll"
-        data-scroller
-        style={{
-          height: "100%",
-          maxHeight: "100vh",
-          overflowY: "scroll",
-          overflowX: "hidden",
-          WebkitOverflowScrolling: "touch",
-          overscrollBehavior: "contain",
-          padding: "80px 24px 120px",
-          boxSizing: "border-box",
-        }}
-      >
-        {/* ── Project 섹션 헤딩 ── */}
-        <div ref={headingRef} className="mb-6 sm:mb-12 text-center">
-          <h2 className="font-display text-[clamp(1.4rem,5vw,3.2rem)] font-black tracking-[-0.04em] leading-tight mb-2 sm:mb-4">
-            PROJECTS
-          </h2>
-          <div className="mt-2 sm:mt-4 h-px w-16 bg-[var(--notion-hairline)] mx-auto" />
+    <>
+      <SectionPage title="Projects" aside={tabs}>
+        <div className="project-grid">
+          {(tab === "activity" ? activityItems : projectItems).map((item, i) => (
+            <ProjectCard key={item.title} item={item} onSelect={() => handleSelect(tab, i)} />
+          ))}
         </div>
+      </SectionPage>
 
-        {/* ── Project 카드 그리드 ── */}
-        {projectItems.length > 0 && (
-          <div className="pj-grid">
-            {projectItems.map((item, i) => (
-              <ProjectCard
-                key={item.title}
-                item={item}
-                index={i}
-                onSelect={() => handleSelect("project", i)}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* ── Activities 섹션 ── */}
-        {activityItems.length > 0 && (
-          <>
-            <div
-              ref={activitiesHeadingRef}
-              className="mb-6 sm:mb-12 text-center mt-10 sm:mt-[100px]"
-            >
-              <div className="h-px w-24 bg-[var(--notion-hairline)] mx-auto mb-4 sm:mb-10" />
-              <h2 className="font-display text-[clamp(1.4rem,5vw,3.2rem)] font-black tracking-[-0.04em] leading-tight mb-2 sm:mb-4">
-                ACTIVITIES
-              </h2>
-              <div className="mt-2 sm:mt-4 h-px w-16 bg-[var(--notion-hairline)] mx-auto" />
-            </div>
-
-            <div className="pj-grid">
-              {activityItems.map((item, i) => (
-                <ProjectCard
-                  key={item.title}
-                  item={item}
-                  index={i}
-                  onSelect={() => handleSelect("activity", i)}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* ── 플로팅 상세 모달 ── */}
       <AnimatePresence>
         {selectedProject && selectedModal !== null && (
           <ProjectModal
             key={selectedProject.title}
             project={selectedProject}
-            index={selectedModal.index}
             onClose={handleCloseModal}
-            onPrev={() =>
-              setSelectedModal((prev) =>
-                prev && prev.index > 0
-                  ? { ...prev, index: prev.index - 1 }
-                  : prev
-              )
-            }
-            onNext={() =>
-              setSelectedModal((prev) =>
-                prev && prev.index < currentList.length - 1
-                  ? { ...prev, index: prev.index + 1 }
-                  : prev
-              )
-            }
+            onPrev={() => setSelectedModal({ ...selectedModal, index: selectedModal.index - 1 })}
+            onNext={() => setSelectedModal({ ...selectedModal, index: selectedModal.index + 1 })}
             hasPrev={selectedModal.index > 0}
             hasNext={selectedModal.index < currentList.length - 1}
           />
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 });

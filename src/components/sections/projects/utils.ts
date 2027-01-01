@@ -4,20 +4,8 @@ import type { CaseStudyBlock, ContentBlock, ProjectItem } from "./types";
 
 type Translate = <T>(ko: T, en: T | undefined) => T;
 
-export const NOTION_TINTS = [
-  "var(--notion-tint-lavender)",
-  "var(--notion-tint-mint)",
-  "var(--notion-tint-sky)",
-  "var(--notion-tint-peach)",
-  "var(--notion-tint-rose)",
-  "var(--notion-tint-yellow)",
-  "var(--notion-tint-cream)",
-];
-
 export const DEFAULT_MEDIA_RATIO = 4 / 3;
 export const DEFAULT_PDF_RATIO = 595.2756 / 841.8898;
-
-export const SYMBOLS = ["◇", "○", "△", "□", "◆", "▽", "⬡", "✦"];
 
 export function normalizeMediaUrl(url?: string) {
   return url?.split("#")[0].split("?")[0];

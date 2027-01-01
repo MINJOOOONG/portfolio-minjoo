@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, memo } from "react";
-import { Search, X, Loader2, FileText } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
+import { Doodle, PenFrame } from "@/components/doodle";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale, { assistantError } from "@/lib/i18n/locale";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
@@ -77,86 +77,52 @@ export const PortfolioAskBar = memo(function PortfolioAskBar() {
   };
 
   return (
-    <div ref={containerRef} className="relative">
-      {/* 닫힌 상태: 아이콘 버튼 */}
-      {!open && (
+    <div ref={containerRef} className="ask">
+      {!open ? (
         <button
+          type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="ask__open"
           aria-label={locale["ask.openSearch"][lang]}
         >
-          <Search className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{locale["ask.button"][lang]}</span>
+          <Doodle name="whole" width={34} height={29} line={1.4} />
+          {locale["ask.button"][lang]}
         </button>
-      )}
-
-      {/* 열린 상태: 입력창 */}
-      {open && (
-        <div className="flex items-center gap-1.5">
-          <div
-            className={cn(
-              "flex items-center gap-2 rounded-md border px-2.5 py-1.5 transition-all",
-              "border-[var(--notion-hairline)] bg-white/90 backdrop-blur-sm",
-              "w-[200px] sm:w-[260px]",
-            )}
-          >
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={locale["ask.placeholder"][lang]}
-              className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/60"
-            />
-            {loading ? (
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
-            ) : (
-              <button
-                onClick={() => { setOpen(false); setResult(null); setQuery(""); }}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
+      ) : (
+        <div className="ask__field pen-host">
+          <PenFrame fill="#fff" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={locale["ask.placeholder"][lang]}
+            aria-label={locale["ask.placeholder"][lang]}
+          />
+          {loading ? (
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+          ) : (
+            <button
+              type="button"
+              onClick={() => { setOpen(false); setResult(null); setQuery(""); }}
+              aria-label={locale["projects.close"][lang]}
+            >
+              <Doodle name="cross" width={13} height={13} />
+            </button>
+          )}
         </div>
       )}
 
-      {/* 답변 패널 */}
       {open && result && (
-        <div
-          className={cn(
-            "absolute top-full left-0 mt-2 z-50",
-            "w-[min(680px,calc(100vw-32px))] max-h-[calc(100svh-72px)] overflow-y-auto",
-            "rounded-lg border border-[var(--notion-hairline)] bg-white/95 backdrop-blur-xl",
-            "shadow-lg p-4",
-          )}
-        >
-          <MarkdownRenderer content={result.answer} className="rag-answer" />
-
-          {result.sources.length > 0 && (
-            <div className="mt-4 pt-3 border-t border-[var(--notion-hairline)]">
-              <div className="flex items-center gap-1 mb-1.5">
-                <FileText className="h-3 w-3 text-muted-foreground" />
-                <span className="text-[10px] font-medium text-muted-foreground tracking-wide uppercase">
-                  Sources
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {result.sources.map((s) => (
-                  <span
-                    key={s}
-                    className="inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                  >
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
+        <div className="ask__answer pen-host" data-modal-overlay>
+          <PenFrame seed={12} fill="#fff" />
+          <div className="ask__answer-scroll">
+            <MarkdownRenderer content={result.answer} className="rag-answer" />
+            {result.sources.length > 0 && (
+              <p className="ask__sources">Sources: {result.sources.join(", ")}</p>
+            )}
+          </div>
         </div>
       )}
     </div>

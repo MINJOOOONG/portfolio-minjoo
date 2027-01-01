@@ -1,64 +1,45 @@
 "use client";
 
 import { type ReactNode } from "react";
-import dynamic from "next/dynamic";
-import { SceneNavbar } from "./scene-navbar";
-import { ActiveSectionProvider } from "@/hooks/use-active-section";
-import { SlideIndicator } from "./slide-indicator";
-const ThreePortfolioBg = dynamic(
-  () =>
-    import("@/components/shared/three-portfolio-bg").then(
-      (m) => m.ThreePortfolioBg
-    ),
-  { ssr: false }
-);
+import { Doodle } from "@/components/doodle";
+import { SiteNavbar } from "@/components/shared/site-navbar";
+import { useSlideNavigation } from "@/hooks/use-slide-navigation";
+import { useLanguage } from "@/lib/i18n/language-context";
+import locale from "@/lib/i18n/locale";
+import { SECTION_IDS, type SectionId } from "@/lib/sections";
 
-const SECTION_IDS = [
-  "about",
-  "experience",
-  "projects",
-  "articles",
-  "skills",
-  "contact",
-];
+const goToSection = (id: SectionId) => {
+  window.dispatchEvent(new CustomEvent("slide-nav-goto", { detail: id }));
+};
 
 interface SceneLayoutProps {
   sections: ReactNode[];
 }
 
 export function SceneLayout({ sections }: SceneLayoutProps) {
+  const { lang } = useLanguage();
+  const { currentIndex, goNext, goPrev, isFirst, isLast } = useSlideNavigation({ sectionIds: SECTION_IDS });
+
   return (
-    <ActiveSectionProvider sectionIds={SECTION_IDS}>
-      <div className="min-h-screen bg-white">
-        <ThreePortfolioBg />
-        <SceneNavbar />
-        <SlideIndicator sectionIds={SECTION_IDS} />
-        <main className="relative z-10 bg-white">
-          {sections.map((content, i) => (
-            <section
-              key={SECTION_IDS[i]}
-              id={SECTION_IDS[i]}
-              className={[
-                "scene-section",
-                SECTION_IDS[i] === "projects"
-                  ? "scene-section--full"
-                  : "",
-                SECTION_IDS[i] === "contact" ? "scene-section--top" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              {SECTION_IDS[i] === "projects" ? (
-                content
-              ) : (
-                <div className="w-full max-w-[960px] mx-auto">
-                  {content}
-                </div>
-              )}
-            </section>
-          ))}
-        </main>
-      </div>
-    </ActiveSectionProvider>
+    <>
+      <SiteNavbar active={SECTION_IDS[currentIndex]} onSelect={goToSection} />
+      <main>
+        {sections.map((content, i) => (
+          <section key={SECTION_IDS[i]} id={SECTION_IDS[i]} className="scene-section">
+            {content}
+          </section>
+        ))}
+      </main>
+      {!isFirst && (
+        <button type="button" className="slide-arrow slide-arrow--prev" onClick={goPrev} aria-label={locale["nav.previous"][lang]}>
+          <Doodle name="left" width={18} height={28} line={1.8} />
+        </button>
+      )}
+      {!isLast && (
+        <button type="button" className="slide-arrow slide-arrow--next" onClick={goNext} aria-label={locale["nav.next"][lang]}>
+          <Doodle name="right" width={18} height={28} line={1.8} />
+        </button>
+      )}
+    </>
   );
 }
