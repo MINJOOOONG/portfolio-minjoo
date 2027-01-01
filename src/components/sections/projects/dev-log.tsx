@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FEATURED_LOGS, projectLogs, type ProjectLog } from "@/data/project-logs";
 import { PenFrame } from "@/components/doodle";
+import { CopyLinkButton } from "@/components/shared/copy-link-button";
 import locale from "@/lib/i18n/locale";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { projectSlug } from "@/lib/portfolio-project-content";
+import { ProjectContent, ProjectFacts, ProjectMainMedia } from "./project-body";
 import { SafeImage } from "./safe-image";
 import type { ProjectItem } from "./types";
 
@@ -24,11 +27,12 @@ function withLogs(items: ProjectItem[]) {
     .map((item) => ({ item, log: projectLogs.find((log) => log.title === item.title) }));
 }
 
-/** 코드 편집기에서 프로젝트마다 개발일지 파일을 여는 화면 */
-export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item: ProjectItem) => void }) {
+/** 코드 편집기에서 프로젝트마다 개발일지 파일을 여는 화면. 일지 아래로 상세 내용이 이어진다. */
+export function DevLog({ items }: { items: ProjectItem[] }) {
   const { lang, t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLElement>(null);
 
   const files = withLogs(items);
@@ -40,20 +44,28 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
   const image = item.media?.type === "image" ? item.media.url : undefined;
   const hidden = files.length - FEATURED_LOGS;
 
+  /** 위쪽 메뉴 바로 아래로 데려간다. scrollIntoView는 섹션을 넘기는 바깥 화면까지 움직인다. */
+  const scrollToTop = (target: HTMLElement | null, onlyIfAbove = false) => {
+    const scroller = target?.closest<HTMLElement>("[data-scroller]");
+    if (!target || !scroller) return;
+    const head = parseFloat(getComputedStyle(scroller).getPropertyValue("--nav-height")) || 0;
+    const distance = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - head - 8;
+    if (!onlyIfAbove || distance < 0) scroller.scrollTop += distance;
+  };
+
   const select = (index: number) => {
     setSelected(index);
-    // 휴대폰에서 펼친 목록은 길어서, 고른 일지가 화면 밖에 있으면 데려간다
-    const page = pageRef.current;
-    const scroller = page?.closest("[data-scroller]");
-    if (page && scroller && expanded && window.matchMedia("(max-width: 700px)").matches) {
-      // scrollIntoView는 섹션을 넘기는 바깥 화면까지 움직인다
-      const head = scroller.querySelector<HTMLElement>(".section-page__head")?.offsetHeight ?? 0;
-      scroller.scrollTop += page.getBoundingClientRect().top - scroller.getBoundingClientRect().top - head;
+    // 휴대폰에서 펼친 목록은 길어서, 고른 일지가 화면 밖에 있다
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      if (expanded) scrollToTop(pageRef.current);
+    } else {
+      // 넓은 화면에서는 읽던 중에도 목록이 따라오므로, 새 일지의 처음으로 올린다
+      scrollToTop(rootRef.current, true);
     }
   };
 
   return (
-    <div className="devlog pen-host" style={{ "--tint": log?.color ?? "#F6D98B" } as CSSProperties}>
+    <div ref={rootRef} className="devlog pen-host" style={{ "--tint": log?.color ?? "#F6D98B" } as CSSProperties}>
       <PenFrame seed={41} fill="#fff" />
       <div className="devlog__bar" aria-hidden="true">
         <i />
@@ -63,7 +75,7 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
       </div>
 
       <div className="devlog__body">
-        <nav className="devlog__files" aria-label={locale["projects.logFiles"][lang]}>
+        <nav className="devlog__files" data-expanded={expanded || undefined} aria-label={locale["projects.logFiles"][lang]}>
           {(expanded ? files : files.slice(0, FEATURED_LOGS)).map((file, index) => (
             <button
               key={file.item.title}
@@ -128,8 +140,18 @@ export function DevLog({ items, onOpen }: { items: ProjectItem[]; onOpen: (item:
           )}
 
           <p className="devlog__stack">{(item.techStack ?? []).slice(0, 6).join(" / ")}</p>
-          <button type="button" className="devlog__open" onClick={() => onOpen(item)}>
-            {locale["projects.logOpen"][lang]}
+
+          {/* data-tap: 휴대폰에서 읽다가 눌러도 다음 섹션으로 넘어가지 않게 한다 */}
+          <div key={item.title} className="devlog__detail" data-tap>
+            <ProjectFacts project={item}>
+              <CopyLinkButton path={`/projects/${projectSlug(item)}`} />
+            </ProjectFacts>
+            <ProjectMainMedia project={item} />
+            <ProjectContent project={item} />
+          </div>
+
+          <button type="button" className="devlog__top" onClick={() => scrollToTop(rootRef.current)}>
+            {locale["projects.logTop"][lang]}
           </button>
         </article>
       </div>

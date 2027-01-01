@@ -1175,7 +1175,22 @@ a:hover > .pen-link,
   display: flex;
   flex-direction: column;
   padding: 14px 0;
-  border-right: 1.7px solid var(--ink);
+}
+
+/* 긴 내용을 읽는 동안 파일 목록이 따라온다. 펼친 목록은 화면에 다 들어올 때만. */
+@media (min-width: 701px) {
+  .devlog__files {
+    position: sticky;
+    /* .section-page의 위 여백(메뉴 + 26px)에서부터 재므로 메뉴 8px 아래에 붙는다 */
+    top: -18px;
+    align-self: start;
+  }
+}
+
+@media (min-width: 701px) and (max-height: 760px) {
+  .devlog__files[data-expanded] {
+    position: static;
+  }
 }
 
 .devlog__files button {
@@ -1212,6 +1227,7 @@ a:hover > .pen-link,
 .devlog__page {
   min-width: 0;
   padding: 26px 40px 34px;
+  border-left: 1.7px solid var(--ink);
 }
 
 .devlog__page > h3 {
@@ -1220,7 +1236,7 @@ a:hover > .pen-link,
 }
 
 .devlog__page > h3 span,
-.devlog h4 > span {
+.devlog__entries h4 > span {
   color: var(--ink-soft);
 }
 
@@ -1298,7 +1314,7 @@ a:hover > .pen-link,
   gap: 20px;
 }
 
-.devlog h4 {
+.devlog__entries h4 {
   font-size: 21px;
   line-height: 1.35;
 }
@@ -1334,9 +1350,21 @@ a:hover > .pen-link,
   line-height: 1.5;
 }
 
-.devlog__open {
+/* 일지 아래로 이어지는 상세 내용 */
+.devlog__detail {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1.5px dashed #bbb;
+}
+
+/* 바깥 화면이 스크롤을 맡으므로 코드는 안에서 자르지 않고 다 펼친다 */
+.devlog__detail .pj-code-toggle__body--open {
+  max-height: none;
+}
+
+.devlog__top {
   min-height: 44px;
-  margin-top: 6px;
+  margin-top: 28px;
   font-size: 18px;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -1370,7 +1398,6 @@ a:hover > .pen-link,
     display: grid;
     grid-template-columns: 1fr 1fr;
     padding: 0;
-    border-right: 0;
     border-bottom: 1.7px solid var(--ink);
   }
 
@@ -1387,6 +1414,7 @@ a:hover > .pen-link,
 
   .devlog__page {
     padding: 18px 16px 22px;
+    border-left: 0;
   }
 
   .devlog__page > h3 {
@@ -1423,7 +1451,7 @@ a:hover > .pen-link,
     height: 180px;
   }
 
-  .devlog h4 {
+  .devlog__entries h4 {
     font-size: 18px;
   }
 
@@ -1433,11 +1461,11 @@ a:hover > .pen-link,
     font-size: 15px;
   }
 
-  .devlog h4 > span {
+  .devlog__entries h4 > span {
     display: none;
   }
 
-  .devlog__open {
+  .devlog__top {
     font-size: 16px;
   }
 }
