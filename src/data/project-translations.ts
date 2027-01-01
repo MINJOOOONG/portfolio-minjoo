@@ -163,7 +163,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
     teamSizeEn: "Solo",
     achievementEn: "TipTap editor, tag/category system, Admin CMS",
     roleEn: "Planning, Full-stack Development, Deployment",
-    periodEn: "2025.04 - Present",
+    periodEn: "2026.03 - Present",
     contentBlocksEn: [
       { type: "section-heading", title: "01 — Why I Started This Project" },
       { type: "text", heading: "Content Ownership and Freedom", body: [
@@ -220,7 +220,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
     teamSizeEn: "Bootcamp Project",
     achievementEn: "Tested with 2,000 people entering the queue and 1,000 coupon requests at once",
     roleEn: "Backend Architecture Design & Implementation",
-    periodEn: "2025.01 - 2025.03",
+    periodEn: "2026.02 - 2026.04",
     contentBlocksEn: [
       { type: "section-heading", title: "01 — Why I Started This Project" },
       { type: "text", heading: "Hands-on Concurrency Control and Data Consistency", body: [
