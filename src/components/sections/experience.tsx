@@ -56,12 +56,21 @@ function Station({ item, hidden }: { item: ExperienceItem; hidden: boolean }) {
       <p className="station__summary">{t(item.summary, item.summaryEn)}</p>
       <ul className="station__details">
         {details.map((text) => (
-          <li key={text}>{text}</li>
+          <li key={text}>
+            {sentences(text).map((sentence) => (
+              <span key={sentence}>{sentence}</span>
+            ))}
+          </li>
         ))}
       </ul>
       <TagLine items={item.techStack ?? []} />
     </article>
   );
+}
+
+/** 긴 설명은 모바일에서 문장마다 줄을 바꿔 보여준다. */
+function sentences(text: string) {
+  return text.match(/.+?(?:[.!?]\s+|。|$)/g) ?? [text];
 }
 
 function SoundButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {

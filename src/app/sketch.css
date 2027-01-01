@@ -560,8 +560,8 @@ a:hover > .pen-link,
 @media (max-width: 700px) {
   .section-page {
     padding: calc(var(--nav-height) + 12px) 18px 56px;
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 17px;
+    line-height: 1.65;
   }
 
   .section-page__head {
@@ -579,7 +579,7 @@ a:hover > .pen-link,
   }
 
   .byline {
-    font-size: 17px;
+    font-size: 19px;
   }
 
   .byline span {
@@ -588,7 +588,7 @@ a:hover > .pen-link,
   }
 
   .tag-line {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .tag-line li:not(:last-child)::after {
@@ -667,8 +667,9 @@ a:hover > .pen-link,
 }
 
 /* 한국어는 낱말 가운데에서 줄을 바꾸지 않는다 */
-:is(.section-page, .about__page):lang(ko) {
+:is(.section-page, .about__page, .project-body):lang(ko) {
   word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .railway__map {
@@ -837,34 +838,26 @@ a:hover > .pen-link,
 
 @media (max-width: 860px) {
   .railway__map {
-    height: 138px;
-    margin-bottom: 8px;
+    height: 118px;
+    margin-bottom: 14px;
   }
 
   .railway__toot {
     font-size: 17px;
   }
 
-  /* 이름이 길어서 기차가 선 역만 보여준다 */
-  .railway__name {
-    font-size: 19px;
+  /* 이름과 기간은 바로 아래 경력에 나오므로 화면 낭독기에만 남긴다 */
+  .railway__name,
+  .railway__period {
+    position: absolute;
     opacity: 0;
     pointer-events: none;
-  }
-
-  .railway__stops [aria-current] .railway__name {
-    opacity: 1;
-  }
-
-  /* 기간은 바로 아래 경력에 나온다 */
-  .railway__period {
-    display: none;
   }
 
   .station h3 {
     gap: 2px 9px;
     min-height: 30px;
-    font-size: 25px;
+    font-size: 27px;
   }
 
   .station__logo {
@@ -878,20 +871,36 @@ a:hover > .pen-link,
   }
 
   .station__summary {
-    margin-top: 6px;
-    font-size: 16px;
+    margin-top: 12px;
+    font-size: 19px;
+    line-height: 1.55;
   }
 
   .station__details {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin: 14px 0 12px;
+    gap: 18px;
+    margin: 20px 0 18px;
+  }
+
+  .station__details li {
+    padding-top: 16px;
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .station__details span {
+    display: block;
+  }
+
+  .station__details span + span {
+    margin-top: 10px;
   }
 }
 
 @media (max-width: 620px) {
   .railway__map {
-    height: 114px;
+    height: 92px;
   }
 }
 
@@ -986,7 +995,16 @@ a:hover > .pen-link,
 @media (max-width: 700px) {
   .project-grid {
     grid-template-columns: 1fr;
-    gap: 26px;
+    gap: 36px;
+  }
+
+  .project-card {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .project-card > p {
+    color: var(--ink);
   }
 }
 
@@ -1059,7 +1077,7 @@ a:hover > .pen-link,
 
 @media (max-width: 700px) {
   .project-body {
-    font-size: 15px;
+    font-size: 17px;
   }
 
   .project-body__title {
@@ -1557,5 +1575,28 @@ a:hover > .pen-link,
 
   .chat__hello {
     font-size: 24px;
+  }
+}
+
+/* ── 모바일 본문 ── */
+/* 손글씨 선이 가늘어서, 작은 화면에서는 본문을 더 크고 진하게 보여준다 */
+@media (max-width: 700px) {
+  .pj-content-flow :is(p, li),
+  .pj-callout__body li,
+  .pj-feature-block__body,
+  .pj-design-rules__item-body,
+  .pj-point-cards__body,
+  .pj-tech-grid__reason,
+  .pj-rag-description p,
+  .pj-rag-troubleshooting p,
+  .dash-list li,
+  .skills .with-doodle p {
+    color: var(--ink);
+    font-size: 17px;
+  }
+
+  .contact__note,
+  .rag-answer {
+    font-size: 17px;
   }
 }
