@@ -237,32 +237,34 @@ export function NotebookPaper({ lines }: { /** 줄 간격과 첫 줄 위치 */ l
 
 /* ── 경력 옆으로 지나가는 기찻길 ── */
 /** 기찻길의 치수. 기차를 움직이는 쪽과 그리는 쪽이 같이 쓴다. */
-export function railGeometry(width: number) {
-  const small = width < 500;
-  const center = small ? 25 : 62;
-  const swing = small ? 7 : 25;
-  const period = small ? 230 : 330;
-  const scale = small ? 0.62 : 0.95;
+export function railGeometry(width: number, height: number, count: number) {
+  const small = width < 90;
+  const row = height / count;
+  const scale = small ? 0.66 : 0.95;
+  const swing = small ? 6 : 13;
   return {
     small,
-    gauge: small ? 7 : 11,
+    gauge: small ? 7 : 10,
     trainW: 64 * scale,
     trainH: 74 * scale,
+    /** 역이 있는 높이 */
+    stops: Array.from({ length: count }, (_, i) => row * (i + 0.5)),
     /** 높이 y에서 기찻길 한가운데의 x */
-    at: (y: number) => center + swing * Math.sin((y / period) * 2 * Math.PI),
+    at: (y: number) => width / 2 + swing * Math.sin((y / (row * 2.3)) * 2 * Math.PI),
   };
 }
 
-/** 기찻길. stops는 역이 있는 높이다. */
-export function Railway({ stops }: { stops: number[] }) {
-  return <PenLayer draw={(w, h) => drawRailway(w, h, stops)} />;
+/** 역이 count개 있는 기찻길. 첫 역에서 마지막 역까지 잇는다. */
+export function Railway({ count }: { count: number }) {
+  return <PenLayer draw={(w, h) => drawRailway(w, h, count)} />;
 }
 
-function drawRailway(W: number, H: number, stops: number[]) {
-  const { small, gauge, at } = railGeometry(W);
+function drawRailway(W: number, H: number, count: number) {
+  const { small, gauge, at, stops } = railGeometry(W, H, count);
   const { loop } = DRAWINGS;
   const dot = 2 * gauge + 8;
-  const start = stops[0] ?? 0;
+  const start = stops[0];
+  const end = stops[count - 1];
   const random = seededRandom(5);
   const jitter = (a: number) => (random() - 0.5) * 2 * a;
   const normal = (y: number) => {
@@ -273,7 +275,7 @@ function drawRailway(W: number, H: number, stops: number[]) {
 
   const left: [number, number][] = [];
   const right: [number, number][] = [];
-  for (let y = start; y <= H; y += 9) {
+  for (let y = start; y <= end; y += 9) {
     const [a, b] = normal(y);
     left.push([at(y) - a * gauge + jitter(0.45), y - b * gauge]);
     right.push([at(y) + a * gauge + jitter(0.45), y + b * gauge]);
@@ -282,7 +284,7 @@ function drawRailway(W: number, H: number, stops: number[]) {
 
   let ties = "";
   const reach = gauge + (small ? 4 : 6);
-  for (let y = start + 9; y < H - 3; y += small ? 11 : 14) {
+  for (let y = start + 9; y < end - 3; y += small ? 11 : 14) {
     const [a, b] = normal(y);
     const tilt = jitter(1.2);
     ties += `M${(at(y) - a * reach).toFixed(1)} ${(y - b * reach + tilt).toFixed(1)}L${(at(y) + a * reach).toFixed(1)} ${(y + b * reach - tilt).toFixed(1)}`;
