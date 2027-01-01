@@ -18,6 +18,7 @@ const locale = {
 
 
   // ── experience.tsx ──
+  "experience.say": { ko: "인생은 여행이야!", en: "Life is a journey!", zh: "人生就是旅行！", ja: "人生は旅だよ！" },
   "experience.toot": { ko: "뿌뿌!", en: "Toot toot!", zh: "呜呜！", ja: "ポッポー！" },
   "experience.soundOn": { ko: "기차 소리 켜기", en: "Turn train sound on", zh: "打开火车声音", ja: "汽車の音をオンにする" },
   "experience.soundOff": { ko: "기차 소리 끄기", en: "Turn train sound off", zh: "关闭火车声音", ja: "汽車の音をオフにする" },

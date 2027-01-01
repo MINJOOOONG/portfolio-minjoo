@@ -870,7 +870,7 @@ a:hover > .pen-link,
   display: none;
 }
 
-.railway__toot {
+.railway__bubble {
   position: absolute;
   top: -8px;
   right: calc(50% + 10px);
@@ -882,7 +882,7 @@ a:hover > .pen-link,
   white-space: nowrap;
 }
 
-.railway__train[data-side="right"] .railway__toot {
+.railway__train[data-side="right"] .railway__bubble {
   right: auto;
   left: calc(100% - 22px);
 }
@@ -994,7 +994,7 @@ a:hover > .pen-link,
     animation: station-arrive 0.45s ease-out;
   }
 
-  .railway__toot {
+  .railway__bubble--toot {
     animation: toot 0.3s ease-in-out infinite alternate;
   }
 }
@@ -1021,7 +1021,7 @@ a:hover > .pen-link,
     margin-bottom: 14px;
   }
 
-  .railway__toot {
+  .railway__bubble {
     font-size: 17px;
   }
 
@@ -1098,9 +1098,26 @@ a:hover > .pen-link,
     display: block;
   }
 
-  .railway__train[data-side="down"] .railway__toot {
-    top: -4px;
-    left: calc(100% - 10px);
+  .railway__bubble {
+    right: auto;
+    left: 50%;
+    max-width: 74px;
+    padding: 3px 4px;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    translate: -50%;
+    white-space: normal;
+  }
+
+  .railway__train[data-side="below"] .railway__bubble {
+    top: calc(100% + 7px);
+  }
+
+  .railway__train[data-side="above"] .railway__bubble {
+    top: auto;
+    bottom: calc(100% + 7px);
   }
 
   .station h3 {
