@@ -193,9 +193,14 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     }, 250);
     observer.observe(root);
     root.addEventListener("pointermove", wait);
+    // 글을 읽으려고 화면을 내리면 그 역에 머문다
+    const scroller = root.closest(".section-page");
+    const stayHere = () => setAuto(false);
+    scroller?.addEventListener("scroll", stayHere);
     return () => {
       clearInterval(timer);
       observer.disconnect();
+      scroller?.removeEventListener("scroll", stayHere);
       root.removeEventListener("pointermove", wait);
     };
   }, [active, auto, count, depart]);
