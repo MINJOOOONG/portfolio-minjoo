@@ -1,7 +1,7 @@
 # MJ.dev — 인터랙티브 포트폴리오
 
 > **QA 엔지니어 경험과 백엔드 개발 역량을 갖춘 풀스택 개발자 서민주(Minjoo Suh)의 포트폴리오 웹사이트.**
-> 단순 정적 페이지가 아니라, **경량 RAG AI 어시스턴트 · 3D 인터랙션 · 회귀 테스트**을 직접 설계·구현한 풀스택 프로덕트입니다.
+> 단순 정적 페이지가 아니라, **경량 RAG AI 어시스턴트 · 손그림 UI · 회귀 테스트**을 직접 설계·구현한 풀스택 프로덕트입니다.
 
 > 콘텐츠 수정 방법, Claude Agent 오류 전환, 요청 제한과 회귀 검증은 [운영 문서](docs/maintenance.md)에 정리되어 있습니다.
 
@@ -12,7 +12,6 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon_Postgres-Serverless-336791?logo=postgresql&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-R3F-000000?logo=threedotjs&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-RAG_API-009688?logo=fastapi&logoColor=white)
 
 ---
@@ -25,7 +24,7 @@
 | **코드 기반 콘텐츠 관리** | 경력·프로젝트·스킬을 타입이 있는 데이터 파일 하나로 관리, 변경은 PR과 CI를 거쳐 배포 |
 | **문서 근거 기반 RAG 어시스턴트** | **벡터 DB 없이** 순수 Python TF-IDF 검색 + 근거 없으면 LLM 호출 자체를 생략, 45개 평가 케이스로 회귀 검증 |
 | **AI 요청 제한** | PostgreSQL 카운터를 공유하는 IP 기준 Rate Limiting |
-| **3D 인터랙티브 경험** | Three.js + React Three Fiber, 프로젝트별 6개 커스텀 3D 씬 |
+| **손그림 UI** | SVG path로 그린 펜 선과 그림, 손글씨 글꼴 |
 | **동적 PDF 이력서** | `@react-pdf/renderer`로 클라이언트에서 이력서 생성·다운로드 |
 
 > 단순 토이 프로젝트가 아니라 **프론트엔드·백엔드·DB·LLM 인프라**을 한 사람이 end-to-end로 책임진 프로덕트입니다.
@@ -43,7 +42,7 @@
 │  • 포트폴리오 6개 섹션 (SSR/CSR)     │  POST  │                              │
 │  • 콘텐츠 데이터 (src/data)          │ /ask   │  • TF-IDF 키워드 인덱스       │
 │  • API Routes (portfolio-assistant)│ ─────▶ │  • 점수 threshold 미만 → 즉시  │
-│  • Three.js 3D 애니메이션             │        │    no-evidence 응답 (LLM 생략)│
+│  • SVG 손그림 화면                    │        │    no-evidence 응답 (LLM 생략)│
 │                                     │ ◀───── │  • 근거 있으면 Groq 비동기 호출│
 │         │                           │ answer │    (gpt-oss-20b)              │
 │         ▼                           │sources │  data/*.md (포트폴리오 지식)  │
@@ -67,8 +66,8 @@
 | **Language** | TypeScript 5 | 도메인 모델·API 타입 안정성 |
 | **UI / Styling** | Tailwind CSS v4 + shadcn/ui + Radix(base-ui) | 빠른 디자인 시스템 구축, 접근성 확보 |
 | **Database** | Neon Postgres (Serverless) + Prisma 7 ORM | 서버리스 환경에 맞는 커넥션 풀링(`@prisma/adapter-neon`) |
-| **3D Graphics** | Three.js + React Three Fiber / Drei | 선언적 3D 씬 관리 |
-| **Animation** | Framer Motion | 컴포넌트 전환 + 스프링 기반 커서 추적 |
+| **Graphics** | SVG path (`src/components/doodle`) | 화면 크기에 맞춰 다시 그리는 펜 선 |
+| **Animation** | Framer Motion | 프로젝트 모달 전환 |
 | **PDF** | `@react-pdf/renderer`, `react-pdf` | 클라이언트 동적 이력서 생성 / 논문 PDF 뷰어 |
 | **Markdown** | react-markdown + remark-gfm + rehype-highlight | 블로그·문서 렌더링, 코드 하이라이트 |
 | **AI Backend** | FastAPI + httpx(AsyncClient) + Groq API | 경량 RAG 서버, 비동기 LLM 호출 |
@@ -302,9 +301,10 @@ python -m evaluation.run_llm_eval
 ### 3. AI 요청 제한
 - AI 요청은 IP 기준 10회/분·100회/일이며, PostgreSQL 카운터를 여러 서버리스 인스턴스가 공유합니다.
 
-### 4. 3D 인터랙티브 경험
-- Three.js + R3F로 와이어프레임 오브젝트·파티클·마우스 인터랙션·스크롤 패럴랙스 배경 구현.
-- 프로젝트마다 성격에 맞는 **6개 커스텀 3D 씬**(geometric / console / state-machine / document / flow / track)을 분리 설계.
+### 4. 손그림 UI
+- 테두리·밑줄·기찻길을 SVG path로 그리고, 요소 크기가 바뀌면 `ResizeObserver`로 다시 그림.
+- 떨림은 seed 난수로 만들어 다시 그려도 같은 모양을 유지.
+- 초기 버전의 Three.js 3D 배경은 손그림 디자인으로 교체.
 
 ### 5. 동적 PDF 이력서 & 논문 뷰어
 - `@react-pdf/renderer`로 이력서를 **런타임에 생성·다운로드**.
@@ -340,10 +340,11 @@ src/
 │   └── api/                   # API Routes (portfolio-assistant)
 ├── components/
 │   ├── sections/              # 포트폴리오 섹션 (about · experience · projects · ai-lab · …)
-│   ├── shared/                # 레이아웃 · 네비 · 3D 배경 · PDF 뷰어 · ID 뱃지
-│   ├── three/                 # Three.js 씬 (tech-globe · project-scenes ×6)
+│   ├── shared/                # 레이아웃 · 네비 · 홈 화면 · PDF 뷰어
+│   ├── doodle/                # 펜 선 · 손그림
+│   ├── three/                 # 이전 버전의 Three.js 씬
 │   └── ui/                    # shadcn/ui 기본 컴포넌트
-├── hooks/                     # scroll-reveal · stagger-reveal · parallax · active-section
+├── hooks/                     # 섹션 이동(slide-navigation)
 ├── lib/                       # prisma · i18n · pdf · rate-limit
 ├── data/                      # 콘텐츠 데이터 (portfolio-data · about · profile)
 └── generated/prisma/          # Prisma 생성 클라이언트

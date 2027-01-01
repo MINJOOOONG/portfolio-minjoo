@@ -2,13 +2,13 @@
 
 ## 개요
 
-서민주의 개인 포트폴리오 웹사이트입니다. AI Agent를 활용해 기획부터 디자인 설계, 프론트엔드, 백엔드, RAG 기반 AI 검색 기능까지 직접 구현한 인터랙티브 포트폴리오입니다. PPT 스타일 섹션 내비게이션, 커스텀 커서, Three.js 3D 배경을 적용했습니다.
+서민주의 개인 포트폴리오 웹사이트입니다. AI Agent를 활용해 기획부터 디자인 설계, 프론트엔드, 백엔드, RAG 기반 AI 검색 기능까지 직접 구현한 인터랙티브 포트폴리오입니다. PPT 스타일 섹션 내비게이션과 손그림 디자인을 적용했습니다. 초기 버전의 커스텀 커서와 Three.js 3D 배경은 손그림 디자인으로 바꾸면서 제거했습니다.
 
 ## 기술 스택
 
 - **프레임워크**: Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - **스타일링**: Tailwind CSS v4 + shadcn/ui
-- **3D/애니메이션**: Three.js + @react-three/fiber + @react-three/drei + Framer Motion
+- **그래픽/애니메이션**: SVG 펜 선 + Framer Motion (초기 버전은 Three.js + @react-three/fiber 3D 배경 사용)
 - **데이터베이스**: Prisma + Neon PostgreSQL (서버리스)
 - **AI/RAG**: Python FastAPI + 순수 Python TF-IDF 키워드 검색 + Groq API (gpt-oss-20b)
 - **AI Agent**: Claude API (claude-sonnet-4) Tool-use + Hallucination 검증
@@ -18,7 +18,7 @@
 
 3-레이어 독립 아키텍처로 설계되어 있습니다:
 
-1. **Frontend (Vercel)**: Next.js App Router, RSC 기반 서버 렌더링, Three.js 3D 배경
+1. **Frontend (Vercel)**: Next.js App Router, RSC 기반 서버 렌더링, SVG 손그림 화면
 2. **Data (Neon PostgreSQL)**: Prisma ORM으로 블로그 글과 AI 요청 제한을 관리. 초기에는 관리자 페이지에서 콘텐츠를 수정하는 CMS를 직접 구현해 운영했으나, 현재는 제거하고 콘텐츠를 코드로 관리
 3. **AI/RAG (Render)**: Python FastAPI 서버, 순수 Python TF-IDF 기반 검색 + Groq LLM 답변 생성
 
@@ -71,16 +71,21 @@ RAG 서버는 순수 Python 기반으로 경량화되어 있으며, 외부 유�
 
 ### PPT 스타일 섹션 내비게이션
 - 6개 섹션(About, Experience, Projects, Articles, Skills, Contact)을 독립 화면 단위로 구성
-- 상단 메뉴, 좌우 버튼, 슬라이드 인디케이터로 이동
+- 상단 메뉴와 좌우 화살표로 이동하고, 현재 섹션은 메뉴에 펜 동그라미로 표시
 - Projects는 내부 스크롤로 분리해 콘텐츠 스크롤과 섹션 이동이 충돌하지 않도록 처리
 
 ### 프로젝트 상세 모달
 - contentBlocks 배열을 순회하며 블록 타입별 렌더링 (text, image, video, pdf, code, section-heading 등 14가지 타입)
 - 모달 배경 스크롤 잠금, 키보드(Escape, ←→) 조작 지원
 
-### Three.js 3D 배경
-- React Three Fiber로 와이어프레임 도형 + 파티클 + 연결선 렌더링
-- 섹션 전환에 따라 도형 밀도, 회전 속도가 React 상태와 연동
+### 손그림 디자인
+- 홈은 손그림 맥북과 스프링 공책 메뉴, 경력은 기찻길, 프로젝트는 펜 테두리 카드로 표현
+- 테두리와 밑줄을 SVG path로 그리고, 요소 크기가 바뀌면 ResizeObserver로 다시 그림
+- 손글씨 글꼴은 제목과 짧은 글에만 쓰고, 긴 본문은 Pretendard 사용
+
+### 이전 버전의 3D 배경
+- 초기 포트폴리오 사이트의 3D 배경은 Three.js와 React Three Fiber로 와이어프레임 도형, 파티클, 연결선을 렌더링
+- 현재는 손그림 디자인으로 교체해 사용하지 않음
 
 ### 디자인 시스템
 - design.md에 색상, 여백, 타이포그래피, 모션 규칙을 먼저 정의
@@ -90,7 +95,8 @@ RAG 서버는 순수 Python 기반으로 경량화되어 있으며, 외부 유�
 
 - AI Agent(Claude Code) 협업 개발 — 기획, 설계, 구현, 디버깅에 AI를 활용하고 QA 관점에서 검증
 - Next.js 풀스택 개발 — RSC, App Router, Prisma, PostgreSQL
-- Three.js 3D 웹 구현 — React Three Fiber, 섹션 연동 애니메이션
+- SVG 그래픽 구현 — 펜 선을 그리는 함수 직접 구현
+- Three.js 3D 웹 구현 — 초기 버전에서 React Three Fiber로 섹션 연동 애니메이션 구현
 - Python RAG 파이프라인 — TF-IDF 검색, no-evidence 라우팅, 비동기 Groq LLM 호출, FastAPI
 - Claude API Tool-use Agent — 도구 선택·실행 Agent 루프, Hallucination 검증, 멀티턴 대화
 - 디자인 시스템 문서화 — design.md 기반 일관된 UI/UX 유지

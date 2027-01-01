@@ -18,7 +18,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       "An interactive portfolio website with AI Agent workflow and RAG-based search.",
     descriptionEn: [
       "Separated SSR and client interaction using Next.js App Router and React Server Components to achieve both fast initial loading and rich user experience",
-      "Implemented per-project 3D background scenes with Three.js + @react-three/fiber, applying immersive interactions like mouse response and scroll parallax",
+      "Drew wobbly pen lines and doodles as SVG paths to give the whole site one hand-drawn style, with work experience laid out along a railroad",
       "Initially built and ran a custom admin CMS on Prisma + Neon PostgreSQL, then simplified it for solo maintenance by moving content into typed code data, so every change goes through tests and CI",
       "Designed and implemented a Python-based RAG pipeline (document loading → chunking → TF-IDF keyword search → Groq LLM answers only when evidence is found) with FastAPI server",
       "Added an AI search bar (PortfolioAskBar) to the portfolio, connected to the RAG system via Next.js API Route → Python FastAPI proxy architecture",
@@ -49,8 +49,8 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       ], rules: [
         { title: "Define overall design standards in design.md first", body: "Before writing code, I documented the portfolio's colors, spacing, typography, buttons, cards, and motion rules in design.md. When collaborating with Claude Code, this document served as the reference for aligning modification scope, reducing inconsistency across sections." },
         { title: "Separate design documents per section", body: "Sections with different characteristics like About, Experience, Projects, Articles, Skills, and Contact have separate md files defining their purpose and layout. This ensures About focuses on self-introduction, Projects on achievements and implementation, and each section on its specific purpose." },
-        { title: "Maintain common components but vary presentation per section", body: "Basic UI elements like buttons, badges, titles, dividers, and modals maintain consistent styles, but placement and emphasis vary by section purpose. Even within the same design system, screens are adjusted to not look identical." },
-        { title: "Expand interactions only within design document rules", body: "Custom cursor, PPT-style section navigation, hover effects, and modal transitions are defined as navigation-aiding features, not mere decoration. New interactions are controlled to avoid excess based on design.md's motion intensity, speed, and usage conditions." },
+        { title: "Maintain common components but vary presentation per section", body: "Pen lines, wavy underlines, circled selections, and handwritten titles are the same on every screen, while the layout follows each section's purpose: About is a lined notebook, Experience is a railroad, and Projects are pen-framed cards." },
+        { title: "Expand interactions only within design document rules", body: "PPT-style section navigation, the pen circle around the selected menu item, and modal transitions are defined as navigation-aiding features, not mere decoration. The custom cursor and 3D background from the first version were removed with the move to the hand-drawn design." },
         { title: "Iterate based on standards, not intuition", body: "Instead of impulsively fixing parts that don't look right, I categorized and fixed issues based on design documents and section-specific md files. For example, I separated and iteratively improved issues like text spacing, heading hierarchy, badge alignment, internal scrolling, and modal layout." },
       ] },
       { type: "section-heading", title: "03 — Design Goals & Architecture" },
@@ -59,12 +59,12 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       ] },
       { type: "image", url: "/images/projects/portfolio-website/architecture-diagram.svg", caption: "3-Layer Architecture: Frontend → Data → AI/RAG" },
       { type: "text", heading: "Frontend — Next.js App Router", body: [
-        "Server Components (RSC) prepare project and experience data, while Three.js backgrounds, cursors, and animations are separated into Client Components. This structure secures both initial loading performance and interactivity.",
+        "Server Components (RSC) prepare project and experience data, while the parts that run in the browser, such as pen lines, modals, and section navigation, are separated into Client Components. This structure secures both initial loading performance and interactivity.",
       ] },
-      { type: "code", title: "RSC and Client Component Separation", language: "tsx", code: "// Server Component — prepare content data\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// Client Component — Three.js via dynamic import\nconst ThreeBg = dynamic(\n  () => import('@/components/shared/three-portfolio-bg'),\n  { ssr: false }\n);" },
-      { type: "text", heading: "Interaction — Library Role Separation", body: [
-        "Three.js (R3F): 3D background rendering. Shape density and rotation speed sync with React state as sections transition.",
-        "Framer Motion: Handles state-based transition animations like modal open/close and section entrance, plus spring-based cursor tracking.",
+      { type: "code", title: "RSC and Client Component Separation", language: "tsx", code: "// Server Component — prepare content data\nimport { experienceData } from '@/data/portfolio-data';\nconst projects = getProjects();\n\n// Client Component — pen lines and modals\n'use client';\nimport { PenFrame } from '@/components/doodle';" },
+      { type: "text", heading: "Visuals — Pen Lines and Motion", body: [
+        "SVG pen lines: Draw the card frames, notebooks, railroad, and menu circles with my own functions, without a graphics library.",
+        "Framer Motion: Handles state-based transitions such as opening and closing the project modal.",
       ] },
       { type: "text", heading: "Data — From Admin CMS to Code-Managed Content", body: [
         "I initially kept content in a DB and ran a custom CMS that allowed edits from an Admin page without redeployment. For a site maintained by one person, however, keeping up the admin authentication and editing screens cost more than it saved, so I moved the content into typed code data and removed the admin pages. Changes are now tracked in Git and must pass tests and CI before deployment. Prisma and Neon PostgreSQL are used for blog posts and AI request limits.",
@@ -77,7 +77,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "code", title: "RAG Pipeline Structure", language: "python", code: "# 1. Load docs → chunk → build TF-IDF index\ndocs = load_documents('data')    # markdown files\nchunks = split_documents(docs)   # 800 char units, 150 overlap\nindex = build_index(chunks)      # pure Python TF-IDF\n\n# 2. Question → search → call the LLM only with evidence\nresults = retrieve_documents(index, question)  # top 6\nif not results:\n    answer = no_evidence_answer(question)\nelse:\n    context = format_context(results)\n    answer = await generate_answer(context, question)" },
       { type: "section-heading", title: "04 — Key Feature Implementation" },
       { type: "text", heading: "Section-based Navigation", body: [
-        "6 sections (About, Experience, Projects, Articles, Skills, Contact) are organized as independent screen units. Top menu, left/right buttons, and slide indicators clearly show and allow navigation to the current position.",
+        "6 sections (About, Experience, Projects, Articles, Skills, Contact) are organized as independent screen units. Visitors move with the top menu and side arrows, and a pen circle in the menu marks the current section.",
         "Content-heavy sections like Projects are separated into internal scroll areas, controlling scroll and event propagation so section navigation and content scrolling don't conflict.",
       ] },
       { type: "code", title: "Section Navigation Event Handling", language: "typescript", code: "// CustomEvent triggers section transitions\nwindow.dispatchEvent(\n  new CustomEvent('slide-nav-goto', { detail: sectionId })\n);" },
@@ -86,16 +86,14 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
         "When the modal opens, background scrolling is locked and only the body scrolls independently. Keyboard controls (Escape, arrow keys) also support modal close and project navigation.",
       ] },
       { type: "code", title: "contentBlocks Rendering Structure", language: "tsx", code: "// Branch rendering by block type\n{blocks.map((block) => {\n  switch (block.type) {\n    case 'text':    return <TextBlock ... />;\n    case 'image':   return <SafeImage ... />;\n    case 'code':    return <CodeBlock ... />;\n    case 'tech-grid': return <TechGrid ... />;\n    // ... 14 types supported\n  }\n})}" },
-      { type: "text", heading: "Three.js 3D Background", body: [
-        "React Three Fiber renders wireframe shapes + particles + connecting lines in the portfolio background. Shape density, rotation speed, and particle opacity change based on the currently active section via React state.",
-        "Three.js depends on browser objects (WebGL), so dynamic import + ssr: false is applied to prevent server rendering errors.",
+      { type: "text", heading: "Hand-drawn Pen Lines", body: [
+        "The first version used a 3D background built with Three.js and React Three Fiber, plus a custom cursor. I later redesigned every screen to bring over the hand-drawn style of the apps I build.",
+        "Frames and underlines are SVG paths, not images. A ResizeObserver measures each element and redraws the line, so the stroke width stays the same at any screen size. The wobble comes from seeded random numbers, so a redraw gives the same shape.",
       ] },
-      { type: "text", heading: "Custom Cursor", body: [
-        "The data-cursor attribute switches cursor modes per element. Different visual feedback is provided based on role: buttons, navigation, project cards, etc.",
-        "Automatically disabled in mobile touch environments and prefers-reduced-motion settings.",
-      ] },
-      { type: "text", heading: "About Keyword Interaction", body: [
-        "Key sentences and keywords are shown first, with supplementary descriptions appearing on hover/click/focus, layering information hierarchically. Tooltips auto-adjust direction based on viewport position, and Enter/Space/Escape keyboard controls are supported.",
+      { type: "code", title: "How the Pen Wobble Works", language: "typescript", code: "// The same seed always gives the same wobble\nconst random = seededRandom(seed);\nconst bumps = points.map(() => (random() * 2 - 1) * wobble);\n\nconst observer = new ResizeObserver(() => redraw(element));" },
+      { type: "text", heading: "Handwriting Fonts and Four Languages", body: [
+        "Handwriting is used only for titles and short text. Long text stays in Pretendard, which is easier to read.",
+        "The font is split by character range so the browser downloads only the pieces a screen needs. The Chinese and Japanese handwriting fonts load only when that language is selected.",
       ] },
       { type: "section-heading", title: "05 — RAG AI Assistant" },
       { type: "rag-pipeline",
@@ -118,7 +116,7 @@ export const projectTranslations: Record<string, ProjectTranslation> = {
       { type: "section-heading", title: "06 — Technology Choice Rationale" },
       { type: "tech-grid", items: [
         { name: "Next.js App Router", reason: "Server data fetching with RSC, minimized client bundle" },
-        { name: "Three.js + R3F", reason: "3D rendering within React ecosystem. useFrame-based animation loop" },
+        { name: "SVG", reason: "Draws pen lines without image files. Sharp at any screen size" },
         { name: "Prisma + Neon", reason: "Type-safe ORM + serverless PostgreSQL. Fast cold start" },
         { name: "Framer Motion", reason: "Declarative animation API. Natural motion with spring physics" },
         { name: "Groq API", reason: "Runs gpt-oss-20b. Fast response, free tier available" },
