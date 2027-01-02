@@ -2165,7 +2165,7 @@ a:hover > .pen-link,
   .contact__links {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, auto);
     font-size: clamp(14px, 4.2vw, 16px);
   }
 
@@ -2179,6 +2179,7 @@ a:hover > .pen-link,
     display: block;
     min-height: 0;
     line-height: 1.4;
+    white-space: nowrap;
   }
 
   .contact__notes {
