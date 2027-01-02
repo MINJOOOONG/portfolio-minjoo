@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { Doodle, PenLayer } from "@/components/doodle";
 import { INK, penBox } from "@/components/doodle/pen";
 import { BOARD_FULL_MIN, type GuestbookEntry, type GuestbookNote } from "@/lib/guestbook-types";
@@ -13,10 +13,56 @@ const OPEN_EVENT = "open-guestbook";
 
 export const openGuestbook = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
-/** 화면 왼쪽 아래의 작은 칠판. 누르면 방명록 칠판이 열린다. */
+const SPOT_KEY = "guestbook-button-spot";
+/** 이만큼 움직여야 누른 것이 아니라 끈 것으로 본다 */
+const DRAG_START = 6;
+
+const noUpdates = () => () => {};
+const savedSpot = () => localStorage.getItem(SPOT_KEY);
+
+function parseSpot(saved: string | null): Spot | null {
+  const [x, y] = (saved ?? "").split(",").map(Number);
+  return saved && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
+}
+
+/** 화면 왼쪽 아래의 작은 칠판. 누르면 방명록 칠판이 열리고, 끌면 옮겨진다. 옮긴 자리는 방문자의 브라우저에 남는다. */
 export function Guestbook() {
   const { lang } = useLanguage();
   const [open, setOpen] = useState(false);
+  const saved = useSyncExternalStore(noUpdates, savedSpot, () => null);
+  const [moved, setMoved] = useState<Spot | null>(null);
+  const dragRef = useRef<{ startX: number; startY: number; dx: number; dy: number; at: Spot | null } | null>(null);
+  const draggedRef = useRef(false);
+  const spot = moved ?? parseSpot(saved);
+
+  const grab = (event: PointerEvent<HTMLButtonElement>) => {
+    draggedRef.current = false;
+    if (!event.isPrimary || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const box = event.currentTarget.getBoundingClientRect();
+    dragRef.current = { startX: event.clientX, startY: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, at: null };
+  };
+
+  const drag = (event: PointerEvent<HTMLButtonElement>) => {
+    const from = dragRef.current;
+    if (!from || !event.isPrimary) return;
+    if (!from.at && Math.hypot(event.clientX - from.startX, event.clientY - from.startY) < DRAG_START) return;
+    draggedRef.current = true;
+    // 화면 크기가 바뀌어도 밖으로 나가지 않게, 움직일 수 있는 폭에 대한 비율로 둔다
+    const box = event.currentTarget.getBoundingClientRect();
+    const ratio = (value: number, room: number) => Math.min(1, Math.max(0, value / room));
+    from.at = {
+      x: ratio(event.clientX - from.dx, window.innerWidth - box.width),
+      y: ratio(event.clientY - from.dy, window.innerHeight - box.height),
+    };
+    setMoved(from.at);
+  };
+
+  const drop = () => {
+    const at = dragRef.current?.at;
+    dragRef.current = null;
+    if (at) localStorage.setItem(SPOT_KEY, `${at.x.toFixed(4)},${at.y.toFixed(4)}`);
+  };
 
   useEffect(() => {
     const show = () => setOpen(true);
@@ -26,7 +72,20 @@ export function Guestbook() {
 
   return (
     <>
-      <button type="button" className="guestbook-button" onClick={openGuestbook} aria-haspopup="dialog">
+      <button
+        type="button"
+        className="guestbook-button"
+        aria-haspopup="dialog"
+        style={spot ? { left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, bottom: "auto", translate: `${spot.x * -100}% ${spot.y * -100}%` } : undefined}
+        onPointerDown={grab}
+        onPointerMove={drag}
+        onPointerUp={drop}
+        onPointerCancel={drop}
+        onClick={() => {
+          if (!draggedRef.current) openGuestbook();
+          draggedRef.current = false;
+        }}
+      >
         <Doodle name="chalkboard" width={84} height={74} line={1.6} />
         {locale["guestbook.title"][lang]}
       </button>
