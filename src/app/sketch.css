@@ -1236,7 +1236,7 @@ a:hover > .pen-link,
 }
 
 .devlog__page > h3 span,
-.devlog__entries h4 > span {
+.devlog__entries h5 > span {
   color: var(--ink-soft);
 }
 
@@ -1314,7 +1314,7 @@ a:hover > .pen-link,
   gap: 20px;
 }
 
-.devlog__entries h4 {
+.devlog__entries h5 {
   font-size: 21px;
   line-height: 1.35;
 }
@@ -1344,17 +1344,30 @@ a:hover > .pen-link,
 }
 
 .devlog__stack {
-  margin-top: 26px;
+  margin-top: 6px;
   color: var(--ink-soft);
   font-size: 15px;
   line-height: 1.5;
 }
 
-/* 일지 아래로 이어지는 상세 내용 */
-.devlog__detail {
-  margin-top: 30px;
-  padding-top: 24px;
+.devlog__detail .project-body__content {
+  margin-top: 14px;
+}
+
+.devlog__detail .pj-section-heading {
+  margin: 14px 0 0;
+}
+
+/* 프로젝트 내용 끝에 붙는 개발일지 */
+.devlog__log {
+  margin-top: 44px;
+  padding-top: 28px;
   border-top: 1.5px dashed #bbb;
+}
+
+.devlog__log > h4 {
+  margin-bottom: 18px;
+  line-height: 1.4;
 }
 
 /* 바깥 화면이 스크롤을 맡으므로 코드는 안에서 자르지 않고 다 펼친다 */
@@ -1451,7 +1464,7 @@ a:hover > .pen-link,
     height: 180px;
   }
 
-  .devlog__entries h4 {
+  .devlog__entries h5 {
     font-size: 18px;
   }
 
@@ -1461,7 +1474,7 @@ a:hover > .pen-link,
     font-size: 15px;
   }
 
-  .devlog__entries h4 > span {
+  .devlog__entries h5 > span {
     display: none;
   }
 

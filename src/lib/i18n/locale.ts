@@ -25,7 +25,8 @@ const locale = {
 
   // ── projects.tsx ──
   "projects.imageFallback": { ko: "이미지를 불러올 수 없습니다", en: "Unable to load image", zh: "无法加载图片", ja: "画像を読み込めません" },
-  "projects.logFiles": { ko: "개발일지 파일", en: "Development log files", zh: "开发日志文件", ja: "開発日誌のファイル" },
+  "projects.log": { ko: "개발일지", en: "Development log", zh: "开发日志", ja: "開発日誌" },
+  "projects.logFiles": { ko: "프로젝트 파일", en: "Project files", zh: "项目文件", ja: "プロジェクトのファイル" },
   "projects.logMore": { ko: "다른 프로젝트 {n}개", en: "{n} more projects", zh: "其他 {n} 个项目", ja: "ほかのプロジェクト {n}件" },
   "projects.logLess": { ko: "접기", en: "Show less", zh: "收起", ja: "閉じる" },
   "projects.logTop": { ko: "맨 위로", en: "Back to top", zh: "回到顶部", ja: "一番上へ" },
