@@ -25,7 +25,13 @@ function parseSpot(saved: string | null): Spot | null {
   return saved && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
 }
 
-/** 화면 왼쪽 아래의 작은 칠판. 누르면 방명록 칠판이 열리고, 끌면 옮겨진다. 옮긴 자리는 방문자의 브라우저에 남는다. */
+/** 휴대폰에서 화면 아래를 차지하는 메뉴의 높이. 칠판이 메뉴를 가리지 않게 한다. */
+function tabBarHeight() {
+  const bar = document.querySelector(".site-nav__tabs")?.getBoundingClientRect();
+  return bar && bar.top > window.innerHeight / 2 ? bar.height : 0;
+}
+
+/** 모든 화면에 떠 있는 작은 칠판. 누르면 방명록 칠판이 열리고, 끌면 옮겨진다. 옮긴 자리는 방문자의 브라우저에 남는다. */
 export function Guestbook() {
   const { lang } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -53,7 +59,7 @@ export function Guestbook() {
     const ratio = (value: number, room: number) => Math.min(1, Math.max(0, value / room));
     from.at = {
       x: ratio(event.clientX - from.dx, window.innerWidth - box.width),
-      y: ratio(event.clientY - from.dy, window.innerHeight - box.height),
+      y: ratio(event.clientY - from.dy, window.innerHeight - tabBarHeight() - box.height),
     };
     setMoved(from.at);
   };
@@ -78,7 +84,7 @@ export function Guestbook() {
         aria-label={locale["guestbook.title"][lang]}
         title={locale["guestbook.title"][lang]}
         aria-haspopup="dialog"
-        style={spot ? { left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, bottom: "auto", translate: `${spot.x * -100}% ${spot.y * -100}%` } : undefined}
+        style={spot ? { position: "fixed", left: `${spot.x * 100}%`, top: `calc((100% - var(--floor)) * ${spot.y})`, right: "auto", bottom: "auto", translate: `${spot.x * -100}% ${spot.y * -100}%` } : undefined}
         onPointerDown={grab}
         onPointerMove={drag}
         onPointerUp={drop}

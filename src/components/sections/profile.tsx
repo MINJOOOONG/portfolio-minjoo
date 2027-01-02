@@ -59,7 +59,7 @@ export const ContactSection = memo(function ContactSection({
                   </a>
                 </li>
               ))}
-              {/* 왼쪽에 칠판을 둘 자리가 없는 좁은 화면에서만 보인다 */}
+              {/* 휴대폰과 태블릿에서는 떠 있는 칠판에 이름이 보이지 않으므로 여기에도 이름과 함께 둔다 */}
               <li className="contact__guestbook">
                 <button type="button" onClick={openGuestbook} aria-haspopup="dialog">
                   <Doodle name="chalkboard" width={38} height={34} line={1.5} />
