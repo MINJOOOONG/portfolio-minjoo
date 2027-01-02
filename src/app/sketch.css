@@ -726,7 +726,8 @@ a:hover > .pen-link,
 
 @media (max-width: 700px) {
   .section-page {
-    padding: 0 18px calc(var(--tab-bar-height) + 32px);
+    /* 끝까지 내리면 마지막 줄이 떠 있는 칠판 위로 올라온다 */
+    padding: 0 18px calc(var(--tab-bar-height) + 64px);
     font-size: var(--mobile-text);
     line-height: 1.7;
   }
@@ -2201,11 +2202,13 @@ a:hover > .pen-link,
 
 /* ── 방명록 ── */
 .guestbook-button {
+  /* 아래쪽 메뉴의 높이 */
+  --floor: 0px;
   position: fixed;
-  bottom: 18px;
+  bottom: calc(var(--floor) + 18px);
   left: 20px;
   z-index: 40;
-  display: none;
+  display: grid;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -2215,9 +2218,43 @@ a:hover > .pen-link,
   cursor: grabbing;
 }
 
+@media (max-width: 1279px) {
+  .guestbook-button > svg {
+    width: 72px;
+    height: 68px;
+  }
+}
+
+@media (max-width: 860px) {
+  .guestbook-button {
+    right: 4px;
+    bottom: calc(var(--floor) + 8px);
+    left: auto;
+  }
+
+  .guestbook-button > svg {
+    width: 50px;
+    height: 47px;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-nav--sections ~ .guestbook-button {
+    --floor: var(--tab-bar-height);
+  }
+
+  /* 첫 화면에서는 메뉴를 가리지 않게 맥북 화면의 빈 왼쪽에 앉아 있다가, 끌면 떠다닌다 */
+  .home ~ .guestbook-button {
+    position: absolute;
+    top: calc(190px + 8vw);
+    right: auto;
+    bottom: auto;
+    left: calc(max(0px, (100vw - 620px) / 2) + min(100vw, 620px) * 0.16);
+  }
+}
+
 @media (min-width: 1280px) {
   .guestbook-button {
-    display: grid;
     zoom: var(--page-zoom);
   }
 
@@ -2280,8 +2317,8 @@ a:hover > .pen-link,
   }
 }
 
-/* 좁은 화면에는 둘 자리가 첫 화면 위쪽뿐이다 */
-@media (max-width: 860px) {
+/* 휴대폰에는 둘 자리가 첫 화면 위쪽뿐이다. 이보다 넓으면 그 자리에 메뉴가 온다 */
+@media (max-width: 700px) {
   .home ~ .viewers {
     position: absolute;
     top: 14px;
