@@ -36,8 +36,16 @@ export const ContactSection = memo(function ContactSection({
             <Image src={contactProfile.photo} alt={contactProfile.name} fill sizes="300px" />
             <PenFrame front />
           </div>
-          <div>
-            <h3>{contactProfile.name}</h3>
+          <div className="contact__info">
+            <div>
+              <h3>{contactProfile.name}</h3>
+              {/* 휴대폰에서 사진 옆자리를 채운다 */}
+              <p className="contact__sub">
+                {locale["home.role"][lang]}
+                <br />
+                {locale["home.motto"][lang]}
+              </p>
+            </div>
             <ul className="contact__links">
               {contactLinks.map((link) => (
                 <li key={link.label}>
