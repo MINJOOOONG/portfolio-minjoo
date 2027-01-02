@@ -1,8 +1,9 @@
 "use client";
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Doodle, Loop, PenFrame, railGeometry, downRailGeometry, Railway } from "@/components/doodle";
+import { CatTrain, Loop, PenFrame, railGeometry, downRailGeometry, Railway, Smoke } from "@/components/doodle";
 import { SectionPage, TagLine } from "@/components/shared/section-page";
+import { SECTION_OPEN_EVENT } from "@/hooks/use-slide-navigation";
 import { useLanguage } from "@/lib/i18n/language-context";
 import locale from "@/lib/i18n/locale";
 import { tootHorn } from "@/lib/train-horn";
@@ -78,7 +79,18 @@ function SoundButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 /** 글 길이에 맞춰 역에 머무는 시간(ms) */
 function stayTime(station: Element | undefined) {
   const length = station?.textContent?.length ?? 0;
-  return Math.min(9_000, Math.max(5_000, length * 14));
+  return Math.min(7_500, Math.max(4_000, length * 12));
+}
+
+/** 첫 역에 들어오기 전 기차가 기다리는 자리 */
+const ENTRANCE = -0.45;
+/** 기차가 "칙" 하고 한 번 힘주는 시간(ms). sketch.css의 기차 들썩임과 박자가 같다 */
+const PUFF_MS = 520;
+
+/** 힘주어 밀고 숨 고르기를 되풀이하며 차근차근 나아간 거리(0~1) */
+function chug(time: number, puffs: number) {
+  const beat = time * time * (3 - 2 * time) * puffs;
+  return (beat - (0.55 * Math.sin(beat * 2 * Math.PI)) / (2 * Math.PI)) / puffs;
 }
 
 export const Experience = memo(function Experience({ items: latestFirst }: ExperienceProps) {
@@ -86,7 +98,8 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
   const rootRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const trainRef = useRef<HTMLDivElement>(null);
-  const positionRef = useRef(0);
+  const positionRef = useRef(ENTRANCE);
+  const hereRef = useRef(false);
   /** 기차가 향하는 역 */
   const [active, setActive] = useState(0);
   /** 마지막으로 도착한 역. 설명은 기차가 도착해야 바뀐다 */
@@ -121,6 +134,9 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       const width = line.offsetWidth;
       const { scale, stop, at } = railGeometry(width, count);
       const x = stop(position);
+      // 바퀴 반지름 7.5에 맞춰 달린 거리만큼 굴리고, 뒤의 풍경을 흘려보낸다
+      train.style.setProperty("--roll", `${x / (7.5 * scale)}rad`);
+      line.style.setProperty("--drift", `${-position * 42 * scale}px`);
       const [trainW, trainH] = [158 * scale, 104 * scale];
       train.style.width = `${trainW}px`;
       train.style.height = `${trainH}px`;
@@ -155,14 +171,15 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     return () => observer.disconnect();
   }, [place]);
 
-  // 화면에 들어올 때마다 기차가 첫 역으로 들어오며 출발한다
+  // 화면에 들어올 때마다, 메뉴를 누른 순간 바로 기차가 첫 역으로 출발한다
   const enterRef = useRef(() => {});
   useEffect(() => {
     enterRef.current = () => {
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        place(-0.45);
+        place(ENTRANCE);
         setMoving(true);
       }
+      hereRef.current = true;
       setAuto(true);
       setArrived(0);
       setHere(true);
@@ -178,8 +195,10 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       ([entry]) => {
         clearTimeout(arriving);
         // 다른 화면으로 가는 길에 지나치기만 할 때는 출발하지 않는다
-        if (entry.intersectionRatio >= 0.5) arriving = setTimeout(() => enterRef.current(), 350);
-        else if (!entry.isIntersecting) {
+        if (entry.intersectionRatio >= 0.5) {
+          if (!hereRef.current) arriving = setTimeout(() => enterRef.current(), 250);
+        } else if (!entry.isIntersecting && hereRef.current) {
+          hereRef.current = false;
           setHere(false);
           page.scrollTo({ top: 0 });
         }
@@ -187,7 +206,15 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       { threshold: [0, 0.5] },
     );
     observer.observe(page);
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (page.closest("section[id]")?.id !== id || hereRef.current) return;
+      clearTimeout(arriving);
+      enterRef.current();
+    };
+    window.addEventListener(SECTION_OPEN_EVENT, open);
     return () => {
+      window.removeEventListener(SECTION_OPEN_EVENT, open);
       clearTimeout(arriving);
       observer.disconnect();
     };
@@ -204,6 +231,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     }
     // 천천히 달리되, 먼 역을 골라도 너무 오래 기다리지 않게 한다
     const duration = 1_000 + 3_200 * Math.sqrt(Math.abs(active - from));
+    const puffs = Math.round(duration / PUFF_MS);
     let started: number | null = null;
     let frame = requestAnimationFrame(function run(now) {
       if (started === null) {
@@ -211,7 +239,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
         setMoving(true);
       }
       const time = Math.min(1, (now - started) / duration);
-      place(from + (active - from) * time * time * (3 - 2 * time));
+      place(from + (active - from) * chug(time, puffs));
       if (time < 1) frame = requestAnimationFrame(run);
       else {
         setMoving(false);
@@ -252,10 +280,11 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
         <div className="railway__map">
           <div className="railway__line pen-host" ref={lineRef}>
             <Railway count={count} active={arrived} />
-            <div className="railway__train" ref={trainRef}>
+            <div className="railway__train" data-moving={moving || undefined} ref={trainRef}>
+              {moving && [0, 1, 2].map((i) => <Smoke key={i} className="railway__smoke" />)}
               <div className="train">
-                <Doodle name="catTrain" width={158} height={104} line={1.8} className="railway__train-body railway__train-body--side" />
-                <Doodle name="catTrainDown" width={72} height={154} line={1.5} className="railway__train-body railway__train-body--down" />
+                <CatTrain name="catTrain" line={1.8} className="railway__train-body railway__train-body--side" />
+                <CatTrain name="catTrainDown" line={1.5} className="railway__train-body railway__train-body--down" />
               </div>
               {here && (
                 <span key={moving ? "toot" : "say"} className={cn("railway__bubble pen-host", moving && "railway__bubble--toot")} aria-hidden="true">
