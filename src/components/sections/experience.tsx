@@ -87,7 +87,10 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
   const lineRef = useRef<HTMLDivElement>(null);
   const trainRef = useRef<HTMLDivElement>(null);
   const positionRef = useRef(0);
+  /** 기차가 향하는 역 */
   const [active, setActive] = useState(0);
+  /** 마지막으로 도착한 역. 설명은 기차가 도착해야 바뀐다 */
+  const [arrived, setArrived] = useState(0);
   const [moving, setMoving] = useState(false);
   const [sound, setSound] = useState(true);
   /** 경력 화면에 들어와 있는지 */
@@ -161,6 +164,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
         setMoving(true);
       }
       setAuto(true);
+      setArrived(0);
       setHere(true);
       depart(0);
     };
@@ -195,9 +199,11 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     if (!here || from === active) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       place(active);
+      setArrived(active);
       return;
     }
-    const duration = 900 + 250 * Math.abs(active - from);
+    // 천천히 달리되, 먼 역을 골라도 너무 오래 기다리지 않게 한다
+    const duration = 1_000 + 3_200 * Math.sqrt(Math.abs(active - from));
     let started: number | null = null;
     let frame = requestAnimationFrame(function run(now) {
       if (started === null) {
@@ -207,7 +213,10 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       const time = Math.min(1, (now - started) / duration);
       place(from + (active - from) * time * time * (3 - 2 * time));
       if (time < 1) frame = requestAnimationFrame(run);
-      else setMoving(false);
+      else {
+        setMoving(false);
+        setArrived(active);
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [active, here, place]);
@@ -218,10 +227,10 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
     if (!root || !here || !auto || active >= count - 1) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const stay = stayTime(root.querySelectorAll(".station")[active]);
+    const stay = stayTime(root.querySelectorAll(".station")[arrived]);
     let waited = 0;
     const timer = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || arrived !== active) return;
       waited += 250;
       if (waited >= stay) depart(active + 1);
     }, 250);
@@ -233,7 +242,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       clearInterval(timer);
       scroller?.removeEventListener("scroll", stayHere);
     };
-  }, [active, auto, count, depart, here]);
+  }, [active, arrived, auto, count, depart, here]);
 
   if (count === 0) return null;
 
@@ -242,7 +251,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
       <div className="railway" ref={rootRef} onPointerDown={() => setAuto(false)} onKeyDown={() => setAuto(false)}>
         <div className="railway__map">
           <div className="railway__line pen-host" ref={lineRef}>
-            <Railway count={count} active={active} />
+            <Railway count={count} active={arrived} />
             <div className="railway__train" ref={trainRef}>
               <div className="train">
                 <Doodle name="catTrain" width={158} height={104} line={1.8} className="railway__train-body railway__train-body--side" />
@@ -259,7 +268,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
           <ol className="railway__stops">
             {items.map((item, i) => (
               <li key={`${item.company}-${item.period}`}>
-                <button type="button" aria-current={i === active ? "step" : undefined} onClick={() => visit(i)}>
+                <button type="button" aria-current={i === arrived ? "step" : undefined} onClick={() => visit(i)}>
                   <span className="railway__name">{item.company}</span>
                   <span className="railway__period">{t(item.period, item.period)}</span>
                 </button>
@@ -269,7 +278,7 @@ export const Experience = memo(function Experience({ items: latestFirst }: Exper
         </div>
         <div className="railway__station">
           {items.map((item, i) => (
-            <Station key={`${item.company}-${item.period}`} item={item} hidden={i !== active} />
+            <Station key={`${item.company}-${item.period}`} item={item} hidden={i !== arrived} />
           ))}
         </div>
       </div>
