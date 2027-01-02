@@ -3,7 +3,7 @@ import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { countViewers } from "../src/lib/viewers";
 
-test("viewers are counted once per browser, forgotten after a minute, and bots are ignored", async () => {
+test("viewers are counted once per tab, forgotten after a minute, and bots are ignored", async () => {
   const db = new PGlite();
   await db.exec(`CREATE TABLE site_settings (
     id TEXT PRIMARY KEY, key TEXT UNIQUE NOT NULL, value TEXT NOT NULL,
@@ -16,19 +16,20 @@ test("viewers are counted once per browser, forgotten after a minute, and bots a
     $queryRaw: async (parts: TemplateStringsArray, ...values: unknown[]) =>
       (await db.query(parts.reduce((sql, part, index) => `${sql}${index ? `$${index}` : ""}${part}`, ""), values)).rows,
   };
-  const visit = (ip: string, agent: string) =>
-    countViewers(new Request("https://example.invalid", { headers: { "x-forwarded-for": ip, "user-agent": agent } }));
+  const tab = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
   try {
-    assert.equal(await visit("192.0.2.1", "Chrome"), 1);
-    assert.equal(await visit("192.0.2.1", "Chrome"), 1);
-    assert.equal(await visit("192.0.2.1", "iPhone"), 2);
-    assert.equal(await visit("192.0.2.2", "Chrome"), 3);
-    assert.equal(await visit("192.0.2.3", "Googlebot/2.1"), 3);
+    assert.equal(await countViewers("Chrome", tab(1)), 1);
+    assert.equal(await countViewers("Chrome", tab(1)), 1);
+    assert.equal(await countViewers("Chrome", tab(2)), 2);
+    assert.equal(await countViewers("iPhone", tab(3)), 3);
+    assert.equal(await countViewers("Googlebot/2.1", tab(4)), 3);
+    assert.equal(await countViewers("Chrome", "not a tab id"), 3);
+    assert.equal(await countViewers("Chrome", ""), 3);
     const stored = JSON.stringify((await db.query("SELECT * FROM site_settings")).rows);
-    assert.ok(!/192\.0\.2|Chrome|iPhone/.test(stored));
+    assert.ok(!/00000000-0000|Chrome|iPhone/.test(stored));
 
     await db.exec(`UPDATE site_settings SET "updatedAt" = NOW() - INTERVAL '2 minutes' WHERE starts_with(key, '_viewer:')`);
-    assert.equal(await visit("192.0.2.1", "Chrome"), 1);
+    assert.equal(await countViewers("Chrome", tab(1)), 1);
     assert.equal((await db.query("SELECT 1 FROM site_settings WHERE value = 'keep'")).rows.length, 2);
   } finally {
     global.prisma = previous;
