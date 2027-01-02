@@ -62,7 +62,7 @@ export default function PdfViewer({ url, onPageRatioChange }: PdfViewerProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full flex flex-col items-center justify-center bg-white overflow-hidden"
+      className="relative w-full h-full flex flex-col items-center justify-center bg-white"
     >
       {/* PDF document */}
       <div className="absolute inset-0 overflow-hidden flex items-center justify-center pdf-page-fit">

@@ -75,6 +75,8 @@ export function Guestbook() {
       <button
         type="button"
         className="guestbook-button"
+        aria-label={locale["guestbook.title"][lang]}
+        title={locale["guestbook.title"][lang]}
         aria-haspopup="dialog"
         style={spot ? { left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, bottom: "auto", translate: `${spot.x * -100}% ${spot.y * -100}%` } : undefined}
         onPointerDown={grab}
@@ -86,8 +88,7 @@ export function Guestbook() {
           draggedRef.current = false;
         }}
       >
-        <Doodle name="chalkboard" width={84} height={74} line={1.6} />
-        {locale["guestbook.title"][lang]}
+        <Doodle name="chalkboard" width={96} height={91} line={1.8} />
       </button>
       {open && <Chalkboard onClose={() => setOpen(false)} />}
     </>
