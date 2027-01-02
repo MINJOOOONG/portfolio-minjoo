@@ -3,9 +3,11 @@
 import { memo } from "react";
 import Image from "next/image";
 import { Doodle, NotebookPaper, PenFrame, type DoodleName } from "@/components/doodle";
+import { openGuestbook } from "@/components/shared/guestbook";
 import { SectionPage } from "@/components/shared/section-page";
 import { contactLinks, contactProfile, type ContactLink } from "@/data/profile-data";
 import { useLanguage } from "@/lib/i18n/language-context";
+import locale from "@/lib/i18n/locale";
 import type { CertificationItem, EducationItem } from "./education";
 
 const LINK_DOODLES: Record<ContactLink["icon"], DoodleName> = {
@@ -24,14 +26,14 @@ export const ContactSection = memo(function ContactSection({
   educationItems = [],
   certificationItems = [],
 }: ContactSectionProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
     <SectionPage title="Contact">
       <div className="contact">
         <div className="contact__profile">
           <div className="contact__photo pen-host">
-            <Image src={contactProfile.photo} alt={contactProfile.name} fill sizes="190px" />
+            <Image src={contactProfile.photo} alt={contactProfile.name} fill sizes="300px" />
             <PenFrame front />
           </div>
           <div>
@@ -49,6 +51,13 @@ export const ContactSection = memo(function ContactSection({
                   </a>
                 </li>
               ))}
+              {/* 왼쪽에 칠판을 둘 자리가 없는 좁은 화면에서만 보인다 */}
+              <li className="contact__guestbook">
+                <button type="button" onClick={openGuestbook} aria-haspopup="dialog">
+                  <Doodle name="chalkboard" width={38} height={34} line={1.5} />
+                  <span className="pen-link">{locale["guestbook.title"][lang]}</span>
+                </button>
+              </li>
             </ul>
           </div>
         </div>

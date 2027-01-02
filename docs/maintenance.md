@@ -4,7 +4,7 @@
 
 소개·경력·프로젝트·스킬·학력·자격증은 `src/data/portfolio-data.ts`가 단일 원천이다. 이 파일을 수정하고 `main`에 병합하면 배포된다. 프로젝트의 영문 번역은 `src/data/project-translations.ts`, 상세 블록과 첨부는 `prisma/notion-project-assets.ts`에서 합친다. AI 어시스턴트의 답변 근거는 `rag-assistant/data/*.md`이므로 이력 변경 시 함께 수정한다.
 
-관리자 페이지와 관리 API는 제거했다. DB는 블로그 글과 요청 제한 카운터에만 사용한다. 예전 설정·프로젝트·메시지·세션 테이블과 데이터는 삭제하지 않았으며, 화면에는 반영되지 않는다.
+관리자 페이지와 관리 API는 제거했다. DB는 블로그 글, 방명록 글, 요청 제한 카운터에만 사용한다. 예전 설정·프로젝트·메시지·세션 테이블과 데이터는 삭제하지 않았으며, 화면에는 반영되지 않는다.
 
 ## AI 요청 경로
 
@@ -25,9 +25,17 @@ Next.js의 AI 요청은 IP 기준 10회/분 및 100회/일이다. 서버 메모�
 
 FastAPI에도 접속 피어당 60회/분의 제한이 있다. 이 보조 제한은 프로세스 단위이며 여러 worker에 공유되지 않는다. 공개 운영에서는 **동일한 `RAG_API_TOKEN`을 Next.js와 FastAPI 양쪽에 설정**해 외부 호출이 Next.js의 공유 제한을 거치게 한다. 토큰 설정 시 `/ask`와 `/agent/chat`은 Bearer 인증이 필요하며 `/health`는 공개 상태를 유지한다.
 
-- Next.js: `DATABASE_URL`, `RAG_API_URL`, `RAG_API_TOKEN`
+- Next.js: `DATABASE_URL`, `RAG_API_URL`, `RAG_API_TOKEN`, 선택적으로 `GUESTBOOK_ALERT_TOPIC`
 - FastAPI: `GROQ_API_KEY`, 선택적으로 `GROQ_MODEL`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `MAX_AGENT_TURNS`, `RAG_API_TOKEN`
 - Claude 키가 없으면 Groq 경로를 사용한다. 토큰을 설정할 때에는 양쪽 값을 함께 맞춘다.
+
+## 방명록
+
+`/api/guestbook`의 GET은 지금 칠판의 최근 글 80개를 돌려주고 POST는 이름(20자), 글(120자) 또는 분필 선(점 1,500개), 붙일 자리를 받는다. 분필로 쓴 글은 그림이라 내용을 거르지 못하므로 숨기기로 대응한다. 링크와 욕설은 거절하고, 같은 IP에서는 10분에 3개, 하루에 10개까지 쓸 수 있다. 글은 글자로만 보여준다.
+
+글은 `SiteSetting`의 예약된 `_guestbook:` 이름 공간에 저장하므로 DB 구조를 바꿀 필요가 없다. 관리자 페이지가 없으므로 숨길 글은 `/api/guestbook`에서 id를 찾아 `src/data/guestbook.ts`에 적는다.
+
+글이 15개 이상이면 방문자가 "꽉 찼어요"를 누를 수 있다. `/api/guestbook/full`이 [ntfy](https://ntfy.sh)로 주인 휴대폰에 하루 한 번까지 알린다. 주제 이름을 아는 사람은 누구나 알림을 읽고 보낼 수 있으므로 추측하기 어려운 이름을 환경변수 `GUESTBOOK_ALERT_TOPIC`에만 두고 저장소에는 적지 않는다. 값이 없으면 버튼이 보이지 않는다. 새 칠판은 `src/data/guestbook.ts`의 `boardStartedAt`을 바꾸면 시작한다.
 
 ## 검증
 

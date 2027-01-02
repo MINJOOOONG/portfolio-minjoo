@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Doodle, Loop, MacBook, NotebookPaper, Wave } from "@/components/doodle";
+import { Guestbook } from "@/components/shared/guestbook";
 import { SiteNavbar } from "@/components/shared/site-navbar";
 import { contactProfile } from "@/data/profile-data";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -57,6 +58,7 @@ export function HomePage() {
           </nav>
         </div>
       </main>
+      <Guestbook />
     </>
   );
 }

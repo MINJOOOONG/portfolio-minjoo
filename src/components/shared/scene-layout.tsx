@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react";
 import { Doodle } from "@/components/doodle";
+import { Guestbook } from "@/components/shared/guestbook";
 import { SiteNavbar } from "@/components/shared/site-navbar";
 import { useSlideNavigation } from "@/hooks/use-slide-navigation";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -30,6 +31,7 @@ export function SceneLayout({ sections }: SceneLayoutProps) {
           </section>
         ))}
       </main>
+      <Guestbook />
       {!isFirst && (
         <button type="button" className="slide-arrow slide-arrow--prev" onClick={goPrev} aria-label={locale["nav.previous"][lang]}>
           <Doodle name="left" width={18} height={28} line={1.8} />
