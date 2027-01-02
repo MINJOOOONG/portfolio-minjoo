@@ -82,6 +82,10 @@ body {
     animation: pen-draw 0.5s ease-out backwards;
   }
 
+  .station {
+    animation: station-arrive 0.5s ease-out;
+  }
+
   .train {
     animation: train-rattle 0.7s ease-in-out infinite alternate;
   }
@@ -93,6 +97,13 @@ body {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes station-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
