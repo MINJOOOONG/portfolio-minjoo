@@ -323,7 +323,7 @@ python -m evaluation.run_llm_eval
 | 모델 | 역할 |
 | --- | --- |
 | `BlogPost` | 마크다운 블로그 글(태그 배열·게시 여부) |
-| `SiteSetting` | 내부 요청 제한 카운터 |
+| `SiteSetting` | 내부 요청 제한 카운터와 방명록 글 |
 
 > `Project`·`ContactMessage`·`AdminSession`은 관리자 페이지 제거 이후 사용하지 않지만, 기존 데이터를 보존하기 위해 스키마에 남겨 두었습니다.
 
@@ -337,7 +337,7 @@ python -m evaluation.run_llm_eval
 src/
 ├── app/
 │   ├── (public)/              # 공개 페이지 (포트폴리오 · 블로그 · 어시스턴트)
-│   └── api/                   # API Routes (portfolio-assistant)
+│   └── api/                   # API Routes (portfolio-assistant, guestbook)
 ├── components/
 │   ├── sections/              # 포트폴리오 섹션 (about · experience · projects · ai-lab · …)
 │   ├── shared/                # 레이아웃 · 네비 · 홈 화면 · PDF 뷰어

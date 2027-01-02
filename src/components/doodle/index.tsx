@@ -9,6 +9,8 @@ interface Mark {
   d: string;
   fill?: string;
   width?: number;
+  /** 잉크색이 아닌 선 */
+  stroke?: string;
   line?: boolean;
 }
 
@@ -50,7 +52,7 @@ export function Doodle({ name, width, height = width, line = 1.6, tint = "none",
           {...pen}
           d={mark.d}
           fill={mark.fill === "tint" ? tint : (mark.fill ?? "none")}
-          stroke={mark.line === false ? "none" : INK}
+          stroke={mark.line === false ? "none" : (mark.stroke ?? INK)}
           strokeWidth={mark.width ?? line}
           vectorEffect="non-scaling-stroke"
         />

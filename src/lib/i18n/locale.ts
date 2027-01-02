@@ -4,6 +4,24 @@ const locale = {
   // ── language-toggle.tsx ──
   "language.select": { ko: "언어 선택", en: "Select language", zh: "选择语言", ja: "言語を選択" },
 
+  // ── guestbook.tsx ──
+  "guestbook.title": { ko: "방명록", en: "Guestbook", zh: "留言板", ja: "ゲストブック" },
+  "guestbook.intro": { ko: "한마디 남기고 가세요!", en: "Leave a note before you go!", zh: "留句话再走吧！", ja: "ひとこと残していってください！" },
+  "guestbook.notes": { ko: "남긴 글", en: "Notes", zh: "留言", ja: "メッセージ" },
+  "guestbook.name": { ko: "이름", en: "Name", zh: "名字", ja: "名前" },
+  "guestbook.message": { ko: "칠판에 남길 말", en: "Your note", zh: "想写的话", ja: "メッセージを書く" },
+  "guestbook.send": { ko: "남기기", en: "Write", zh: "写上", ja: "書く" },
+  "guestbook.rule": { ko: "누구나 볼 수 있어요.", en: "Everyone can see this.", zh: "所有人都能看到。", ja: "誰でも見られます。" },
+  "guestbook.empty": { ko: "아직 비어 있어요. 첫 글을 남겨 주세요!", en: "Nothing here yet. Be the first!", zh: "还没有留言，来写第一条吧！", ja: "まだ空っぽです。最初のひとことをどうぞ！" },
+  "guestbook.loading": { ko: "칠판을 가져오는 중...", en: "Getting the board...", zh: "正在搬来黑板……", ja: "黒板を運んでいます…" },
+  "guestbook.unavailable": { ko: "지금은 글을 불러올 수 없어요. 잠시 후 다시 열어 주세요.", en: "Could not load the notes. Please try again soon.", zh: "暂时无法读取留言，请稍后再试。", ja: "メッセージを読み込めません。少し後でもう一度お試しください。" },
+  "guestbook.sending": { ko: "쓰는 중...", en: "Writing...", zh: "正在写……", ja: "書いています…" },
+  "guestbook.saved": { ko: "칠판에 적었어요. 고마워요!", en: "It's on the board. Thank you!", zh: "已经写到黑板上了，谢谢！", ja: "黒板に書きました。ありがとう！" },
+  "guestbook.link": { ko: "링크는 남길 수 없어요.", en: "Links are not allowed.", zh: "不能留下链接。", ja: "リンクは書けません。" },
+  "guestbook.words": { ko: "고운 말로 다시 써 주세요.", en: "Please use kinder words.", zh: "请换成友善的话。", ja: "やさしい言葉で書いてください。" },
+  "guestbook.limit": { ko: "너무 자주 남겼어요. 잠시 후 다시 써 주세요.", en: "Too many notes. Please wait a while.", zh: "留言太频繁了，请稍后再试。", ja: "続けて書きすぎです。少し後でお試しください。" },
+  "guestbook.failed": { ko: "저장하지 못했어요. 잠시 후 다시 써 주세요.", en: "Could not save it. Please try again soon.", zh: "没能保存，请稍后再试。", ja: "保存できませんでした。少し後でお試しください。" },
+
   // ── hero.tsx ──
   "hero.name": { ko: "서민주", en: "Minjoo Suh", zh: "Minjoo Suh", ja: "Minjoo Suh" },
   "hero.status": { ko: "구직 중", en: "Open to Work", zh: "正在求职", ja: "求職中" },
@@ -61,7 +79,6 @@ const locale = {
   "projects.detail": { ko: "프로젝트 상세", en: "Project Detail", zh: "项目详情", ja: "プロジェクト詳細" },
 
   // ── articles.tsx ──
-  "articles.heading": { ko: "논문 / 연구", en: "Papers / Research", zh: "论文 / 研究", ja: "論文 / 研究" },
   "articles.copyPageLink": { ko: "페이지 링크 복사", en: "Copy Page Link", zh: "复制页面链接", ja: "ページのリンクをコピー" },
 
   // ── home-page.tsx ──

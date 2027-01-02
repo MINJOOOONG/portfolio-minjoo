@@ -6,7 +6,6 @@ import { PenFrame } from "@/components/doodle";
 import { CopyLinkButton } from "@/components/shared/copy-link-button";
 import { SectionPage, TagLine } from "@/components/shared/section-page";
 import { useLanguage } from "@/lib/i18n/language-context";
-import locale from "@/lib/i18n/locale";
 import type { ProjectItem } from "./projects";
 
 const PdfViewer = dynamic(
@@ -56,12 +55,10 @@ function ArticleItem({ item }: { item: ProjectItem }) {
 }
 
 export const Articles = memo(function Articles({ items }: ArticlesProps) {
-  const { lang } = useLanguage();
-
   if (items.length === 0) return null;
 
   return (
-    <SectionPage title={locale["articles.heading"][lang]}>
+    <SectionPage title="Articles">
       {items.map((item) => (
         <ArticleItem key={item.title} item={item} />
       ))}

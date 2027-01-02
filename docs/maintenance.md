@@ -4,7 +4,7 @@
 
 소개·경력·프로젝트·스킬·학력·자격증은 `src/data/portfolio-data.ts`가 단일 원천이다. 이 파일을 수정하고 `main`에 병합하면 배포된다. 프로젝트의 영문 번역은 `src/data/project-translations.ts`, 상세 블록과 첨부는 `prisma/notion-project-assets.ts`에서 합친다. AI 어시스턴트의 답변 근거는 `rag-assistant/data/*.md`이므로 이력 변경 시 함께 수정한다.
 
-관리자 페이지와 관리 API는 제거했다. DB는 블로그 글과 요청 제한 카운터에만 사용한다. 예전 설정·프로젝트·메시지·세션 테이블과 데이터는 삭제하지 않았으며, 화면에는 반영되지 않는다.
+관리자 페이지와 관리 API는 제거했다. DB는 블로그 글, 방명록 글, 요청 제한 카운터에만 사용한다. 예전 설정·프로젝트·메시지·세션 테이블과 데이터는 삭제하지 않았으며, 화면에는 반영되지 않는다.
 
 ## AI 요청 경로
 
@@ -28,6 +28,12 @@ FastAPI에도 접속 피어당 60회/분의 제한이 있다. 이 보조 제한�
 - Next.js: `DATABASE_URL`, `RAG_API_URL`, `RAG_API_TOKEN`
 - FastAPI: `GROQ_API_KEY`, 선택적으로 `GROQ_MODEL`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `MAX_AGENT_TURNS`, `RAG_API_TOKEN`
 - Claude 키가 없으면 Groq 경로를 사용한다. 토큰을 설정할 때에는 양쪽 값을 함께 맞춘다.
+
+## 방명록
+
+`/api/guestbook`의 GET은 최근 글 60개를 돌려주고 POST는 이름(20자)과 글(120자)을 받는다. 링크와 욕설은 거절하고, 같은 IP에서는 10분에 3개, 하루에 10개까지 쓸 수 있다. 글은 글자로만 보여준다.
+
+글은 `SiteSetting`의 예약된 `_guestbook:` 이름 공간에 저장하므로 DB 구조를 바꿀 필요가 없다. 관리자 페이지가 없으므로 숨길 글은 `/api/guestbook`에서 id를 찾아 `src/data/guestbook.ts`에 적는다.
 
 ## 검증
 
