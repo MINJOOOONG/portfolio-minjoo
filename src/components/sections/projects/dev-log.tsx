@@ -27,13 +27,14 @@ function withLogs(items: ProjectItem[]) {
     .map((item) => ({ item, log: projectLogs.find((log) => log.title === item.title) }));
 }
 
-/** 코드 편집기에서 프로젝트마다 개발일지 파일을 여는 화면. 일지 아래로 상세 내용이 이어진다. */
+/** 코드 편집기에서 프로젝트마다 파일을 여는 화면. 화면과 설명을 먼저 보여주고 개발일지로 끝난다. */
 export function DevLog({ items }: { items: ProjectItem[] }) {
   const { lang, t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLElement>(null);
+  const logRef = useRef<HTMLElement>(null);
 
   const files = withLogs(items);
   const current = files[selected] ?? files[0];
@@ -53,13 +54,29 @@ export function DevLog({ items }: { items: ProjectItem[] }) {
     if (!onlyIfAbove || distance < 0) scroller.scrollTop += distance;
   };
 
+  /** 위쪽 이미지가 늦게 뜨면 길이가 바뀌므로, 직접 움직이기 전까지 일지 제목에 맞춰 둔다. */
+  const jumpToLog = (detail: HTMLElement | null) => {
+    scrollToTop(logRef.current);
+    if (!detail) return;
+    const observer = new ResizeObserver(() => scrollToTop(logRef.current));
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const stop = () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, stop, true));
+    };
+    const timer = window.setTimeout(stop, 3000);
+    events.forEach((name) => window.addEventListener(name, stop, { capture: true, passive: true }));
+    observer.observe(detail);
+  };
+
   const select = (index: number) => {
     setSelected(index);
-    // 휴대폰에서 펼친 목록은 길어서, 고른 일지가 화면 밖에 있다
+    // 휴대폰에서 펼친 목록은 길어서, 고른 프로젝트가 화면 밖에 있다
     if (window.matchMedia("(max-width: 700px)").matches) {
       if (expanded) scrollToTop(pageRef.current);
     } else {
-      // 넓은 화면에서는 읽던 중에도 목록이 따라오므로, 새 일지의 처음으로 올린다
+      // 넓은 화면에서는 읽던 중에도 목록이 따라오므로, 새 프로젝트의 처음으로 올린다
       scrollToTop(rootRef.current, true);
     }
   };
@@ -109,46 +126,52 @@ export function DevLog({ items }: { items: ProjectItem[] }) {
           </h3>
           {summary && <p className="devlog__summary">{summary}</p>}
 
-          {log?.flow ? (
-            <Flow key={`${log.file}-${lang}`} flow={log.flow} color={log.color} />
-          ) : (
-            image && (
-              <div className="devlog__shot pen-host">
-                <SafeImage key={image} src={image} alt="" fill sizes="(max-width: 700px) 100vw, 760px" style={{ objectPosition: SHOT_POSITIONS[item.title] }} />
-                <PenFrame seed={42} front />
-              </div>
-            )
-          )}
-
-          {log && (
-            <ol className="devlog__entries">
-              {log.entries.map((entry) => (
-                <li key={entry.title.en}>
-                  <h4>
-                    <span aria-hidden="true">## </span>
-                    {entry.date && <time>{t(entry.date.ko, entry.date.en)}</time>}
-                    {t(entry.title.ko, entry.title.en)}
-                  </h4>
-                  <ul>
-                    {entry.notes.map((note) => (
-                      <li key={note.en}>{t(note.ko, note.en)}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-          )}
-
           <p className="devlog__stack">{(item.techStack ?? []).slice(0, 6).join(" / ")}</p>
 
           {/* data-tap: 휴대폰에서 읽다가 눌러도 다음 섹션으로 넘어가지 않게 한다 */}
           <div key={item.title} className="devlog__detail" data-tap>
             <ProjectFacts project={item}>
+              {log && (
+                <button type="button" className="pen-link" onClick={(event) => jumpToLog(event.currentTarget.closest<HTMLElement>(".devlog__detail"))}>
+                  {locale["projects.log"][lang]} ↓
+                </button>
+              )}
               <CopyLinkButton path={`/projects/${projectSlug(item)}`} />
             </ProjectFacts>
+            {!log?.flow && image && (
+              <div className="devlog__shot pen-host">
+                <SafeImage src={image} alt="" fill sizes="(max-width: 700px) 100vw, 760px" style={{ objectPosition: SHOT_POSITIONS[item.title] }} />
+                <PenFrame seed={42} front />
+              </div>
+            )}
             <ProjectMainMedia project={item} />
             <ProjectContent project={item} />
           </div>
+
+          {log && (
+            <section ref={logRef} className="devlog__log">
+              <h4>
+                <span className="pj-section-heading__title">{locale["projects.log"][lang]}</span>
+              </h4>
+              {log.flow && <Flow key={`${log.file}-${lang}`} flow={log.flow} color={log.color} />}
+              <ol className="devlog__entries">
+                {log.entries.map((entry) => (
+                  <li key={entry.title.en}>
+                    <h5>
+                      <span aria-hidden="true">## </span>
+                      {entry.date && <time>{t(entry.date.ko, entry.date.en)}</time>}
+                      {t(entry.title.ko, entry.title.en)}
+                    </h5>
+                    <ul>
+                      {entry.notes.map((note) => (
+                        <li key={note.en}>{t(note.ko, note.en)}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           <button type="button" className="devlog__top" onClick={() => scrollToTop(rootRef.current)}>
             {locale["projects.logTop"][lang]}
