@@ -23,11 +23,165 @@ export interface ProjectLog {
   entries: { date?: Text; title: Text; notes: Text[] }[];
 }
 
-/** 먼저 보이는 프로젝트 수. 나머지는 눌러야 펼쳐진다 */
+/** 먼저 보이는 메인 프로젝트 수. 목록의 맨 앞에 둔다. 나머지는 눌러야 펼쳐진다 */
 export const FEATURED_LOGS = 4;
 
 /** 개발일지. 날짜와 내용은 각 저장소의 커밋 기록과 README에서 옮겼다. */
 export const projectLogs: ProjectLog[] = [
+  {
+    title: "쌈짓돈",
+    file: "ssamjitdon.md",
+    color: "#F3B9C4",
+    flow: {
+      steps: [
+        { label: { ko: "기록 입력", en: "New entry" }, step: 0, lane: 1 },
+        { label: { ko: "기기에 저장", en: "Saved on device" }, step: 1, lane: 1, key: true },
+        { label: { ko: "전송 대기", en: "Waiting to send" }, step: 2, lane: 1 },
+        { label: { ko: "Supabase", en: "Supabase" }, step: 3, lane: 0 },
+        { label: { ko: "겹치면 직접 선택", en: "Choose on conflict" }, step: 3, lane: 2, key: true },
+      ],
+      links: [[0, 1], [1, 2], [2, 3], [2, 4]],
+    },
+    entries: [
+      {
+        date: { ko: "2026.11.25", en: "2026.11.25" },
+        title: { ko: "달력 한 장으로 시작", en: "Starting with one calendar" },
+        notes: [
+          { ko: "날짜를 누르면 그날 쓴 돈과 대출 납부가 같이 보이게 만들었다", en: "Tapping a date shows that day's spending and loan payments together" },
+        ],
+      },
+      {
+        date: { ko: "2026.11.27", en: "2026.11.27" },
+        title: { ko: "영수증 읽기", en: "Reading receipts" },
+        notes: [
+          { ko: "품목마다 따로 잡히던 영수증을 최종 결제 금액 한 건으로 읽게 고쳤다", en: "Receipts are now read as one final payment instead of separate items" },
+        ],
+      },
+      {
+        date: { ko: "2026.11.28", en: "2026.11.28" },
+        title: { ko: "기기가 바뀌어도 그대로", en: "The same records on every device" },
+        notes: [
+          { ko: "로그인을 붙이고 계정마다 기록을 맞췄다", en: "Added sign-in and synced records per account" },
+          { ko: "닫힌 저장소 연결 때문에 기록이 안 보이던 문제는, 연결을 다시 열어 전체를 복구하게 했다", en: "A closed storage connection hid records, so the app now reopens it and restores everything" },
+        ],
+      },
+      {
+        date: { ko: "2026.12.08", en: "2026.12.08" },
+        title: { ko: "전부 손그림으로 바꾸기", en: "Redrawing everything by hand" },
+        notes: [
+          { ko: "펜 하나로 그린 그림과 테마 네 가지로 화면을 새로 만들었다", en: "Rebuilt the screens with one-pen drawings and four themes" },
+        ],
+      },
+      {
+        date: { ko: "2026.12.12", en: "2026.12.12" },
+        title: { ko: "차곡에서 쌈짓돈으로", en: "A new name: Ssamjitdon" },
+        notes: [
+          { ko: "이름을 바꾸면서도 예전 기록이 사라지지 않게, 저장소 이름은 그대로 뒀다", en: "Renamed the app but kept the storage names so old records stay safe" },
+        ],
+      },
+      {
+        date: { ko: "2026.12.16", en: "2026.12.16" },
+        title: { ko: "로그인 없이 시작하기", en: "Starting without an account" },
+        notes: [
+          { ko: "App Store 심사를 준비하며 계정 없이도 쓸 수 있게 바꿨다. 나중에 로그인하면 기록을 옮겨 준다", en: "While preparing for App Store review, made the app usable without an account. Records move over on sign-in" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "가나산책",
+    file: "kanawalk.md",
+    color: "#F6D98B",
+    entries: [
+      {
+        date: { ko: "2026.12.27", en: "2026.12.27" },
+        title: { ko: "누르면 바로 들리게", en: "Sound the moment you tap" },
+        notes: [
+          { ko: "소리가 늦게 나서 미리 만든 음성을 앱에 담고, 앞의 빈 소리를 잘랐다", en: "Audio was slow to start, so I bundled recordings and trimmed the silence at the front" },
+        ],
+      },
+      {
+        date: { ko: "2026.12.27", en: "2026.12.27" },
+        title: { ko: "잊을 때쯤 다시 묻기", en: "Asking again before you forget" },
+        notes: [
+          { ko: "외운 단어를 1, 3, 7, 14, 30, 60일 뒤에 다시 물어보게 했다", en: "Learned words come back after 1, 3, 7, 14, 30, and 60 days" },
+        ],
+      },
+      {
+        date: { ko: "2026.12.28", en: "2026.12.28" },
+        title: { ko: "귀로 다시 검사하기", en: "Checking everything by ear" },
+        notes: [
+          { ko: "れ, つ처럼 헷갈리는 글자는 목소리를 바꿔 구분되게 했다", en: "Changed the voice for letters that sounded alike, such as れ and つ" },
+          { ko: "N5부터 N1까지 억양이 틀린 단어를 찾아 고쳤다", en: "Found and fixed words with the wrong pitch accent from N5 to N1" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "포트폴리오 웹사이트",
+    file: "portfolio.md",
+    color: "#F4C29E",
+    entries: [
+      {
+        date: { ko: "2026.08.16", en: "2026.08.16" },
+        title: { ko: "근거 없는 답을 막기", en: "No answers without evidence" },
+        notes: [
+          { ko: "검색 AI가 찾은 문서가 있을 때만 답하게 하고, 평가 문제로 매번 확인했다", en: "The search AI answers only from documents it found, checked each time by an evaluation set" },
+        ],
+      },
+      {
+        date: { ko: "2026.12.31", en: "2026.12.31" },
+        title: { ko: "관리자 페이지 지우기", en: "Removing the admin page" },
+        notes: [
+          { ko: "혼자 쓰는데 관리 화면까지 있을 필요가 없어서, 내용을 코드로 옮기고 자동 테스트를 붙였다", en: "One person does not need an admin page, so I moved content into code with automated tests" },
+          { ko: "영어, 한국어, 중국어, 일본어 네 가지 언어로 늘렸다", en: "Expanded the site to English, Korean, Chinese, and Japanese" },
+        ],
+      },
+      {
+        date: { ko: "2027.01.01", en: "2027.01.01" },
+        title: { ko: "고양이 기차가 달리기 시작", en: "The cat train departs" },
+        notes: [
+          { ko: "사이트 전체를 손그림으로 바꾸고, 경력을 기찻길로 만들었다", en: "Redrew the whole site by hand and turned my experience into a railway" },
+          { ko: "휴대폰에서는 글이 읽기 어려워서 기찻길을 세로로 세웠다", en: "Text was hard to read on phones, so the railway runs vertically there" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "개인 기술 블로그 joodev",
+    file: "joodev.md",
+    color: "#D0C1E8",
+    entries: [
+      {
+        date: { ko: "2026.03.09", en: "2026.03.09" },
+        title: { ko: "글 쓰는 도구부터", en: "The editor comes first" },
+        notes: [
+          { ko: "글쓰기 도구의 부품끼리 버전이 안 맞던 문제를 풀고, 그림을 끌어 옮길 수 있게 했다", en: "Resolved a version conflict in the editor and made media draggable" },
+        ],
+      },
+      {
+        date: { ko: "2026.03.28", en: "2026.03.28" },
+        title: { ko: "느린 글 화면 고치기", en: "Fixing slow article pages" },
+        notes: [
+          { ko: "글을 미리 만들어 두고, 같은 데이터를 두 번 부르던 것을 없앴다", en: "Pre-rendered articles and removed duplicate database queries" },
+        ],
+      },
+      {
+        date: { ko: "2026.06.28", en: "2026.06.28" },
+        title: { ko: "보안 점검", en: "A security pass" },
+        notes: [
+          { ko: "비밀번호를 그대로 비교하던 코드를 암호화된 값 비교로 바꿨다", en: "Replaced plain-text password checks with hashed ones" },
+        ],
+      },
+      {
+        date: { ko: "2026.11.24", en: "2026.11.24" },
+        title: { ko: "쓰던 글 지키기", en: "Protecting unsaved writing" },
+        notes: [
+          { ko: "저장하지 않은 글이 사라지지 않게 하고, 임시 글이 밖에서 보이지 않게 막았다", en: "Kept unsaved edits from being lost and hid drafts from the public" },
+        ],
+      },
+    ],
+  },
   {
     title: "QA JOO",
     file: "qa-joo.md",
@@ -150,66 +304,6 @@ export const projectLogs: ProjectLog[] = [
     ],
   },
   {
-    title: "쌈짓돈",
-    file: "ssamjitdon.md",
-    color: "#F3B9C4",
-    flow: {
-      steps: [
-        { label: { ko: "기록 입력", en: "New entry" }, step: 0, lane: 1 },
-        { label: { ko: "기기에 저장", en: "Saved on device" }, step: 1, lane: 1, key: true },
-        { label: { ko: "전송 대기", en: "Waiting to send" }, step: 2, lane: 1 },
-        { label: { ko: "Supabase", en: "Supabase" }, step: 3, lane: 0 },
-        { label: { ko: "겹치면 직접 선택", en: "Choose on conflict" }, step: 3, lane: 2, key: true },
-      ],
-      links: [[0, 1], [1, 2], [2, 3], [2, 4]],
-    },
-    entries: [
-      {
-        date: { ko: "2026.11.25", en: "2026.11.25" },
-        title: { ko: "달력 한 장으로 시작", en: "Starting with one calendar" },
-        notes: [
-          { ko: "날짜를 누르면 그날 쓴 돈과 대출 납부가 같이 보이게 만들었다", en: "Tapping a date shows that day's spending and loan payments together" },
-        ],
-      },
-      {
-        date: { ko: "2026.11.27", en: "2026.11.27" },
-        title: { ko: "영수증 읽기", en: "Reading receipts" },
-        notes: [
-          { ko: "품목마다 따로 잡히던 영수증을 최종 결제 금액 한 건으로 읽게 고쳤다", en: "Receipts are now read as one final payment instead of separate items" },
-        ],
-      },
-      {
-        date: { ko: "2026.11.28", en: "2026.11.28" },
-        title: { ko: "기기가 바뀌어도 그대로", en: "The same records on every device" },
-        notes: [
-          { ko: "로그인을 붙이고 계정마다 기록을 맞췄다", en: "Added sign-in and synced records per account" },
-          { ko: "닫힌 저장소 연결 때문에 기록이 안 보이던 문제는, 연결을 다시 열어 전체를 복구하게 했다", en: "A closed storage connection hid records, so the app now reopens it and restores everything" },
-        ],
-      },
-      {
-        date: { ko: "2026.12.08", en: "2026.12.08" },
-        title: { ko: "전부 손그림으로 바꾸기", en: "Redrawing everything by hand" },
-        notes: [
-          { ko: "펜 하나로 그린 그림과 테마 네 가지로 화면을 새로 만들었다", en: "Rebuilt the screens with one-pen drawings and four themes" },
-        ],
-      },
-      {
-        date: { ko: "2026.12.12", en: "2026.12.12" },
-        title: { ko: "차곡에서 쌈짓돈으로", en: "A new name: Ssamjitdon" },
-        notes: [
-          { ko: "이름을 바꾸면서도 예전 기록이 사라지지 않게, 저장소 이름은 그대로 뒀다", en: "Renamed the app but kept the storage names so old records stay safe" },
-        ],
-      },
-      {
-        date: { ko: "2026.12.16", en: "2026.12.16" },
-        title: { ko: "로그인 없이 시작하기", en: "Starting without an account" },
-        notes: [
-          { ko: "App Store 심사를 준비하며 계정 없이도 쓸 수 있게 바꿨다. 나중에 로그인하면 기록을 옮겨 준다", en: "While preparing for App Store review, made the app usable without an account. Records move over on sign-in" },
-        ],
-      },
-    ],
-  },
-  {
     title: "Mandool",
     file: "mandool.md",
     color: "#B9CDEB",
@@ -266,36 +360,6 @@ export const projectLogs: ProjectLog[] = [
         title: { ko: "심사 규칙에 맞추기", en: "Meeting the store rules" },
         notes: [
           { ko: "App Store 규칙을 읽고 앱 안의 결제와 개인정보 화면을 고쳤다", en: "Read the App Store rules and reworked in-app purchases and privacy screens" },
-        ],
-      },
-    ],
-  },
-  {
-    title: "포트폴리오 웹사이트",
-    file: "portfolio.md",
-    color: "#F4C29E",
-    entries: [
-      {
-        date: { ko: "2026.08.16", en: "2026.08.16" },
-        title: { ko: "근거 없는 답을 막기", en: "No answers without evidence" },
-        notes: [
-          { ko: "검색 AI가 찾은 문서가 있을 때만 답하게 하고, 평가 문제로 매번 확인했다", en: "The search AI answers only from documents it found, checked each time by an evaluation set" },
-        ],
-      },
-      {
-        date: { ko: "2026.12.31", en: "2026.12.31" },
-        title: { ko: "관리자 페이지 지우기", en: "Removing the admin page" },
-        notes: [
-          { ko: "혼자 쓰는데 관리 화면까지 있을 필요가 없어서, 내용을 코드로 옮기고 자동 테스트를 붙였다", en: "One person does not need an admin page, so I moved content into code with automated tests" },
-          { ko: "영어, 한국어, 중국어, 일본어 네 가지 언어로 늘렸다", en: "Expanded the site to English, Korean, Chinese, and Japanese" },
-        ],
-      },
-      {
-        date: { ko: "2027.01.01", en: "2027.01.01" },
-        title: { ko: "고양이 기차가 달리기 시작", en: "The cat train departs" },
-        notes: [
-          { ko: "사이트 전체를 손그림으로 바꾸고, 경력을 기찻길로 만들었다", en: "Redrew the whole site by hand and turned my experience into a railway" },
-          { ko: "휴대폰에서는 글이 읽기 어려워서 기찻길을 세로로 세웠다", en: "Text was hard to read on phones, so the railway runs vertically there" },
         ],
       },
     ],
@@ -382,35 +446,6 @@ export const projectLogs: ProjectLog[] = [
     ],
   },
   {
-    title: "가나산책",
-    file: "kanawalk.md",
-    color: "#F6D98B",
-    entries: [
-      {
-        date: { ko: "2026.12.27", en: "2026.12.27" },
-        title: { ko: "누르면 바로 들리게", en: "Sound the moment you tap" },
-        notes: [
-          { ko: "소리가 늦게 나서 미리 만든 음성을 앱에 담고, 앞의 빈 소리를 잘랐다", en: "Audio was slow to start, so I bundled recordings and trimmed the silence at the front" },
-        ],
-      },
-      {
-        date: { ko: "2026.12.27", en: "2026.12.27" },
-        title: { ko: "잊을 때쯤 다시 묻기", en: "Asking again before you forget" },
-        notes: [
-          { ko: "외운 단어를 1, 3, 7, 14, 30, 60일 뒤에 다시 물어보게 했다", en: "Learned words come back after 1, 3, 7, 14, 30, and 60 days" },
-        ],
-      },
-      {
-        date: { ko: "2026.12.28", en: "2026.12.28" },
-        title: { ko: "귀로 다시 검사하기", en: "Checking everything by ear" },
-        notes: [
-          { ko: "れ, つ처럼 헷갈리는 글자는 목소리를 바꿔 구분되게 했다", en: "Changed the voice for letters that sounded alike, such as れ and つ" },
-          { ko: "N5부터 N1까지 억양이 틀린 단어를 찾아 고쳤다", en: "Found and fixed words with the wrong pitch accent from N5 to N1" },
-        ],
-      },
-    ],
-  },
-  {
     title: "보바중국어",
     file: "bobachinese.md",
     color: "#F4C29E",
@@ -457,41 +492,6 @@ export const projectLogs: ProjectLog[] = [
         notes: [
           { ko: "PDF에서 뽑은 글이 붙거나 끊겨서 문장을 복원했다", en: "Text extracted from the PDF was merged or cut, so I restored the sentences" },
           { ko: "표와 그림이 있는 문제는 원본 시험지를 그대로 보여 줬다", en: "Questions with tables and diagrams show the original exam page" },
-        ],
-      },
-    ],
-  },
-  {
-    title: "개인 기술 블로그 joodev",
-    file: "joodev.md",
-    color: "#D0C1E8",
-    entries: [
-      {
-        date: { ko: "2026.03.09", en: "2026.03.09" },
-        title: { ko: "글 쓰는 도구부터", en: "The editor comes first" },
-        notes: [
-          { ko: "글쓰기 도구의 부품끼리 버전이 안 맞던 문제를 풀고, 그림을 끌어 옮길 수 있게 했다", en: "Resolved a version conflict in the editor and made media draggable" },
-        ],
-      },
-      {
-        date: { ko: "2026.03.28", en: "2026.03.28" },
-        title: { ko: "느린 글 화면 고치기", en: "Fixing slow article pages" },
-        notes: [
-          { ko: "글을 미리 만들어 두고, 같은 데이터를 두 번 부르던 것을 없앴다", en: "Pre-rendered articles and removed duplicate database queries" },
-        ],
-      },
-      {
-        date: { ko: "2026.06.28", en: "2026.06.28" },
-        title: { ko: "보안 점검", en: "A security pass" },
-        notes: [
-          { ko: "비밀번호를 그대로 비교하던 코드를 암호화된 값 비교로 바꿨다", en: "Replaced plain-text password checks with hashed ones" },
-        ],
-      },
-      {
-        date: { ko: "2026.11.24", en: "2026.11.24" },
-        title: { ko: "쓰던 글 지키기", en: "Protecting unsaved writing" },
-        notes: [
-          { ko: "저장하지 않은 글이 사라지지 않게 하고, 임시 글이 밖에서 보이지 않게 막았다", en: "Kept unsaved edits from being lost and hid drafts from the public" },
         ],
       },
     ],
