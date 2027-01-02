@@ -4,6 +4,10 @@ const locale = {
   // ── language-toggle.tsx ──
   "language.select": { ko: "언어 선택", en: "Select language", zh: "选择语言", ja: "言語を選択" },
 
+  // ── viewers.tsx ──
+  "viewers.one": { ko: "1명이 보고 있어요", en: "1 person here", zh: "1 人在看", ja: "1人が見ています" },
+  "viewers.many": { ko: "{n}명이 보고 있어요", en: "{n} people here", zh: "{n} 人在看", ja: "{n}人が見ています" },
+
   // ── guestbook.tsx ──
   "guestbook.title": { ko: "방명록", en: "Guestbook", zh: "留言板", ja: "ゲストブック" },
   "guestbook.intro": { ko: "한마디 남기고 가세요!", en: "Leave a note before you go!", zh: "留句话再走吧！", ja: "ひとこと残していってください！" },
