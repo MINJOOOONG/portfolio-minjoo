@@ -1905,6 +1905,7 @@ a:hover > .pen-link,
 .paper__pdf {
   flex: none;
   width: 360px;
+  margin-bottom: 48px;
 }
 
 .paper__text {
@@ -1927,6 +1928,12 @@ a:hover > .pen-link,
   font-family: var(--font-display);
   font-size: 18px;
   transform: translateX(-50%);
+}
+
+/* 종이에 적힌 글자를 가리지 않게 종이 아래에 둔다 */
+.paper__pdf .pdf-controls {
+  top: calc(100% + 6px);
+  bottom: auto;
 }
 
 .pdf-controls span {
@@ -1953,7 +1960,7 @@ a:hover > .pen-link,
 
   .paper__pdf {
     width: min(360px, 100%);
-    margin: 0 auto 20px;
+    margin: 0 auto 64px;
   }
 
   .paper h3 {
@@ -2042,6 +2049,7 @@ a:hover > .pen-link,
 
 .contact__photo {
   flex: none;
+  align-self: flex-start;
   width: 228px;
   height: 284px;
 }
@@ -2114,8 +2122,9 @@ a:hover > .pen-link,
   }
 
   .contact__photo {
-    width: 128px;
-    height: 160px;
+    width: min(128px, 30vw);
+    height: auto;
+    aspect-ratio: 4 / 5;
   }
 
   .contact__profile h3 {
@@ -2335,6 +2344,8 @@ a:hover > .pen-link,
   pointer-events: none;
   place-items: center;
   text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
 }
 
 .chalkboard__bar {
