@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/** 메뉴나 화살표로 섹션을 고른 순간, 화면이 넘어가기 전에 알린다. detail은 섹션 id */
+export const SECTION_OPEN_EVENT = "section-open";
+
 interface UseSlideNavigationOptions {
   sectionIds: string[];
 }
@@ -104,6 +107,7 @@ export function useSlideNavigation({ sectionIds }: UseSlideNavigationOptions) {
 
       const top = el.offsetTop;
       window.scrollTo({ top, behavior: "smooth" });
+      window.dispatchEvent(new CustomEvent(SECTION_OPEN_EVENT, { detail: sectionIds[clamped] }));
 
       setTimeout(() => {
         isScrolling.current = false;

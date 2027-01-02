@@ -529,6 +529,11 @@ a:hover > .pen-link,
   line-height: 1.4;
 }
 
+/* 가리키면 글자가 동그라미 친 글자로 바뀐다. 누르는 사이에 바뀌어도 눌리도록 링크가 직접 받는다 */
+.home__items a > * {
+  pointer-events: none;
+}
+
 .home__items a {
   display: flex;
   align-items: center;
@@ -922,6 +927,25 @@ a:hover > .pen-link,
   display: none;
 }
 
+.train__spokes {
+  transform: rotate(var(--roll, 0rad));
+}
+
+.railway__smoke {
+  position: absolute;
+  top: 58%;
+  left: -24px;
+  opacity: 0;
+}
+
+.scenery__near {
+  transform: translateX(var(--drift, 0px));
+}
+
+.scenery__far {
+  transform: translateX(calc(var(--drift, 0px) * 0.5));
+}
+
 .railway__bubble {
   position: absolute;
   top: -8px;
@@ -1048,6 +1072,73 @@ a:hover > .pen-link,
 
   .railway__bubble--toot {
     animation: toot 0.3s ease-in-out infinite alternate;
+  }
+
+  /* 고양이와 생선 칸이 번갈아 들썩인다 */
+  .railway__train[data-moving] .train__cat,
+  .railway__train[data-moving] .train__cart {
+    animation: train-chug 0.52s ease-in-out infinite;
+  }
+
+  .railway__train[data-moving] .train__cart {
+    animation-delay: -0.26s;
+  }
+
+  .train__tail {
+    transform-box: fill-box;
+    transform-origin: 70% 100%;
+    animation: tail-wag 1.3s ease-in-out infinite alternate;
+  }
+
+  .railway__smoke {
+    animation: smoke 1.56s ease-out infinite backwards;
+  }
+
+  .railway__smoke:nth-of-type(2) {
+    animation-delay: 0.52s;
+  }
+
+  .railway__smoke:nth-of-type(3) {
+    animation-delay: 1.04s;
+  }
+
+  .scenery__clouds {
+    animation: cloud-drift 40s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes train-chug {
+  50% {
+    transform: translate(1.2px, -3px);
+  }
+}
+
+@keyframes tail-wag {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes smoke {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-34px, -38px) scale(1.15);
+  }
+}
+
+@keyframes cloud-drift {
+  to {
+    transform: translateX(-90px);
   }
 }
 
@@ -1211,6 +1302,12 @@ a:hover > .pen-link,
 
   .railway__train-body--down {
     display: block;
+  }
+
+  .railway__smoke {
+    top: 4px;
+    left: -6px;
+    width: 22px;
   }
 
   .railway__bubble {
