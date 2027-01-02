@@ -2160,6 +2160,13 @@ a:hover > .pen-link,
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.2;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.guestbook-button:active {
+  cursor: grabbing;
 }
 
 @media (min-width: 1280px) {
