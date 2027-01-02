@@ -45,13 +45,17 @@ test("guestbook entries live beside other rows, newest first, and can be hidden"
   process.env.GUESTBOOK_ALERT_TOPIC = "test-topic";
   global.prisma = {
     siteSetting: {
-      deleteMany: ({ where }: { where: { key: string } }) => db.query("DELETE FROM site_settings WHERE key = $1", [where.key]),
+      // 가끔 오래된 횟수를 치우는 요청({ startsWith })도 온다
+      deleteMany: async ({ where }: { where: { key: string | { startsWith: string } } }) => {
+        if (typeof where.key === "string") await db.query("DELETE FROM site_settings WHERE key = $1", [where.key]);
+      },
     },
     $queryRaw: async (parts: TemplateStringsArray, ...values: unknown[]) =>
       (await db.query(parts.reduce((sql, part, index) => `${sql}${index ? `$${index}` : ""}${part}`, ""), values)).rows,
   };
   try {
     const first = await addGuestbookEntry(note({ name: "A", message: "it's a 'quoted' note" }));
+    await new Promise((resolve) => setTimeout(resolve, 5)); // 같은 순간에 쓰면 순서를 정할 수 없다
     const second = await addGuestbookEntry(note({ name: "B", message: "<b>hi</b>" }));
     assert.deepEqual(await listGuestbookEntries([]), [second, first]);
     assert.deepEqual(await listGuestbookEntries([second.id]), [first]);
