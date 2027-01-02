@@ -2198,9 +2198,9 @@ a:hover > .pen-link,
 }
 
 .chalkboard {
-  width: min(980px, calc((100vw - 48px) / var(--page-zoom)));
+  width: min(1080px, calc((100vw - 48px) / var(--page-zoom)));
   max-width: none;
-  height: min(680px, calc((100svh - 48px) / var(--page-zoom)));
+  height: min(760px, calc((100svh - 48px) / var(--page-zoom)));
   max-height: none;
   margin: auto;
   overflow: visible;
@@ -2250,124 +2250,241 @@ a:hover > .pen-link,
   place-items: center;
 }
 
-.chalkboard__notes {
+.chalkboard__view {
   flex: 1;
   min-height: 0;
-  margin: 14px -12px 16px;
-  padding: 6px 12px;
-  overflow-y: auto;
+  margin: 10px 0 12px;
+  overflow: auto hidden;
   overscroll-behavior: contain;
+  container-type: size;
   scrollbar-color: #a9cbbf transparent;
 }
 
-.chalkboard__notes ul {
-  columns: 3;
-  column-gap: 36px;
+/* 화면 크기가 달라도 붙인 자리가 같도록 칠판은 늘 같은 비율(1200:640)로 그린다 */
+.chalkboard__surface {
+  position: relative;
+  width: min(100cqw, 187.5cqh);
+  margin: 0 auto;
+  overflow: hidden;
+  aspect-ratio: 1200 / 640;
+  container-type: inline-size;
 }
 
-.chalkboard__notes li {
-  padding-bottom: 26px;
-  break-inside: avoid;
+.chalkboard__surface[data-placing] {
+  outline: 2px dashed #cfe3dc;
+  outline-offset: -2px;
+  cursor: pointer;
+}
+
+.chalk-note {
+  position: absolute;
+  width: max-content;
+  max-width: 24cqw;
   font-family: var(--site-font-display);
-  font-size: 24px;
-  line-height: 1.35;
+  font-size: 2.3cqw;
+  line-height: 1.3;
   overflow-wrap: anywhere;
-  rotate: -0.8deg;
 }
 
-.chalkboard__notes li:lang(ko) {
+.chalk-note svg {
+  display: block;
+  max-width: none;
+}
+
+.chalk-note:lang(ko) {
   word-break: keep-all;
 }
 
-.chalkboard__notes li:nth-child(even) {
-  rotate: 0.9deg;
+.chalk-note__from {
+  font-size: 1.65cqw;
 }
 
-.chalkboard__from {
-  font-size: 18px;
-}
-
-.chalkboard__from::before {
+.chalk-note__from::before {
   content: "- ";
 }
 
-.chalkboard__from time {
-  margin-left: 10px;
+.chalk-note__from time {
+  margin-left: 0.7cqw;
   opacity: 0.8;
 }
 
+.chalk-note--new {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.chalk-note--new::before {
+  position: absolute;
+  inset: -0.7cqw;
+  border: 1.5px dashed #fff;
+  border-radius: 7px;
+  content: "";
+}
+
+.chalk-note--new:active {
+  cursor: grabbing;
+}
+
 .chalkboard__empty {
+  position: absolute;
+  inset: 90px 46px;
   display: grid;
-  height: 100%;
   font-size: 26px;
+  pointer-events: none;
   place-items: center;
   text-align: center;
 }
 
-.chalkboard__form {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) auto;
-  gap: 6px 20px;
-  align-items: end;
+.chalkboard__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-.chalkboard__form input {
+.chalkboard__bar p {
+  flex: 1;
+  min-width: 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.chalkboard__bar input {
+  width: 190px;
   min-width: 0;
   height: 44px;
   padding: 0 4px;
   border-bottom: 2px dashed #cfe3dc;
-  background: none;
   color: #fff;
   font-size: 22px;
   outline: none;
 }
 
-.chalkboard__form input::placeholder {
+.chalkboard__bar input:focus {
+  border-bottom: 2px solid #fff;
+}
+
+.chalkboard :is(input, textarea)::placeholder {
   color: #d5e6e0;
   opacity: 1;
 }
 
-.chalkboard__form input:focus {
-  border-bottom: 2px solid #fff;
-}
-
-.chalkboard__form .chalkboard__trap {
-  position: absolute;
-  left: -9999px;
-}
-
-.chalkboard__form button {
+.chalkboard__bar button,
+.slate__modes button,
+.slate__tools > button {
   min-height: 44px;
-  padding: 0 22px;
+  padding: 0 18px;
   border: 2px solid #fff;
   border-radius: 9px 7px 10px 6px;
-  font-size: 22px;
+  font-size: 21px;
+  white-space: nowrap;
 }
 
-.chalkboard__form button:hover {
+.chalkboard__bar .chalkboard__main,
+.slate__modes [aria-pressed="true"] {
   background: #fff;
   color: #2b594d;
 }
 
-.chalkboard__form p {
-  grid-column: 1 / -1;
-  font-size: 18px;
+.chalkboard button:disabled {
+  opacity: 0.5;
 }
 
-@media (max-width: 900px) {
-  .chalkboard__notes ul {
-    columns: 2;
-  }
+.slate {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.slate__tools,
+.slate__modes,
+.slate__chalks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.slate__tools {
+  gap: 8px 24px;
+}
+
+.slate__modes {
+  gap: 8px;
+}
+
+.slate__tools > button {
+  margin-left: auto;
+}
+
+/* 분필 */
+.slate__chalks button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.slate__chalks span {
+  width: 14px;
+  height: 32px;
+  border: 1.7px solid var(--ink);
+  border-radius: 4px 5px 3px 4px;
+  rotate: 24deg;
+}
+
+.slate__chalks [aria-pressed="true"] span {
+  height: 42px;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.slate__area {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  container-type: size;
+}
+
+.slate__area :is(svg, textarea) {
+  width: min(100cqw, 150cqh);
+  aspect-ratio: 600 / 400;
+  border: 2px dashed #cfe3dc;
+  border-radius: 8px;
+}
+
+.slate__area svg {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.slate__area textarea {
+  padding: 18px 22px;
+  background: none;
+  font-size: 30px;
+  line-height: 1.4;
+  outline: none;
+  resize: none;
+}
+
+.slate__area > p {
+  position: absolute;
+  font-size: 24px;
+  pointer-events: none;
 }
 
 @media (max-width: 700px) {
   .chalkboard {
-    width: calc(100vw - 20px);
-    height: calc(100svh - 28px);
+    width: calc(100vw - 16px);
+    height: calc(100svh - 20px);
   }
 
   .chalkboard__board {
-    padding: 28px 30px 26px;
+    padding: 26px 26px 24px;
   }
 
   .chalkboard__head {
@@ -2376,45 +2493,57 @@ a:hover > .pen-link,
   }
 
   .chalkboard__head h2 {
-    font-size: 32px;
+    font-size: 30px;
   }
 
   .chalkboard__head p {
     order: 3;
     width: 100%;
-    font-size: 18px;
+    font-size: 17px;
   }
 
-  .chalkboard__notes ul {
-    columns: 1;
+  /* 휴대폰에서는 칠판을 높이에 맞춰 키우고 옆으로 밀어서 본다 */
+  .chalkboard__surface {
+    width: auto;
+    height: 100cqh;
   }
 
-  .chalkboard__notes li {
-    padding-bottom: 20px;
+  .chalkboard__empty {
+    inset: 120px 36px;
     font-size: 21px;
   }
 
-  .chalkboard__form {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .chalkboard__bar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
-  .chalkboard__form input[name="message"] {
-    grid-row: 2;
-    grid-column: 1 / -1;
+  .chalkboard__bar p {
+    flex: 1 0 100%;
+    min-height: 20px;
+    font-size: 16px;
   }
 
-  .chalkboard__form button {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .chalkboard__form input,
-  .chalkboard__form button {
+  .chalkboard__bar input {
+    width: 100%;
     font-size: 19px;
   }
 
-  .chalkboard__form p {
-    font-size: 16px;
+  .chalkboard__bar button,
+  .slate__modes button,
+  .slate__tools > button {
+    padding: 0 13px;
+    font-size: 18px;
+  }
+
+  .slate__tools {
+    gap: 6px;
+  }
+
+  .slate__area textarea {
+    padding: 10px 12px;
+    font-size: 20px;
   }
 }
 

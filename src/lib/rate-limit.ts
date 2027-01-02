@@ -43,6 +43,11 @@ export async function consumeRateLimit(key: string, policy: RatePolicy): Promise
   return JSON.parse(rows[0].value) as Bucket;
 }
 
+/** 센 횟수를 지운다. 요청은 받았지만 할 일을 못 했을 때 쓴다. */
+export async function resetRateLimit(key: string, { scope }: RatePolicy) {
+  await prisma.siteSetting.deleteMany({ where: { key: `${RATE_LIMIT_PREFIX}${scope}:${key}` } });
+}
+
 export async function rateLimit(request: Request, policy: RatePolicy, consume = consumeRateLimit): Promise<NextResponse | null> {
   try {
     const bucket = await consume(clientKey(request), policy);
