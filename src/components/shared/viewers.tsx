@@ -12,6 +12,15 @@ const INPUTS = ["pointermove", "pointerdown", "keydown", "scroll"] as const;
 
 const COATS = ["#ffffff", "#F6BFC4", "#F0A868", "#BFD0EE"];
 
+/** 새로고침해도 같고 탭을 닫으면 사라지는 임의의 번호. 누구인지는 알 수 없다. */
+function tabId() {
+  const saved = sessionStorage.getItem("viewer-tab");
+  if (saved) return saved;
+  const id = crypto.randomUUID();
+  sessionStorage.setItem("viewer-tab", id);
+  return id;
+}
+
 function useViewerCount() {
   const [count, setCount] = useState(0);
 
@@ -21,7 +30,7 @@ function useViewerCount() {
     const beat = async () => {
       if (document.hidden || Date.now() - lastInput > AWAY_MS) return;
       try {
-        const response = await fetch("/api/viewers", { method: "POST" });
+        const response = await fetch("/api/viewers", { method: "POST", body: tabId() });
         const next = response.ok ? ((await response.json()) as { count: number }).count : 0;
         if (!stopped) setCount(next);
       } catch {
